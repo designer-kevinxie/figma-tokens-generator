@@ -5,36 +5,59 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Figma Tokens 生成器 · W3C DTCG 设计令牌编辑器</title>
   <meta name="description" content="纯前端无依赖的 Figma Tokens (W3C DTCG) 设计令牌 JSON 生成器，支持颜色、尺寸、字体编辑、实时 JSON 预览、一键复制、下载与导入继续编辑。">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Crect x='6' y='6' width='8' height='8' rx='1.5' fill='%23FFFFFF'/%3E%3Crect x='18' y='6' width='8' height='8' rx='1.5' fill='%23FFFFFF' fill-opacity='0.45'/%3E%3Crect x='6' y='18' width='8' height='8' rx='1.5' fill='%23FFFFFF' fill-opacity='0.45'/%3E%3Crect x='18' y='18' width='8' height='8' rx='1.5' fill='%23FF4D00'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23111111'/%3E%3Crect x='6' y='6' width='8' height='8' rx='2' fill='%23FFFFFF'/%3E%3Crect x='18' y='6' width='8' height='8' rx='2' fill='%23FFFFFF' fill-opacity='0.45'/%3E%3Crect x='6' y='18' width='8' height='8' rx='2' fill='%23FFFFFF' fill-opacity='0.45'/%3E%3Crect x='18' y='18' width='8' height='8' rx='2' fill='%23FF4D00'/%3E%3C/svg%3E">
   <style>
     :root {
+      /* Core tokens (aligned with DEFAULT_TOKENS) */
       --color-bg: #FFFFFF;
       --color-bg-sub: #F4F4F2;
-      --color-bg-hover: #FAFAF8;
       --color-text: #111111;
       --color-text-sub: #6B6B6B;
       --color-line: #E5E5E0;
-      --color-line-strong: #C9C9C4;
       --color-accent: #FF4D00;
+      --color-disabled: #C9C9C4;
+
+      /* Derived functional tokens */
+      --color-bg-hover: #F8F8F6;
+      --color-code-bg: #FAFAF8;
+      --color-line-strong: #C9C9C4;
       --color-accent-hover: #E04300;
       --color-accent-ink: #CC3B00;
-      --color-accent-soft: #FFF1EB;
-      --color-disabled: #C9C9C4;
+      --color-accent-soft: #FFF3ED;
       --color-danger: #C62828;
-      --color-danger-soft: #FDECEC;
-      --color-warn-bg: #FFF7EB;
-      --color-warn-border: #F3C68F;
-      --color-warn-ink: #8A4B00;
+      --color-danger-soft: #FDF2F2;
+      --color-warn-ink: #9A5B00;
+      --color-warn-bg: #FFF8EB;
+      --color-warn-border: #EBD0A4;
+      --color-ok-ink: #1B5E3F;
+      --color-str-ink: #4A4A46;
+      --color-punc-ink: #8C8C85;
 
-      --radius-sm: 4px;
-      --radius-md: 8px;
+      /* Radii */
+      --radius-default: 4px;
+      --radius-inset: 2px;
 
+      /* Spacing scale (4px base) */
+      --space-4: 4px;
+      --space-8: 8px;
+      --space-12: 12px;
+      --space-16: 16px;
+      --space-24: 24px;
+      --space-32: 32px;
+      --space-40: 40px;
+      --space-56: 56px;
+      --space-80: 80px;
+
+      /* Typography */
       --font-sans: "Inter", "Noto Sans JP", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
 
-      --header-h: 64px;
-      --shadow-sm: 0 1px 2px rgba(17, 17, 17, 0.04);
-      --shadow-lg: 0 20px 48px rgba(17, 17, 17, 0.14), 0 2px 8px rgba(17, 17, 17, 0.06);
+      /* Layout & overlay elevation */
+      --header-h: 52px;
+      --shadow-lg: 0 16px 40px rgba(17, 17, 17, 0.14), 0 2px 8px rgba(17, 17, 17, 0.06);
 
       color-scheme: light;
       accent-color: var(--color-accent);
@@ -48,7 +71,7 @@
       font-size: 16px;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      scrollbar-color: #B5B5AE #F4F4F2;
+      scrollbar-color: var(--color-disabled) var(--color-bg-sub);
     }
 
     body {
@@ -64,7 +87,7 @@
     }
 
     ::selection {
-      background-color: #FFD9C7;
+      background-color: var(--color-accent-soft);
       color: var(--color-text);
     }
 
@@ -72,16 +95,16 @@
       display: none !important;
     }
 
-    .visually-hidden {
-      position: absolute;
-      clip-path: inset(50%);
-      overflow: hidden;
-      width: 1px;
-      height: 1px;
-      margin: -1px;
-      padding: 0;
-      border: 0;
-      white-space: nowrap;
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
     }
 
     button, input, select, textarea {
@@ -92,7 +115,8 @@
     button:focus-visible,
     input:focus-visible,
     select:focus-visible,
-    textarea:focus-visible {
+    textarea:focus-visible,
+    .json-scroll:focus-visible {
       outline: 2px solid var(--color-accent);
       outline-offset: 2px;
     }
@@ -103,59 +127,41 @@
       top: 0;
       z-index: 20;
       min-height: var(--header-h);
-      background-color: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
+      background-color: var(--color-bg);
       border-bottom: 1px solid var(--color-line);
-      padding: 12px 24px;
+      padding: var(--space-8) var(--space-24);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: var(--space-16);
       flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: var(--space-8);
       min-width: 0;
     }
 
     .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: var(--radius-sm);
-      background-color: var(--color-text);
-      color: var(--color-bg);
-      display: grid;
-      place-items: center;
+      width: 24px;
+      height: 24px;
       flex-shrink: 0;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .brand-mark::after {
-      content: "";
-      position: absolute;
-      right: 4px;
-      bottom: 4px;
-      width: 8px;
-      height: 8px;
-      border-radius: 2px;
-      background-color: var(--color-accent);
+      display: block;
     }
 
     .brand-text {
       display: flex;
       align-items: baseline;
-      gap: 10px;
+      gap: var(--space-8);
       flex-wrap: wrap;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 1.125rem;
-      font-weight: 700;
+      font-size: 0.9375rem;
+      font-weight: 600;
       letter-spacing: -0.02em;
       line-height: 1.2;
       color: var(--color-text);
@@ -163,21 +169,24 @@
 
     .brand-tag {
       font-family: var(--font-mono);
-      font-size: 0.6875rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      padding: 2px 7px;
-      border-radius: var(--radius-sm);
-      background-color: var(--color-bg-sub);
-      border: 1px solid var(--color-line);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
       color: var(--color-text-sub);
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: var(--space-8);
       flex-wrap: wrap;
+    }
+
+    .header-divider {
+      width: 1px;
+      height: 16px;
+      background-color: var(--color-line);
+      flex-shrink: 0;
     }
 
     /* Buttons */
@@ -185,32 +194,42 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      min-height: 36px;
-      padding: 0 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--color-line-strong);
+      gap: var(--space-8);
+      min-height: 32px;
+      padding: 0 var(--space-12);
+      border-radius: var(--radius-default);
+      border: 1px solid var(--color-line);
       background-color: var(--color-bg);
       color: var(--color-text);
       font-size: 0.875rem;
       font-weight: 500;
+      line-height: 1;
       cursor: pointer;
       white-space: nowrap;
       transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 80ms ease;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       background-color: var(--color-bg-sub);
-      border-color: #9E9E97;
+      border-color: var(--color-line-strong);
     }
 
-    .btn:active {
+    .btn:active:not(:disabled) {
       transform: translateY(0.5px);
     }
 
+    .btn:disabled {
+      background-color: var(--color-bg);
+      border-color: var(--color-line);
+      color: var(--color-disabled);
+      cursor: not-allowed;
+      opacity: 1;
+      transform: none;
+    }
+
     .btn svg {
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
       flex-shrink: 0;
     }
 
@@ -220,10 +239,16 @@
       color: var(--color-text-sub);
     }
 
-    .btn-ghost:hover {
+    .btn-ghost:hover:not(:disabled) {
       background-color: var(--color-bg-sub);
       border-color: transparent;
       color: var(--color-text);
+    }
+
+    .btn-ghost:disabled {
+      background-color: transparent;
+      border-color: transparent;
+      color: var(--color-disabled);
     }
 
     .btn-dark {
@@ -232,9 +257,15 @@
       color: var(--color-bg);
     }
 
-    .btn-dark:hover {
+    .btn-dark:hover:not(:disabled) {
       background-color: #2B2B2B;
       border-color: #2B2B2B;
+    }
+
+    .btn-dark:disabled {
+      background-color: var(--color-bg-sub);
+      border-color: var(--color-line);
+      color: var(--color-disabled);
     }
 
     .btn-accent {
@@ -244,15 +275,22 @@
       font-weight: 600;
     }
 
-    .btn-accent:hover {
+    .btn-accent:hover:not(:disabled) {
       background-color: var(--color-accent-hover);
       border-color: var(--color-accent-hover);
     }
 
+    .btn-accent:disabled {
+      background-color: var(--color-bg-sub);
+      border-color: var(--color-line);
+      color: var(--color-disabled);
+    }
+
     .btn-sm {
-      min-height: 30px;
-      padding: 0 10px;
+      min-height: 28px;
+      padding: 0 var(--space-8);
       font-size: 0.8125rem;
+      gap: var(--space-4);
     }
 
     .icon-btn {
@@ -262,29 +300,36 @@
       width: 32px;
       height: 32px;
       padding: 0;
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius-default);
       border: 1px solid transparent;
       background: transparent;
       color: var(--color-text-sub);
       cursor: pointer;
-      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+      flex-shrink: 0;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, opacity 120ms ease;
     }
 
     .icon-btn svg {
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
     }
 
-    .icon-btn:hover {
+    .icon-btn:hover:not(:disabled) {
       background-color: var(--color-bg-sub);
       color: var(--color-text);
       border-color: var(--color-line);
     }
 
-    .icon-btn.danger:hover {
+    .icon-btn.danger:hover:not(:disabled) {
       background-color: var(--color-danger-soft);
       color: var(--color-danger);
-      border-color: #F5C2C2;
+      border-color: #F2C6C6;
+    }
+
+    .icon-btn:disabled {
+      color: var(--color-disabled);
+      cursor: not-allowed;
+      opacity: 1;
     }
 
     /* Main Layout */
@@ -293,10 +338,10 @@
       width: 100%;
       max-width: 1600px;
       margin: 0 auto;
-      padding: 20px 24px 36px;
+      padding: var(--space-16) var(--space-24) var(--space-32);
       display: grid;
-      grid-template-columns: minmax(0, 1.38fr) minmax(380px, 0.92fr);
-      gap: 24px;
+      grid-template-columns: minmax(0, 1.35fr) minmax(380px, 0.95fr);
+      gap: var(--space-24);
       align-items: start;
     }
 
@@ -305,142 +350,198 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: var(--space-12);
     }
 
     .toolbar {
       display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .toolbar-top {
-      display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
-      gap: 12px;
+      gap: var(--space-12);
+      border-bottom: 1px solid var(--color-line);
       flex-wrap: wrap;
     }
 
     .filter-tabs {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: var(--space-4);
       flex-wrap: wrap;
+      margin-bottom: -1px;
     }
 
     .filter-tab {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      min-height: 32px;
-      padding: 0 11px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--color-line);
-      background-color: var(--color-bg);
+      gap: var(--space-4);
+      min-height: 36px;
+      padding: 0 var(--space-8) var(--space-8);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: var(--radius-default) var(--radius-default) 0 0;
+      background-color: transparent;
       color: var(--color-text-sub);
       font-size: 0.8125rem;
       font-weight: 500;
       cursor: pointer;
+      white-space: nowrap;
       transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
     }
 
     .filter-tab:hover {
-      background-color: var(--color-bg-sub);
+      background-color: var(--color-bg-hover);
       color: var(--color-text);
     }
 
     .filter-tab[aria-pressed="true"] {
-      background-color: var(--color-text);
-      border-color: var(--color-text);
-      color: var(--color-bg);
+      color: var(--color-text);
+      font-weight: 600;
+      border-bottom-color: var(--color-text);
+    }
+
+    .filter-tab[aria-pressed="true"]:hover {
+      background-color: transparent;
     }
 
     .filter-count {
       font-family: var(--font-mono);
       font-size: 0.75rem;
+      font-weight: 400;
       font-variant-numeric: tabular-nums;
-      opacity: 0.72;
+      color: var(--color-text-sub);
     }
 
     .filter-tab[aria-pressed="true"] .filter-count {
-      color: #FF8855;
-      opacity: 1;
+      color: var(--color-text);
     }
 
-    .search-row {
+    .toolbar-controls {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: var(--space-8);
+      padding-bottom: var(--space-8);
+      margin-left: auto;
     }
 
     .search-box {
       position: relative;
-      flex: 1;
-      min-width: 220px;
-      max-width: 360px;
+      width: 240px;
+      max-width: 100%;
     }
 
-    .search-box svg {
+    .search-icon {
       position: absolute;
-      left: 11px;
+      left: var(--space-8);
       top: 50%;
       transform: translateY(-50%);
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
       color: var(--color-text-sub);
       pointer-events: none;
     }
 
     .search-input {
       width: 100%;
-      min-height: 36px;
-      padding: 6px 12px 6px 34px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--color-line-strong);
+      height: 32px;
+      padding: 0 28px 0 28px;
+      border-radius: var(--radius-default);
+      border: 1px solid var(--color-line);
       background-color: var(--color-bg);
-      font-size: 0.875rem;
+      color: var(--color-text);
+      font-size: 0.8125rem;
       transition: border-color 120ms ease, background-color 120ms ease;
     }
 
-    .search-input:hover {
-      border-color: #9E9E97;
+    .search-input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .search-input:hover:not(:disabled) {
+      border-color: var(--color-line-strong);
     }
 
     .search-input:focus {
       border-color: var(--color-text);
+      outline: none;
+    }
+
+    .search-input:focus-visible {
       outline: 2px solid var(--color-accent);
-      outline-offset: 0;
+      outline-offset: 1px;
+    }
+
+    .search-input:disabled {
+      background-color: var(--color-bg-sub);
+      color: var(--color-disabled);
+      cursor: not-allowed;
     }
 
     .search-input::placeholder {
-      color: #8A8A83;
+      color: var(--color-text-sub);
     }
 
-    /* Token Table Card */
+    .search-clear {
+      position: absolute;
+      right: var(--space-4);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: var(--radius-default);
+      background: transparent;
+      color: var(--color-text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .search-clear:hover {
+      background-color: var(--color-bg-sub);
+      color: var(--color-text);
+    }
+
+    .search-clear svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    /* Token Table Shell */
     .table-shell {
       border: 1px solid var(--color-line);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-default);
       background-color: var(--color-bg);
-      box-shadow: var(--shadow-sm);
       overflow: hidden;
     }
 
     .token-grid-header {
       display: grid;
-      grid-template-columns: minmax(86px, 0.72fr) minmax(124px, 1.1fr) 144px minmax(175px, 1.3fr) 74px;
-      gap: 10px;
+      grid-template-columns: minmax(92px, 0.85fr) minmax(136px, 1.25fr) 118px minmax(168px, 1.25fr) 68px;
+      gap: var(--space-8);
       align-items: center;
-      padding: 10px 14px;
+      height: 36px;
+      padding: 0 var(--space-12);
       background-color: var(--color-bg-sub);
       border-bottom: 1px solid var(--color-line);
       font-size: 0.75rem;
       font-weight: 600;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       color: var(--color-text-sub);
       user-select: none;
+    }
+
+    .token-grid-header span {
+      padding-left: calc(var(--space-8) + 1px);
+    }
+
+    .token-grid-header .col-actions {
+      padding-left: 0;
+      padding-right: var(--space-4);
+      text-align: right;
     }
 
     .token-list {
@@ -451,10 +552,12 @@
 
     .token-row {
       display: grid;
-      grid-template-columns: minmax(86px, 0.72fr) minmax(124px, 1.1fr) 144px minmax(175px, 1.3fr) 74px;
-      gap: 10px;
+      grid-template-columns: minmax(92px, 0.85fr) minmax(136px, 1.25fr) 118px minmax(168px, 1.25fr) 68px;
+      column-gap: var(--space-8);
+      row-gap: 0;
       align-items: center;
-      padding: 9px 14px;
+      min-height: 40px;
+      padding: var(--space-4) var(--space-12);
       border-bottom: 1px solid var(--color-line);
       background-color: var(--color-bg);
       transition: background-color 120ms ease;
@@ -472,6 +575,10 @@
       background-color: var(--color-warn-bg);
     }
 
+    .token-row.has-error {
+      background-color: var(--color-danger-soft);
+    }
+
     .token-row.is-new {
       animation: rowFlash 650ms ease;
     }
@@ -481,83 +588,124 @@
       100% { background-color: var(--color-bg); }
     }
 
+    /* Ghost-at-rest inputs & selects */
     .cell-input,
     .cell-select {
       width: 100%;
-      min-height: 34px;
-      padding: 5px 9px;
-      border: 1px solid var(--color-line);
-      border-radius: var(--radius-sm);
-      background-color: var(--color-bg);
+      height: 32px;
+      padding: 0 var(--space-8);
+      border: 1px solid transparent;
+      border-radius: var(--radius-default);
+      background-color: transparent;
+      color: var(--color-text);
       font-size: 0.875rem;
       line-height: 1.3;
       transition: border-color 120ms ease, background-color 120ms ease;
     }
 
-    .cell-input:hover,
-    .cell-select:hover {
-      border-color: #B3B3AC;
-    }
-
-    .cell-input:focus,
-    .cell-select:focus {
-      border-color: var(--color-text);
-      outline: 2px solid var(--color-accent);
-      outline-offset: -1px;
-    }
-
-    .cell-input.is-invalid {
-      border-color: var(--color-danger);
-      background-color: var(--color-danger-soft);
-    }
-
-    .cell-input.mono {
+    .cell-input.mono,
+    .cell-select.mono {
       font-family: var(--font-mono);
       font-size: 0.8125rem;
       font-variant-numeric: tabular-nums;
     }
 
+    .token-row:hover .cell-input:not(:disabled):not(:focus):not(.is-invalid),
+    .token-row:hover .cell-select:not(:disabled):not(:focus) {
+      border-color: var(--color-line);
+    }
+
+    .cell-input:hover:not(:disabled):not(.is-invalid),
+    .cell-select:hover:not(:disabled) {
+      border-color: var(--color-line-strong);
+      background-color: var(--color-bg);
+    }
+
+    .cell-input:focus,
+    .cell-select:focus {
+      border-color: var(--color-text);
+      background-color: var(--color-bg);
+      outline: none;
+    }
+
+    .cell-input:focus-visible,
+    .cell-select:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 1px;
+    }
+
+    .cell-input:disabled,
+    .cell-select:disabled {
+      background-color: var(--color-bg-sub);
+      border-color: transparent;
+      color: var(--color-disabled);
+      cursor: not-allowed;
+    }
+
+    .cell-input::placeholder {
+      color: var(--color-disabled);
+    }
+
+    .cell-input.is-invalid,
+    .token-row:hover .cell-input.is-invalid {
+      border-color: var(--color-danger);
+      background-color: var(--color-bg);
+    }
+
+    .cell-input.is-warning:not(.is-invalid) {
+      border-color: var(--color-warn-border);
+      background-color: var(--color-bg);
+    }
+
     .cell-select {
       appearance: none;
-      padding-right: 26px;
+      padding-right: 24px;
       cursor: pointer;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6B6B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6B6B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 8px center;
-      font-size: 0.8125rem;
+      background-position: right 6px center;
     }
 
     /* Value Controls */
     .value-control {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: var(--space-8);
       min-width: 0;
     }
 
     .color-picker-wrap {
       position: relative;
-      width: 34px;
-      height: 34px;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(17, 17, 17, 0.18);
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-default);
       overflow: hidden;
       flex-shrink: 0;
       background:
-        linear-gradient(45deg, #E5E5E0 25%, transparent 25%),
-        linear-gradient(-45deg, #E5E5E0 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #E5E5E0 75%),
-        linear-gradient(-45deg, transparent 75%, #E5E5E0 75%);
+        linear-gradient(45deg, var(--color-line) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--color-line) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--color-line) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--color-line) 75%);
       background-size: 8px 8px;
       background-position: 0 0, 0 4px, 4px -4px, -4px 0;
-      transition: transform 100ms ease, border-color 120ms ease;
+      box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.14);
+      transition: box-shadow 120ms ease;
     }
 
-    .color-picker-wrap:hover {
-      border-color: var(--color-text);
+    .color-picker-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.14);
+      pointer-events: none;
     }
 
-    .color-picker-wrap:focus-within {
+    .color-picker-wrap:hover::after {
+      box-shadow: inset 0 0 0 1px var(--color-text);
+    }
+
+    .color-picker-wrap:has(.color-picker-input:focus-visible) {
       outline: 2px solid var(--color-accent);
       outline-offset: 2px;
     }
@@ -581,27 +729,43 @@
       display: flex;
       align-items: center;
       width: 100%;
-      border: 1px solid var(--color-line);
-      border-radius: var(--radius-sm);
-      background-color: var(--color-bg);
-      transition: border-color 120ms ease;
+      height: 32px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-default);
+      background-color: transparent;
+      transition: border-color 120ms ease, background-color 120ms ease;
     }
 
-    .dim-control:hover {
-      border-color: #B3B3AC;
+    .token-row:hover .dim-control:not(:focus-within):not(.is-invalid) {
+      border-color: var(--color-line);
+    }
+
+    .dim-control:hover:not(.is-invalid) {
+      border-color: var(--color-line-strong);
+      background-color: var(--color-bg);
     }
 
     .dim-control:focus-within {
       border-color: var(--color-text);
+      background-color: var(--color-bg);
+    }
+
+    .dim-control:has(:focus-visible) {
       outline: 2px solid var(--color-accent);
-      outline-offset: -1px;
+      outline-offset: 1px;
+    }
+
+    .dim-control.is-invalid,
+    .token-row:hover .dim-control.is-invalid {
+      border-color: var(--color-danger);
+      background-color: var(--color-bg);
     }
 
     .dim-number {
       flex: 1;
       min-width: 0;
-      min-height: 32px;
-      padding: 4px 8px;
+      height: 100%;
+      padding: 0 var(--space-8);
       border: 0;
       background: transparent;
       font-family: var(--font-mono);
@@ -609,37 +773,73 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .dim-number:focus,
     .dim-number:focus-visible {
       outline: none;
     }
 
     .dim-unit {
-      min-height: 32px;
-      padding: 0 22px 0 8px;
+      height: 100%;
+      padding: 0 20px 0 var(--space-8);
       border: 0;
-      border-left: 1px solid var(--color-line);
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      background-color: var(--color-bg-sub);
+      border-left: 1px solid transparent;
+      border-radius: 0 calc(var(--radius-default) - 1px) calc(var(--radius-default) - 1px) 0;
+      background-color: transparent;
       color: var(--color-text-sub);
       font-family: var(--font-mono);
       font-size: 0.75rem;
       cursor: pointer;
       appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236B6B6B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236B6B6B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 6px center;
+      transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
     }
 
+    .token-row:hover .dim-unit,
+    .dim-control:focus-within .dim-unit {
+      border-left-color: var(--color-line);
+      background-color: var(--color-bg-sub);
+      color: var(--color-text);
+    }
+
+    .dim-unit:focus,
     .dim-unit:focus-visible {
       outline: none;
       color: var(--color-text);
     }
 
+    /* Row Actions */
     .row-actions {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 4px;
+      gap: var(--space-4);
+    }
+
+    .row-actions .icon-btn {
+      opacity: 0.45;
+    }
+
+    .token-row:hover .row-actions .icon-btn,
+    .token-row:focus-within .row-actions .icon-btn {
+      opacity: 1;
+    }
+
+    /* Row Feedback */
+    .row-feedback {
+      grid-column: 1 / -1;
+      margin: var(--space-4) var(--space-8) var(--space-4);
+      padding-left: var(--space-8);
+      border-left: 2px solid var(--color-warn-ink);
+      font-size: 0.75rem;
+      line-height: 1.4;
+      color: var(--color-warn-ink);
+    }
+
+    .row-feedback.is-error {
+      border-left-color: var(--color-danger);
+      color: var(--color-danger);
     }
 
     .row-mobile-label {
@@ -647,90 +847,96 @@
       font-size: 0.75rem;
       color: var(--color-text-sub);
       font-weight: 500;
-      margin-bottom: 3px;
+      margin-bottom: var(--space-4);
     }
 
+    /* Table Footer (minimal add-row bar) */
     .table-footer {
-      padding: 10px 14px;
       border-top: 1px solid var(--color-line);
-      background-color: var(--color-bg-sub);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      padding: var(--space-4) var(--space-12);
+      background-color: var(--color-bg);
     }
 
-    .footer-hint {
-      font-size: 0.75rem;
-      color: var(--color-text-sub);
+    .table-footer .btn-add-inline {
+      width: 100%;
+      justify-content: flex-start;
+      padding-left: var(--space-8);
+      min-height: 32px;
+      font-size: 0.8125rem;
     }
 
+    /* Empty State */
     .empty-state {
-      padding: 48px 24px;
+      padding: var(--space-56) var(--space-24);
       text-align: center;
-      color: var(--color-text-sub);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: var(--space-12);
     }
 
-    .empty-state p {
+    .empty-icon {
+      width: 32px;
+      height: 32px;
+      color: var(--color-disabled);
+    }
+
+    .empty-title {
       margin: 0;
-      font-size: 0.9375rem;
-      color: var(--color-text);
+      font-size: 0.875rem;
       font-weight: 500;
+      color: var(--color-text);
+    }
+
+    .empty-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-8);
+      flex-wrap: wrap;
+      margin-top: var(--space-4);
     }
 
     /* Right Pane: Live JSON Preview */
     .preview-pane {
       position: sticky;
-      top: calc(var(--header-h) + 16px);
-      height: calc(100dvh - var(--header-h) - 36px);
-      min-height: 460px;
+      top: calc(var(--header-h) + var(--space-16));
+      height: calc(100dvh - var(--header-h) - var(--space-32));
+      min-height: 440px;
       display: flex;
       flex-direction: column;
       border: 1px solid var(--color-line);
-      border-radius: var(--radius-md);
-      background-color: var(--color-bg);
-      box-shadow: var(--shadow-sm);
+      border-radius: var(--radius-default);
+      background-color: var(--color-code-bg);
       overflow: hidden;
     }
 
     .preview-header {
-      padding: 12px 16px;
+      min-height: 44px;
+      padding: var(--space-8) var(--space-16);
       border-bottom: 1px solid var(--color-line);
       background-color: var(--color-bg-sub);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: var(--space-12);
       flex-wrap: wrap;
     }
 
     .preview-title-group {
       display: flex;
-      flex-direction: column;
-      gap: 2px;
+      align-items: baseline;
+      gap: var(--space-8);
+      min-width: 0;
+      flex-wrap: wrap;
     }
 
     .preview-title {
       margin: 0;
-      font-size: 0.875rem;
-      font-weight: 700;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
       color: var(--color-text);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: var(--color-accent);
-      display: inline-block;
     }
 
     .preview-meta {
@@ -740,65 +946,73 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .preview-tools {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
     .segmented {
       display: inline-flex;
       padding: 2px;
-      border-radius: var(--radius-sm);
-      background-color: #E9E9E4;
+      border-radius: var(--radius-default);
+      background-color: var(--color-bg-sub);
       border: 1px solid var(--color-line);
     }
 
     .seg-btn {
-      min-height: 26px;
-      padding: 0 9px;
-      border: 0;
-      border-radius: 3px;
+      min-height: 24px;
+      padding: 0 var(--space-8);
+      border: 1px solid transparent;
+      border-radius: var(--radius-inset);
       background: transparent;
       color: var(--color-text-sub);
       font-size: 0.75rem;
       font-weight: 500;
       cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .seg-btn:hover:not(:disabled) {
+      color: var(--color-text);
     }
 
     .seg-btn[aria-pressed="true"] {
       background-color: var(--color-bg);
+      border-color: var(--color-line);
       color: var(--color-text);
-      box-shadow: 0 1px 2px rgba(17, 17, 17, 0.08);
+    }
+
+    .seg-btn:disabled {
+      color: var(--color-disabled);
+      cursor: not-allowed;
     }
 
     .preview-warning {
-      padding: 9px 16px;
+      padding: var(--space-8) var(--space-16);
       background-color: var(--color-warn-bg);
       border-bottom: 1px solid var(--color-warn-border);
       color: var(--color-warn-ink);
-      font-size: 0.8125rem;
+      font-size: 0.75rem;
+      line-height: 1.45;
       display: flex;
       align-items: flex-start;
-      gap: 8px;
+      gap: var(--space-8);
     }
 
-    .preview-warning[hidden] {
-      display: none;
+    .preview-warning svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      margin-top: 2px;
     }
 
     .json-scroll {
       flex: 1;
       overflow: auto;
-      background-color: #FAFAF8;
-      padding: 14px 0;
+      background-color: var(--color-code-bg);
+      padding: var(--space-12) 0;
     }
 
     .json-code {
       margin: 0;
       font-family: var(--font-mono);
       font-size: 0.8125rem;
-      line-height: 1.6;
+      line-height: 1.55;
       tab-size: 2;
       color: var(--color-text);
     }
@@ -806,7 +1020,7 @@
     .json-line {
       display: grid;
       grid-template-columns: 44px minmax(0, 1fr);
-      padding-right: 16px;
+      padding-right: var(--space-16);
     }
 
     .json-line:hover {
@@ -814,12 +1028,15 @@
     }
 
     .json-ln {
-      padding-right: 12px;
+      padding-right: var(--space-12);
+      margin-right: var(--space-12);
+      border-right: 1px solid var(--color-line);
       text-align: right;
-      color: #9E9E96;
+      color: var(--color-punc-ink);
       user-select: none;
       font-variant-numeric: tabular-nums;
       font-size: 0.75rem;
+      line-height: 1.7;
     }
 
     .json-text {
@@ -831,31 +1048,32 @@
       word-break: break-all;
     }
 
-    .tok-key { color: #111111; }
+    /* Monochrome + single-accent syntax highlighting */
+    .tok-key { color: var(--color-text); font-weight: 500; }
     .tok-dtcg { color: var(--color-accent-ink); font-weight: 600; }
-    .tok-str { color: #1F5C42; }
-    .tok-num { color: #C2410C; }
-    .tok-bool { color: #1D4ED8; }
-    .tok-punc { color: #787870; }
+    .tok-str { color: var(--color-str-ink); }
+    .tok-num { color: var(--color-text); }
+    .tok-bool { color: var(--color-text-sub); }
+    .tok-punc { color: var(--color-punc-ink); }
 
     .inline-swatch {
       display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 2px;
-      border: 1px solid rgba(17, 17, 17, 0.25);
+      width: 10px;
+      height: 10px;
+      border-radius: var(--radius-inset);
+      box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.22);
       vertical-align: -1px;
-      margin-right: 5px;
+      margin-right: var(--space-4);
     }
 
     /* Native Modal Dialog */
     dialog {
       padding: 0;
       border: 1px solid var(--color-line);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-default);
       background-color: var(--color-bg);
       color: var(--color-text);
-      width: min(640px, calc(100vw - 32px));
+      width: min(600px, calc(100vw - 32px));
       max-height: calc(100dvh - 48px);
       box-shadow: var(--shadow-lg);
       overflow: hidden;
@@ -871,45 +1089,46 @@
     }
 
     dialog::backdrop {
-      background-color: rgba(17, 17, 17, 0.45);
-      backdrop-filter: blur(2px);
+      background-color: rgba(17, 17, 17, 0.42);
       overflow: hidden;
       overscroll-behavior: contain;
     }
 
     .dialog-header {
-      padding: 16px 20px;
+      padding: var(--space-12) var(--space-16);
       border-bottom: 1px solid var(--color-line);
+      background-color: var(--color-bg);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: var(--space-12);
     }
 
     .dialog-title {
       margin: 0;
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: 600;
+      letter-spacing: -0.01em;
       color: var(--color-text);
     }
 
     .dialog-body {
-      padding: 18px 20px;
+      padding: var(--space-16);
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: var(--space-16);
     }
 
     .dropzone {
-      border: 1.5px dashed var(--color-line-strong);
-      border-radius: var(--radius-md);
+      border: 1px dashed var(--color-line-strong);
+      border-radius: var(--radius-default);
       background-color: var(--color-bg-sub);
-      padding: 14px 16px;
+      padding: var(--space-12) var(--space-16);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: var(--space-12);
       flex-wrap: wrap;
       transition: border-color 140ms ease, background-color 140ms ease;
     }
@@ -919,9 +1138,10 @@
       background-color: var(--color-accent-soft);
     }
 
-    .dropzone-hint {
-      font-size: 0.8125rem;
-      color: var(--color-text-sub);
+    .dropzone-title {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text);
     }
 
     .file-input {
@@ -930,10 +1150,10 @@
     }
 
     .file-input::file-selector-button {
-      margin-right: 10px;
-      padding: 6px 12px;
-      border: 1px solid var(--color-line-strong);
-      border-radius: var(--radius-sm);
+      margin-right: var(--space-8);
+      padding: var(--space-4) var(--space-12);
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-default);
       background-color: var(--color-bg);
       color: var(--color-text);
       font: inherit;
@@ -943,13 +1163,13 @@
 
     .file-input::file-selector-button:hover {
       background-color: var(--color-bg-hover);
-      border-color: var(--color-text);
+      border-color: var(--color-line-strong);
     }
 
     .field-block {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: var(--space-8);
     }
 
     .field-label {
@@ -960,26 +1180,41 @@
 
     .import-textarea {
       width: 100%;
-      min-height: 210px;
-      padding: 12px;
-      border: 1px solid var(--color-line-strong);
-      border-radius: var(--radius-sm);
-      background-color: #FAFAF8;
+      min-height: 200px;
+      padding: var(--space-12);
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-default);
+      background-color: var(--color-code-bg);
       font-family: var(--font-mono);
       font-size: 0.8125rem;
       line-height: 1.55;
       resize: vertical;
+      transition: border-color 120ms ease;
+    }
+
+    .import-textarea:hover {
+      border-color: var(--color-line-strong);
     }
 
     .import-textarea:focus {
       border-color: var(--color-text);
+      background-color: var(--color-bg);
+      outline: none;
+    }
+
+    .import-textarea:focus-visible {
       outline: 2px solid var(--color-accent);
-      outline-offset: -1px;
+      outline-offset: 1px;
+    }
+
+    .import-textarea[aria-invalid="true"] {
+      border-color: var(--color-danger);
     }
 
     .import-status {
-      min-height: 22px;
-      font-size: 0.8125rem;
+      min-height: 20px;
+      font-size: 0.75rem;
+      line-height: 1.4;
       color: var(--color-text-sub);
     }
 
@@ -989,23 +1224,23 @@
     }
 
     .import-status.is-ok {
-      color: #1F5C42;
+      color: var(--color-ok-ink);
       font-weight: 500;
     }
 
     .radio-fieldset {
       margin: 0;
-      padding: 10px 12px;
+      padding: var(--space-8) var(--space-12);
       border: 1px solid var(--color-line);
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius-default);
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: var(--space-24);
       flex-wrap: wrap;
     }
 
     .radio-fieldset legend {
-      padding: 0 6px;
+      padding: 0 var(--space-4);
       font-size: 0.75rem;
       font-weight: 600;
       color: var(--color-text-sub);
@@ -1014,26 +1249,26 @@
     .radio-option {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: var(--space-8);
       font-size: 0.875rem;
       cursor: pointer;
     }
 
     .dialog-footer {
-      padding: 14px 20px;
+      padding: var(--space-12) var(--space-16);
       border-top: 1px solid var(--color-line);
       background-color: var(--color-bg-sub);
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 8px;
+      gap: var(--space-8);
     }
 
     /* Toast */
     .toast-region {
       position: fixed;
-      right: 24px;
-      bottom: 24px;
+      right: var(--space-24);
+      bottom: var(--space-24);
       z-index: 40;
       pointer-events: none;
     }
@@ -1042,14 +1277,13 @@
       pointer-events: auto;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 11px 16px;
-      border-radius: var(--radius-md);
+      gap: var(--space-12);
+      padding: var(--space-8) var(--space-16);
+      border-radius: var(--radius-default);
       background-color: var(--color-text);
-      color: #FFFFFF;
-      font-size: 0.875rem;
+      color: var(--color-bg);
+      font-size: 0.8125rem;
       box-shadow: var(--shadow-lg);
-      border-left: 3px solid var(--color-accent);
       opacity: 0;
       transform: translateY(8px);
       transition: opacity 160ms ease, transform 160ms ease;
@@ -1061,37 +1295,55 @@
     }
 
     .toast-undo {
-      padding: 3px 9px;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: var(--space-4) var(--space-8);
+      border-radius: var(--radius-default);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       background: transparent;
-      color: #FF8855;
-      font-size: 0.8125rem;
+      color: var(--color-bg);
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
+      transition: background-color 120ms ease;
     }
 
     .toast-undo:hover {
-      background-color: rgba(255, 255, 255, 0.1);
-      color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.14);
     }
 
     /* Responsive */
     @media (max-width: 1120px) {
       .workspace {
         grid-template-columns: 1fr;
-        padding: 16px;
+        padding: var(--space-16);
       }
 
       .preview-pane {
         position: static;
-        height: 520px;
+        height: 480px;
       }
     }
 
     @media (max-width: 720px) {
       .app-header {
-        padding: 12px 16px;
+        padding: var(--space-8) var(--space-16);
+      }
+
+      .header-divider {
+        display: none;
+      }
+
+      .toolbar {
+        align-items: stretch;
+      }
+
+      .toolbar-controls {
+        width: 100%;
+        margin-left: 0;
+      }
+
+      .search-box {
+        flex: 1;
+        width: auto;
       }
 
       .token-grid-header {
@@ -1100,8 +1352,8 @@
 
       .token-row {
         grid-template-columns: 1fr 1fr;
-        gap: 10px;
-        padding: 14px;
+        gap: var(--space-8);
+        padding: var(--space-12);
       }
 
       .token-row .cell-value {
@@ -1111,12 +1363,32 @@
       .token-row .row-actions {
         grid-column: 1 / -1;
         justify-content: flex-end;
-        padding-top: 4px;
-        border-top: 1px dashed var(--color-line);
+        padding-top: var(--space-4);
+        border-top: 1px solid var(--color-line);
+      }
+
+      .token-row .row-actions .icon-btn {
+        opacity: 1;
       }
 
       .row-mobile-label {
         display: block;
+      }
+
+      .cell-input,
+      .cell-select,
+      .dim-control {
+        border-color: var(--color-line);
+        background-color: var(--color-bg);
+      }
+
+      .color-picker-wrap {
+        margin-left: 0;
+      }
+
+      .dim-unit {
+        border-left-color: var(--color-line);
+        background-color: var(--color-bg-sub);
       }
 
       .cell-input,
@@ -1126,15 +1398,39 @@
       }
     }
 
+    @media (hover: none) {
+      .row-actions .icon-btn {
+        opacity: 1;
+      }
+    }
+
     @media (pointer: coarse) {
       .btn,
       .icon-btn,
       .cell-input,
-      .cell-select {
+      .cell-select,
+      .dim-control,
+      .search-input {
         min-height: 44px;
+        height: 44px;
       }
+
       .icon-btn {
         width: 44px;
+      }
+
+      .color-picker-wrap {
+        width: 36px;
+        height: 36px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
       }
     }
   </style>
@@ -1142,15 +1438,15 @@
 <body>
   <header class="app-header">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor"/>
-          <rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor" opacity="0.45"/>
-          <rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor" opacity="0.45"/>
-        </svg>
-      </div>
+      <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect width="24" height="24" rx="4" fill="#111111"/>
+        <rect x="5" y="5" width="6" height="6" rx="1.5" fill="#FFFFFF"/>
+        <rect x="13" y="5" width="6" height="6" rx="1.5" fill="#FFFFFF" fill-opacity="0.45"/>
+        <rect x="5" y="13" width="6" height="6" rx="1.5" fill="#FFFFFF" fill-opacity="0.45"/>
+        <rect x="13" y="13" width="6" height="6" rx="1.5" fill="#FF4D00"/>
+      </svg>
       <div class="brand-text">
-        <h1 class="brand-title">Figma Tokens 生成器</h1>
+        <h1 class="brand-title">Figma Tokens</h1>
         <span class="brand-tag">W3C DTCG</span>
       </div>
     </div>
@@ -1160,41 +1456,43 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         导入 JSON
       </button>
-      <button type="button" id="btn-reset" class="btn btn-ghost">
-        重置示例
-      </button>
+      <button type="button" id="btn-reset" class="btn btn-ghost">重置示例</button>
+      <span class="header-divider" aria-hidden="true"></span>
       <button type="button" id="btn-download" class="btn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         下载 .json
       </button>
       <button type="button" id="btn-copy" class="btn btn-accent">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span id="btn-copy-label">一键复制</span>
+        <span id="btn-copy-label">复制 JSON</span>
       </button>
     </div>
   </header>
 
   <main class="workspace">
     <!-- Left Column: Token Editor -->
-    <section class="editor-pane" aria-label="设计令牌编辑区">
-      <div class="toolbar">
-        <div class="toolbar-top">
-          <div id="filter-tabs" class="filter-tabs" role="group" aria-label="按分组筛选"></div>
-        </div>
+    <section class="editor-pane" aria-labelledby="editor-heading">
+      <h2 id="editor-heading" class="visually-hidden">设计令牌列表</h2>
 
-        <div class="search-row">
+      <div class="toolbar">
+        <div id="filter-tabs" class="filter-tabs" role="group" aria-label="按分组筛选"></div>
+
+        <div class="toolbar-controls">
           <search class="search-box">
             <label for="token-search" class="visually-hidden">搜索令牌</label>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input
               type="search"
               id="token-search"
               class="search-input"
-              placeholder="搜索分组、名称或值…"
+              placeholder="搜索令牌…"
               autocorrect="off"
               autocapitalize="none"
               spellcheck="false"
             >
+            <button type="button" id="btn-clear-search" class="search-clear" aria-label="清除搜索" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
           </search>
 
           <button type="button" id="btn-add-top" class="btn btn-dark">
@@ -1210,25 +1508,32 @@
           <span>名称</span>
           <span>类型</span>
           <span>值</span>
-          <span style="text-align:right;">操作</span>
+          <span class="col-actions">操作</span>
         </div>
 
-        <ul id="token-list" class="token-list" aria-label="设计令牌列表"></ul>
+        <ul id="token-list" class="token-list" role="list" aria-label="设计令牌列表"></ul>
 
         <div id="empty-state" class="empty-state" hidden>
-          <p id="empty-message">没有匹配的令牌</p>
-          <div style="display:flex; gap:8px;">
-            <button type="button" id="btn-clear-filter" class="btn btn-sm">显示全部令牌</button>
+          <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <path d="M14 17.5h7M17.5 14v7"/>
+          </svg>
+          <p id="empty-message" class="empty-title">没有匹配的令牌</p>
+          <div class="empty-actions">
+            <button type="button" id="btn-clear-filter" class="btn btn-sm">清除筛选</button>
             <button type="button" id="btn-add-empty" class="btn btn-sm btn-dark">新增令牌</button>
+            <button type="button" id="btn-import-empty" class="btn btn-sm" hidden>导入 JSON</button>
+            <button type="button" id="btn-reset-empty" class="btn btn-sm btn-ghost" hidden>恢复示例</button>
           </div>
         </div>
 
         <div class="table-footer">
-          <button type="button" id="btn-add-bottom" class="btn btn-sm">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <button type="button" id="btn-add-bottom" class="btn btn-ghost btn-add-inline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             添加一行
           </button>
-          <span class="footer-hint">支持用 <code>.</code> 分隔嵌套分组（如 <code>color.brand</code>），所有更改实时同步至右侧 JSON</span>
         </div>
       </div>
 
@@ -1236,32 +1541,21 @@
     </section>
 
     <!-- Right Column: Live DTCG JSON Preview -->
-    <aside class="preview-pane" aria-label="DTCG JSON 实时预览">
+    <aside class="preview-pane" aria-labelledby="preview-heading">
       <div class="preview-header">
         <div class="preview-title-group">
-          <h2 class="preview-title">
-            <span class="live-dot" aria-hidden="true"></span>
-            DTCG JSON 实时预览
-          </h2>
-          <span id="preview-meta" class="preview-meta">0 项令牌</span>
+          <h2 id="preview-heading" class="preview-title">DTCG JSON</h2>
+          <span id="preview-meta" class="preview-meta">0 项 · 0 组 · 2 B</span>
         </div>
 
-        <div class="preview-tools">
-          <div class="segmented" role="group" aria-label="JSON 格式">
-            <button type="button" id="fmt-pretty" class="seg-btn" aria-pressed="true">格式化</button>
-            <button type="button" id="fmt-minify" class="seg-btn" aria-pressed="false">压缩</button>
-          </div>
-          <button type="button" id="btn-copy-mini" class="icon-btn" title="复制 JSON" aria-label="复制 JSON">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          </button>
-          <button type="button" id="btn-download-mini" class="icon-btn" title="下载 .json" aria-label="下载 .json">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          </button>
+        <div class="segmented" role="group" aria-label="JSON 格式">
+          <button type="button" id="fmt-pretty" class="seg-btn" aria-pressed="true">格式化</button>
+          <button type="button" id="fmt-minify" class="seg-btn" aria-pressed="false">压缩</button>
         </div>
       </div>
 
       <div id="preview-warning" class="preview-warning" hidden role="alert">
-        <span aria-hidden="true">⚠</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         <span id="preview-warning-text"></span>
       </div>
 
@@ -1274,7 +1568,7 @@
   <!-- Import JSON Modal Dialog (native <dialog> with light-dismiss) -->
   <dialog id="import-dialog" closedby="any" aria-labelledby="import-dialog-title">
     <div class="dialog-header">
-      <h1 id="import-dialog-title" class="dialog-title">导入已有 JSON 继续编辑</h1>
+      <h1 id="import-dialog-title" class="dialog-title">导入 JSON</h1>
       <button type="button" id="btn-close-dialog" class="icon-btn" aria-label="关闭弹窗">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -1283,20 +1577,19 @@
     <form id="import-form" method="dialog">
       <div class="dialog-body">
         <div id="import-dropzone" class="dropzone">
-          <div>
-            <div style="font-weight:600; margin-bottom:2px;">选择或拖拽 .json 文件</div>
-            <div class="dropzone-hint">兼容 W3C DTCG 格式与 Figma Variables 导出的 JSON</div>
-          </div>
+          <span class="dropzone-title">选择或拖拽 .json 文件</span>
           <label for="import-file" class="visually-hidden">选择 JSON 文件</label>
           <input type="file" id="import-file" class="file-input" accept=".json,application/json">
         </div>
 
         <div class="field-block">
-          <label for="import-textarea" class="field-label">或直接粘贴 JSON 内容</label>
+          <label for="import-textarea" class="field-label">粘贴 JSON</label>
           <textarea
             id="import-textarea"
             class="import-textarea"
             spellcheck="false"
+            aria-invalid="false"
+            data-error="import-status"
             placeholder='{
   "color": {
     "accent": {
@@ -1319,21 +1612,24 @@
           <legend>导入方式</legend>
           <label class="radio-option">
             <input type="radio" name="import-mode" value="replace" checked>
-            替换当前全部令牌
+            替换
           </label>
           <label class="radio-option">
             <input type="radio" name="import-mode" value="append">
-            追加合并到当前列表
+            追加
           </label>
         </fieldset>
       </div>
 
       <div class="dialog-footer">
         <button type="button" id="btn-cancel-import" class="btn">取消</button>
-        <button type="submit" id="btn-confirm-import" class="btn btn-accent">确认导入</button>
+        <button type="submit" id="btn-confirm-import" class="btn btn-accent" disabled>确认导入</button>
       </div>
     </form>
   </dialog>
+
+  <!-- Centralized polite live announcer for inline validation errors -->
+  <div id="a11y-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Toast Status Region -->
   <div class="toast-region" role="status" aria-live="polite" aria-atomic="true">
@@ -1383,14 +1679,23 @@
       ];
 
       const TYPE_OPTIONS = [
-        { value: 'color', label: '颜色 color' },
-        { value: 'dimension', label: '尺寸 dimension' },
-        { value: 'fontFamily', label: '字体 fontFamily' },
-        { value: 'number', label: '数值 number' },
-        { value: 'string', label: '文本 string' },
+        { value: 'color', label: 'color' },
+        { value: 'dimension', label: 'dimension' },
+        { value: 'fontFamily', label: 'fontFamily' },
+        { value: 'number', label: 'number' },
+        { value: 'string', label: 'string' },
       ];
 
       const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+      const DEFAULT_SIGNATURE = JSON.stringify(
+        DEFAULT_TOKENS.map(({ group, name, type, value, unit }) => ({
+          group,
+          name,
+          type,
+          value: String(value),
+          unit: type === 'dimension' ? (unit === 'rem' ? 'rem' : 'px') : 'px',
+        }))
+      );
 
       let nextId = 1;
       const state = {
@@ -1405,6 +1710,7 @@
       const els = {
         filterTabs: document.getElementById('filter-tabs'),
         searchInput: document.getElementById('token-search'),
+        btnClearSearch: document.getElementById('btn-clear-search'),
         tokenList: document.getElementById('token-list'),
         emptyState: document.getElementById('empty-state'),
         emptyMessage: document.getElementById('empty-message'),
@@ -1416,12 +1722,12 @@
         btnAddTop: document.getElementById('btn-add-top'),
         btnAddBottom: document.getElementById('btn-add-bottom'),
         btnAddEmpty: document.getElementById('btn-add-empty'),
+        btnImportEmpty: document.getElementById('btn-import-empty'),
+        btnResetEmpty: document.getElementById('btn-reset-empty'),
         btnClearFilter: document.getElementById('btn-clear-filter'),
         btnCopy: document.getElementById('btn-copy'),
         btnCopyLabel: document.getElementById('btn-copy-label'),
-        btnCopyMini: document.getElementById('btn-copy-mini'),
         btnDownload: document.getElementById('btn-download'),
-        btnDownloadMini: document.getElementById('btn-download-mini'),
         btnReset: document.getElementById('btn-reset'),
         btnImport: document.getElementById('btn-import'),
         fmtPretty: document.getElementById('fmt-pretty'),
@@ -1434,10 +1740,45 @@
         importStatus: document.getElementById('import-status'),
         btnCloseDialog: document.getElementById('btn-close-dialog'),
         btnCancelImport: document.getElementById('btn-cancel-import'),
+        btnConfirmImport: document.getElementById('btn-confirm-import'),
+        announcer: document.getElementById('a11y-announcer'),
         toast: document.getElementById('toast'),
         toastMessage: document.getElementById('toast-message'),
         toastUndo: document.getElementById('toast-undo'),
       };
+
+      // ---------- Accessibility Live Announcer ----------
+
+      let announceTimer = null;
+      const lastFieldErrors = new WeakMap();
+
+      function announceMessage(message) {
+        if (!message) return;
+        clearTimeout(announceTimer);
+        els.announcer.textContent = '';
+        announceTimer = setTimeout(() => {
+          els.announcer.textContent = message;
+        }, 400);
+      }
+
+      function syncControlError(el, message, errorId, announce = false) {
+        if (!el) return;
+        const prev = lastFieldErrors.get(el) || '';
+        if (message) {
+          el.setAttribute('aria-invalid', 'true');
+          if (errorId) el.setAttribute('aria-describedby', errorId);
+          if (announce && message !== prev) {
+            announceMessage(message);
+          }
+          lastFieldErrors.set(el, message);
+        } else {
+          el.setAttribute('aria-invalid', 'false');
+          if (errorId && el.getAttribute('aria-describedby') === errorId) {
+            el.removeAttribute('aria-describedby');
+          }
+          lastFieldErrors.delete(el);
+        }
+      }
 
       // ---------- Helpers ----------
 
@@ -1463,6 +1804,20 @@
 
       function cloneDefaults() {
         return DEFAULT_TOKENS.map((t) => createToken(t));
+      }
+
+      function isAtDefaultTokens() {
+        if (state.tokens.length !== DEFAULT_TOKENS.length) return false;
+        const sig = JSON.stringify(
+          state.tokens.map(({ group, name, type, value, unit }) => ({
+            group,
+            name,
+            type,
+            value: String(value),
+            unit: type === 'dimension' ? (unit === 'rem' ? 'rem' : 'px') : 'px',
+          }))
+        );
+        return sig === DEFAULT_SIGNATURE;
       }
 
       function loadInitialTokens() {
@@ -1555,25 +1910,42 @@
         return { groupSegs, nameSegs, full: [...groupSegs, ...nameSegs] };
       }
 
-      // ---------- DTCG Serialization ----------
+      // ---------- DTCG Serialization & Validation ----------
+
+      function isFiniteNumericString(raw) {
+        const trimmed = String(raw ?? '').trim();
+        if (!trimmed) return false;
+        const n = Number(trimmed);
+        return Number.isFinite(n);
+      }
 
       function buildDtcgOutput() {
         const root = Object.create(null);
         const keyCounts = new Map();
         const duplicateIds = new Set();
         const invalidNameIds = new Set();
+        const conflictIds = new Set();
+        const invalidColorIds = new Set();
+        const invalidNumberIds = new Set();
         const pathConflicts = [];
 
-        // First pass: check duplicate paths and empty names
+        // First pass: check duplicate paths, empty names, and invalid values
         for (const tok of state.tokens) {
           const { nameSegs, full } = parsePathSegments(tok.group, tok.name);
           if (nameSegs.length === 0) {
             invalidNameIds.add(tok.id);
-            continue;
+          } else {
+            const key = full.join('.');
+            if (!keyCounts.has(key)) keyCounts.set(key, []);
+            keyCounts.get(key).push(tok.id);
           }
-          const key = full.join('.');
-          if (!keyCounts.has(key)) keyCounts.set(key, []);
-          keyCounts.get(key).push(tok.id);
+
+          if (tok.type === 'color' && !normalizeHex(tok.value, true)) {
+            invalidColorIds.add(tok.id);
+          }
+          if ((tok.type === 'number' || tok.type === 'dimension') && !isFiniteNumericString(tok.value)) {
+            invalidNumberIds.add(tok.id);
+          }
         }
 
         for (const [key, ids] of keyCounts.entries()) {
@@ -1583,7 +1955,13 @@
           }
         }
         if (invalidNameIds.size > 0) {
-          pathConflicts.push(`有 ${invalidNameIds.size} 项令牌名称为空（已跳过导出）`);
+          pathConflicts.push(`${invalidNameIds.size} 项名称为空（已跳过导出）`);
+        }
+        if (invalidColorIds.size > 0) {
+          pathConflicts.push(`${invalidColorIds.size} 项色值无效（暂按 #000000 导出）`);
+        }
+        if (invalidNumberIds.size > 0) {
+          pathConflicts.push(`${invalidNumberIds.size} 项数值无效（暂按 0 导出）`);
         }
 
         let exportedCount = 0;
@@ -1599,6 +1977,7 @@
             if (cursor[seg] === undefined) {
               cursor[seg] = Object.create(null);
             } else if (cursor[seg] === null || typeof cursor[seg] !== 'object' || '$value' in cursor[seg]) {
+              conflictIds.add(tok.id);
               pathConflicts.push(`路径冲突："${full.slice(0, i + 1).join('.')}" 既是令牌又是分组`);
               blocked = true;
               break;
@@ -1615,11 +1994,11 @@
               $value: hexToDtcgColor(tok.value),
             };
           } else if (tok.type === 'dimension') {
-            const num = parseFloat(tok.value);
+            const num = Number(String(tok.value ?? '').trim());
             dtcgToken = {
               $type: 'dimension',
               $value: {
-                value: Number.isFinite(num) ? num : 0,
+                value: Number.isFinite(num) && String(tok.value ?? '').trim() !== '' ? num : 0,
                 unit: tok.unit === 'rem' ? 'rem' : 'px',
               },
             };
@@ -1629,10 +2008,10 @@
               $value: String(tok.value ?? ''),
             };
           } else if (tok.type === 'number') {
-            const num = parseFloat(tok.value);
+            const num = Number(String(tok.value ?? '').trim());
             dtcgToken = {
               $type: 'number',
-              $value: Number.isFinite(num) ? num : 0,
+              $value: Number.isFinite(num) && String(tok.value ?? '').trim() !== '' ? num : 0,
             };
           } else {
             dtcgToken = {
@@ -1651,6 +2030,9 @@
           exportedCount,
           duplicateIds,
           invalidNameIds,
+          conflictIds,
+          invalidColorIds,
+          invalidNumberIds,
           warnings: pathConflicts,
         };
       }
@@ -1935,10 +2317,12 @@
           const hexInput = document.createElement('input');
           hexInput.type = 'text';
           hexInput.className = 'cell-input mono';
+          hexInput.dataset.role = 'value';
           hexInput.value = tok.value;
           hexInput.maxLength = 7;
           hexInput.placeholder = '#RRGGBB';
           hexInput.setAttribute('aria-label', `${tok.name || '颜色'} Hex 色值`);
+          hexInput.setAttribute('aria-invalid', 'false');
           hexInput.setAttribute('autocorrect', 'off');
           hexInput.setAttribute('autocapitalize', 'characters');
           hexInput.setAttribute('spellcheck', 'false');
@@ -1947,8 +2331,6 @@
             const upper = picker.value.toUpperCase();
             tok.value = upper;
             hexInput.value = upper;
-            hexInput.classList.remove('is-invalid');
-            hexInput.removeAttribute('aria-invalid');
             onTokensMutated();
           });
 
@@ -1958,8 +2340,6 @@
             const exactSix = normalizeHex(raw, false);
             if (exactSix) {
               picker.value = exactSix;
-              hexInput.classList.remove('is-invalid');
-              hexInput.removeAttribute('aria-invalid');
             }
             onTokensMutated();
           });
@@ -1970,12 +2350,9 @@
               tok.value = norm;
               hexInput.value = norm;
               picker.value = norm;
-              hexInput.classList.remove('is-invalid');
-              hexInput.removeAttribute('aria-invalid');
               onTokensMutated();
             } else {
-              hexInput.classList.add('is-invalid');
-              hexInput.setAttribute('aria-invalid', 'true');
+              renderPreview(tok.id);
             }
           });
 
@@ -1984,14 +2361,17 @@
         } else if (tok.type === 'dimension') {
           const dimBox = document.createElement('div');
           dimBox.className = 'dim-control';
+          dimBox.dataset.role = 'dim-box';
 
           const numInput = document.createElement('input');
           numInput.type = 'number';
           numInput.step = 'any';
           numInput.className = 'dim-number';
+          numInput.dataset.role = 'value';
           numInput.value = tok.value;
           numInput.placeholder = '0';
           numInput.setAttribute('aria-label', `${tok.name || '尺寸'} 数值`);
+          numInput.setAttribute('aria-invalid', 'false');
 
           const unitSelect = document.createElement('select');
           unitSelect.className = 'dim-unit';
@@ -2010,10 +2390,8 @@
           });
 
           numInput.addEventListener('blur', () => {
-            if (numInput.value.trim() === '' || !Number.isFinite(parseFloat(numInput.value))) {
-              tok.value = '0';
-              numInput.value = '0';
-              onTokensMutated();
+            if (!isFiniteNumericString(numInput.value)) {
+              renderPreview(tok.id);
             }
           });
 
@@ -2029,21 +2407,30 @@
           numInput.type = 'number';
           numInput.step = 'any';
           numInput.className = 'cell-input mono';
+          numInput.dataset.role = 'value';
           numInput.value = tok.value;
           numInput.placeholder = '0';
           numInput.setAttribute('aria-label', `${tok.name || '数值'} 值`);
+          numInput.setAttribute('aria-invalid', 'false');
           numInput.addEventListener('input', () => {
             tok.value = numInput.value;
             onTokensMutated();
+          });
+          numInput.addEventListener('blur', () => {
+            if (!isFiniteNumericString(numInput.value)) {
+              renderPreview(tok.id);
+            }
           });
           wrap.appendChild(numInput);
         } else {
           const textInput = document.createElement('input');
           textInput.type = 'text';
           textInput.className = 'cell-input';
+          textInput.dataset.role = 'value';
           textInput.value = tok.value;
-          textInput.placeholder = tok.type === 'fontFamily' ? '例如 Inter / Noto Sans JP' : '输入文本值';
+          textInput.placeholder = tok.type === 'fontFamily' ? 'Inter / Noto Sans JP' : '文本值';
           textInput.setAttribute('aria-label', `${tok.name || '令牌'} 值`);
+          textInput.setAttribute('aria-invalid', 'false');
           textInput.setAttribute('spellcheck', 'false');
           textInput.addEventListener('input', () => {
             tok.value = textInput.value;
@@ -2066,9 +2453,11 @@
         const groupInput = document.createElement('input');
         groupInput.type = 'text';
         groupInput.className = 'cell-input mono';
+        groupInput.dataset.role = 'group';
         groupInput.value = tok.group;
         groupInput.setAttribute('list', 'group-suggestions');
         groupInput.setAttribute('aria-label', '分组');
+        groupInput.setAttribute('aria-invalid', 'false');
         groupInput.setAttribute('autocorrect', 'off');
         groupInput.setAttribute('autocapitalize', 'none');
         groupInput.setAttribute('spellcheck', 'false');
@@ -2079,6 +2468,7 @@
         });
         groupInput.addEventListener('blur', () => {
           renderFilterTabs();
+          renderPreview(tok.id);
         });
         groupCell.appendChild(groupInput);
 
@@ -2088,8 +2478,10 @@
         const nameInput = document.createElement('input');
         nameInput.type = 'text';
         nameInput.className = 'cell-input mono';
+        nameInput.dataset.role = 'name';
         nameInput.value = tok.name;
         nameInput.setAttribute('aria-label', '名称');
+        nameInput.setAttribute('aria-invalid', 'false');
         nameInput.setAttribute('autocorrect', 'off');
         nameInput.setAttribute('autocapitalize', 'none');
         nameInput.setAttribute('spellcheck', 'false');
@@ -2098,13 +2490,16 @@
           tok.name = nameInput.value.trim();
           onTokensMutated();
         });
+        nameInput.addEventListener('blur', () => {
+          renderPreview(tok.id);
+        });
         nameCell.appendChild(nameInput);
 
         // Type cell
         const typeCell = document.createElement('div');
         typeCell.innerHTML = '<span class="row-mobile-label">类型</span>';
         const typeSelect = document.createElement('select');
-        typeSelect.className = 'cell-select';
+        typeSelect.className = 'cell-select mono';
         typeSelect.setAttribute('aria-label', '类型');
         for (const optDef of TYPE_OPTIONS) {
           const opt = document.createElement('option');
@@ -2166,7 +2561,13 @@
 
         actionsCell.append(dupBtn, delBtn);
 
-        li.append(groupCell, nameCell, typeCell, valueCell, actionsCell);
+        // Full-width inline feedback slot
+        const feedback = document.createElement('div');
+        feedback.id = `fb-${tok.id}`;
+        feedback.className = 'row-feedback';
+        feedback.hidden = true;
+
+        li.append(groupCell, nameCell, typeCell, valueCell, actionsCell, feedback);
         return li;
       }
 
@@ -2178,12 +2579,18 @@
         }
         els.tokenList.replaceChildren(frag);
 
+        const isEmptyRepo = state.tokens.length === 0;
         if (filtered.length === 0) {
           els.emptyState.hidden = false;
-          els.emptyMessage.textContent = state.tokens.length === 0
-            ? '当前还没有任何设计令牌'
-            : '没有符合筛选条件的令牌';
-          els.btnClearFilter.hidden = state.tokens.length === 0;
+          const q = state.search.trim();
+          els.emptyMessage.textContent = isEmptyRepo
+            ? '当前还没有设计令牌'
+            : q
+              ? `未找到匹配「${q}」的令牌`
+              : '此分组下没有令牌';
+          els.btnClearFilter.hidden = isEmptyRepo;
+          els.btnImportEmpty.hidden = !isEmptyRepo;
+          els.btnResetEmpty.hidden = !isEmptyRepo;
         } else {
           els.emptyState.hidden = true;
         }
@@ -2191,28 +2598,116 @@
         renderPreview();
       }
 
-      function renderPreview() {
-        const { jsonText, exportedCount, duplicateIds, invalidNameIds, warnings } = buildDtcgOutput();
+      function updateToolbarActionStates(exportedCount) {
+        els.btnReset.disabled = isAtDefaultTokens();
+        els.btnCopy.disabled = exportedCount === 0;
+        els.btnDownload.disabled = exportedCount === 0;
+        els.btnClearSearch.hidden = state.search.length === 0;
+      }
 
-        // Update row warning highlights without disturbing inputs
+      function renderPreview(announceRowId = null) {
+        const {
+          jsonText,
+          exportedCount,
+          duplicateIds,
+          invalidNameIds,
+          conflictIds,
+          invalidColorIds,
+          invalidNumberIds,
+          warnings,
+        } = buildDtcgOutput();
+
+        // Update inline row validation states without rebuilding focused inputs
         for (const row of els.tokenList.children) {
           const id = row.dataset.id;
-          const warn = duplicateIds.has(id) || invalidNameIds.has(id);
-          row.classList.toggle('has-warning', warn);
+          const nameInput = row.querySelector('[data-role="name"]');
+          const valueInput = row.querySelector('[data-role="value"]');
+          const dimBox = row.querySelector('[data-role="dim-box"]');
+          const feedback = row.querySelector('.row-feedback');
+          const fbId = feedback ? feedback.id : '';
+
+          const isEmptyName = invalidNameIds.has(id);
+          const isDuplicate = duplicateIds.has(id);
+          const isConflict = conflictIds.has(id);
+          const isBadColor = invalidColorIds.has(id);
+          const isBadNumber = invalidNumberIds.has(id);
+
+          const messages = [];
+          let hasError = false;
+          let hasWarn = false;
+
+          if (isBadColor) {
+            hasError = true;
+            messages.push('Hex 色值无效（需为 #RGB 或 #RRGGBB）');
+          }
+          if (isBadNumber) {
+            hasError = true;
+            messages.push('请输入有效数值');
+          }
+          if (isEmptyName) {
+            hasWarn = true;
+            messages.push('名称不能为空（已跳过导出）');
+          } else if (isDuplicate) {
+            hasWarn = true;
+            messages.push('存在重复路径，后者将覆盖前者');
+          } else if (isConflict) {
+            hasWarn = true;
+            messages.push('路径冲突：该层级既是令牌又是分组');
+          }
+
+          row.classList.toggle('has-error', hasError);
+          row.classList.toggle('has-warning', !hasError && hasWarn);
+
+          if (nameInput) {
+            const nameMsg = isEmptyName
+              ? '名称不能为空'
+              : isDuplicate
+                ? '存在重复路径'
+                : isConflict
+                  ? '路径与现有令牌冲突'
+                  : '';
+            nameInput.classList.toggle('is-warning', Boolean(nameMsg));
+            syncControlError(nameInput, nameMsg, fbId, announceRowId === id);
+          }
+
+          if (valueInput) {
+            const valMsg = isBadColor
+              ? 'Hex 色值无效'
+              : isBadNumber
+                ? '请输入有效数值'
+                : '';
+            valueInput.classList.toggle('is-invalid', Boolean(valMsg) && !dimBox);
+            if (dimBox) dimBox.classList.toggle('is-invalid', Boolean(valMsg));
+            syncControlError(valueInput, valMsg, fbId, announceRowId === id);
+          }
+
+          if (feedback) {
+            if (messages.length > 0) {
+              feedback.hidden = false;
+              feedback.textContent = messages.join('；');
+              feedback.className = 'row-feedback' + (hasError ? ' is-error' : '');
+            } else {
+              feedback.hidden = true;
+              feedback.textContent = '';
+              feedback.className = 'row-feedback';
+            }
+          }
         }
 
-        // Update warning banner
+        // Update preview warning banner
         if (warnings.length > 0) {
           els.previewWarning.hidden = false;
-          els.previewWarningText.textContent = warnings.slice(0, 3).join('；') + (warnings.length > 3 ? ` 等 ${warnings.length} 项提示` : '');
+          els.previewWarningText.textContent =
+            warnings.slice(0, 3).join('；') + (warnings.length > 3 ? ` 等 ${warnings.length} 项` : '');
         } else {
           els.previewWarning.hidden = true;
         }
 
-        // Update meta
+        // Update meta & button disabled states
         const groupCount = getGroupStats().size;
         const byteSize = new Blob([jsonText]).size;
-        els.previewMeta.textContent = `${exportedCount} 项令牌 · ${groupCount} 个分组 · ${formatBytes(byteSize)}`;
+        els.previewMeta.textContent = `${exportedCount} 项 · ${groupCount} 组 · ${formatBytes(byteSize)}`;
+        updateToolbarActionStates(exportedCount);
 
         // Render highlighted JSON
         els.jsonPreview.classList.toggle('is-minified', state.minified);
@@ -2236,15 +2731,11 @@
         const group = state.activeGroup === 'ALL' ? 'color' : state.activeGroup;
         let type = 'color';
         let value = '#FF4D00';
-        if (group === 'radius' || group === 'spacing') {
-          type = 'dimension';
-          value = '16';
-        } else if (group === 'font') {
+        if (group === 'radius' || group === 'spacing' || group === 'font') {
           type = 'dimension';
           value = '16';
         }
 
-        // Generate a unique name inside group
         const existingNames = new Set(
           state.tokens.filter((t) => t.group === group).map((t) => t.name)
         );
@@ -2265,17 +2756,17 @@
         renderFilterTabs();
         renderTokenList(newTok.id);
 
-        // Focus name input of the new row
         const row = els.tokenList.querySelector(`[data-id="${newTok.id}"]`);
         if (row) {
-          row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          const inputs = row.querySelectorAll('input');
-          if (inputs[1]) {
-            inputs[1].focus();
-            inputs[1].select();
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          row.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+          const nameInput = row.querySelector('[data-role="name"]');
+          if (nameInput) {
+            nameInput.focus();
+            nameInput.select();
           }
         }
-        showToast(`已新增令牌「${group}.${candidate}」`);
+        showToast(`已新增「${group}.${candidate}」`);
       }
 
       function duplicateToken(id) {
@@ -2306,13 +2797,13 @@
 
         const row = els.tokenList.querySelector(`[data-id="${copy.id}"]`);
         if (row) {
-          const inputs = row.querySelectorAll('input');
-          if (inputs[1]) {
-            inputs[1].focus();
-            inputs[1].select();
+          const nameInput = row.querySelector('[data-role="name"]');
+          if (nameInput) {
+            nameInput.focus();
+            nameInput.select();
           }
         }
-        showToast(`已复制令牌「${copy.name}」`);
+        showToast(`已复制「${copy.name}」`);
       }
 
       function deleteToken(id) {
@@ -2328,6 +2819,7 @@
       }
 
       function resetDefaults() {
+        if (isAtDefaultTokens()) return;
         state.undoSnapshot = state.tokens.map((t) => ({ ...t }));
         state.tokens = cloneDefaults();
         state.activeGroup = 'ALL';
@@ -2336,7 +2828,7 @@
         saveTokens();
         renderFilterTabs();
         renderTokenList();
-        showToast('已恢复默认示例设计令牌（26 项）', true);
+        showToast('已恢复默认示例（26 项）', true);
       }
 
       function undoLastAction() {
@@ -2346,7 +2838,7 @@
         saveTokens();
         renderFilterTabs();
         renderTokenList();
-        showToast('已撤销上一步操作');
+        showToast('已撤销');
       }
 
       // ---------- Copy & Download ----------
@@ -2354,7 +2846,9 @@
       let copyResetTimer = null;
 
       async function copyJson() {
-        const { jsonText } = buildDtcgOutput();
+        const { jsonText, exportedCount } = buildDtcgOutput();
+        if (exportedCount === 0) return;
+
         let copied = false;
         try {
           if (navigator.clipboard && window.isSecureContext) {
@@ -2381,19 +2875,20 @@
         }
 
         if (copied) {
-          els.btnCopyLabel.textContent = '已复制 ✓';
+          els.btnCopyLabel.textContent = '已复制';
           clearTimeout(copyResetTimer);
           copyResetTimer = setTimeout(() => {
-            els.btnCopyLabel.textContent = '一键复制';
+            els.btnCopyLabel.textContent = '复制 JSON';
           }, 1800);
-          showToast('已复制 DTCG JSON 到剪贴板');
+          showToast('已复制 JSON 到剪贴板');
         } else {
           showToast('复制失败，请手动选中右侧 JSON 复制');
         }
       }
 
       function downloadJson() {
-        const { jsonText } = buildDtcgOutput();
+        const { jsonText, exportedCount } = buildDtcgOutput();
+        if (exportedCount === 0) return;
         const blob = new Blob([jsonText + '\n'], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -2435,17 +2930,26 @@
         if (!text) {
           els.importStatus.textContent = '';
           els.importStatus.className = 'import-status';
+          els.importTextarea.setAttribute('aria-invalid', 'false');
+          els.importTextarea.removeAttribute('aria-describedby');
+          els.btnConfirmImport.disabled = true;
           return null;
         }
         try {
           const parsed = parseDtcgJson(text);
           const groups = new Set(parsed.map((t) => t.group));
-          els.importStatus.textContent = `解析成功：检测到 ${parsed.length} 项令牌，涵盖 ${groups.size} 个分组`;
+          els.importStatus.textContent = `解析成功：${parsed.length} 项令牌 · ${groups.size} 个分组`;
           els.importStatus.className = 'import-status is-ok';
+          els.importTextarea.setAttribute('aria-invalid', 'false');
+          els.importTextarea.setAttribute('aria-describedby', 'import-status');
+          els.btnConfirmImport.disabled = false;
           return parsed;
         } catch (err) {
           els.importStatus.textContent = `解析失败：${err.message}`;
           els.importStatus.className = 'import-status is-error';
+          els.importTextarea.setAttribute('aria-invalid', 'true');
+          els.importTextarea.setAttribute('aria-describedby', 'import-status');
+          els.btnConfirmImport.disabled = true;
           return null;
         }
       }
@@ -2460,6 +2964,8 @@
         reader.onerror = () => {
           els.importStatus.textContent = '读取文件失败，请重试。';
           els.importStatus.className = 'import-status is-error';
+          els.importTextarea.setAttribute('aria-invalid', 'true');
+          els.btnConfirmImport.disabled = true;
         };
         reader.readAsText(file, 'utf-8');
       }
@@ -2469,6 +2975,9 @@
         els.importTextarea.value = '';
         els.importStatus.textContent = '';
         els.importStatus.className = 'import-status';
+        els.importTextarea.setAttribute('aria-invalid', 'false');
+        els.importTextarea.removeAttribute('aria-describedby');
+        els.btnConfirmImport.disabled = true;
         els.importDialog.showModal();
       }
 
@@ -2496,9 +3005,18 @@
         renderTokenList();
       });
 
+      els.btnClearSearch.addEventListener('click', () => {
+        state.search = '';
+        els.searchInput.value = '';
+        els.searchInput.focus();
+        renderTokenList();
+      });
+
       els.btnAddTop.addEventListener('click', addToken);
       els.btnAddBottom.addEventListener('click', addToken);
       els.btnAddEmpty.addEventListener('click', addToken);
+      els.btnImportEmpty.addEventListener('click', openImportModal);
+      els.btnResetEmpty.addEventListener('click', resetDefaults);
       els.btnClearFilter.addEventListener('click', () => {
         state.activeGroup = 'ALL';
         state.search = '';
@@ -2508,9 +3026,7 @@
       });
 
       els.btnCopy.addEventListener('click', copyJson);
-      els.btnCopyMini.addEventListener('click', copyJson);
       els.btnDownload.addEventListener('click', downloadJson);
-      els.btnDownloadMini.addEventListener('click', downloadJson);
       els.btnReset.addEventListener('click', resetDefaults);
       els.toastUndo.addEventListener('click', undoLastAction);
 
@@ -2566,6 +3082,8 @@
           if (!els.importTextarea.value.trim()) {
             els.importStatus.textContent = '请先选择 JSON 文件或粘贴 JSON 内容。';
             els.importStatus.className = 'import-status is-error';
+            els.importTextarea.setAttribute('aria-invalid', 'true');
+            els.importTextarea.setAttribute('aria-describedby', 'import-status');
           }
           els.importTextarea.focus();
           return;
@@ -2589,8 +3107,8 @@
         els.importDialog.close();
         showToast(
           mode === 'append'
-            ? `已追加导入 ${imported.length} 项设计令牌`
-            : `已导入 ${imported.length} 项设计令牌`,
+            ? `已追加 ${imported.length} 项令牌`
+            : `已导入 ${imported.length} 项令牌`,
           true
         );
       });
