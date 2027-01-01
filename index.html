@@ -5766,14 +5766,53 @@
           return null;
         };
         const cleanTitle = function (raw, fallback) {
+          const namedEntities = {
+            amp: '&',
+            lt: '<',
+            gt: '>',
+            quot: '"',
+            apos: "'",
+            nbsp: ' ',
+            ndash: '\u2013',
+            mdash: '\u2014',
+            middot: '\u00B7',
+            bull: '\u2022',
+            hellip: '\u2026',
+            copy: '\u00A9',
+            reg: '\u00AE',
+            trade: '\u2122',
+            lsquo: '\u2018',
+            rsquo: '\u2019',
+            ldquo: '\u201C',
+            rdquo: '\u201D',
+            laquo: '\u00AB',
+            raquo: '\u00BB',
+            times: '\u00D7',
+            divide: '\u00F7',
+            plusmn: '\u00B1',
+            deg: '\u00B0',
+            euro: '\u20AC',
+            pound: '\u00A3',
+            yen: '\u00A5',
+            ensp: ' ',
+            emsp: ' ',
+            thinsp: ' ',
+            shy: '',
+          };
           const decode = function (v) {
-            return String(v || '')
-              .replace(/&amp;/gi, '&')
-              .replace(/&lt;/gi, '<')
-              .replace(/&gt;/gi, '>')
-              .replace(/&quot;/gi, '"')
-              .replace(/&#39;|&apos;/gi, "'")
-              .replace(/&nbsp;/gi, ' ')
+            const decoded = String(v || '').replace(/&(?:#(\d+)|#x([0-9a-fA-F]+)|([a-zA-Z][a-zA-Z0-9]+));/g, function (full, dec, hex, name) {
+              if (dec !== undefined) {
+                const cp = parseInt(dec, 10);
+                return cp >= 0 && cp <= 1114111 ? String.fromCodePoint(cp) : full;
+              }
+              if (hex !== undefined) {
+                const cpH = parseInt(hex, 16);
+                return cpH >= 0 && cpH <= 1114111 ? String.fromCodePoint(cpH) : full;
+              }
+              const key = name.toLowerCase();
+              return Object.prototype.hasOwnProperty.call(namedEntities, key) ? namedEntities[key] : full;
+            });
+            return decoded
               .replace(/[\r\n<>]/g, ' ')
               .replace(/\s+/g, ' ')
               .trim();
@@ -5785,7 +5824,7 @@
           if (!t) t = decode(fallback);
           if (!t) return '';
           if (/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(t)) return trunc40(t);
-          const parts = t.split(/[|｜–—·:：]|\s+-\s+|\s+-|-\s+/);
+          const parts = t.split(/[|｜·:：]|\s+[-–—]\s+|\s+[-–—]|[-–—]\s+/);
           let head = '';
           if (parts.length > 1) {
             for (let i = 0; i < parts.length; i++) {
@@ -6082,6 +6121,137 @@
           null
         );
         const disabled = disabledVar || midHex(textSub, bgSub);
+        const parseRadiusSingle = function (tok) {
+          const ts = String(tok || '').trim();
+          if (!ts) return null;
+          if (/^0(?:px|rem|em|%)?$/i.test(ts)) return 0;
+          if (/%$/.test(ts)) return null;
+          const dm = ts.match(/^(-?\d+(?:\.\d+)?)(px|rem|em)$/i);
+          if (!dm) return null;
+          const n = parseFloat(dm[1]);
+          if (!isFinite(n)) return null;
+          const unit = dm[2].toLowerCase();
+          const px = unit === 'px' ? Math.round(n) : Math.round(n * 16);
+          if (px < 0 || px >= 100) return null;
+          return px;
+        };
+        const evalCalcPx = function (expr) {
+          const cleaned = String(expr || '').trim();
+          const tokRe = /([+-]?)\s*(\d+(?:\.\d+)?(?:px|rem|em)|0)\b/gi;
+          let sum = 0;
+          let matched = 0;
+          let leftover = cleaned.replace(tokRe, function (_, sign, val) {
+            matched += 1;
+            let n = 0;
+            if (!/^0$/.test(val)) {
+              const um = val.match(/^(\d+(?:\.\d+)?)(px|rem|em)$/i);
+              if (!um) return val;
+              const rawN = parseFloat(um[1]);
+              n = um[2].toLowerCase() === 'px' ? rawN : rawN * 16;
+            }
+            if (sign === '-') sum -= n;
+            else sum += n;
+            return '';
+          });
+          if (!matched || leftover.replace(/\s+/g, '') !== '') return null;
+          const rounded = Math.round(sum);
+          if (rounded >= 100) return null;
+          return Math.max(0, rounded);
+        };
+        const parseRadiusPx = function (raw, varLookup, depth) {
+          if (raw === undefined || raw === null) return null;
+          let str = String(raw).replace(/!important/gi, '').trim();
+          if (!str) return null;
+          const d = depth || 0;
+          if (d < 3 && /var\(/i.test(str)) {
+            const replaced = str.replace(/var\(\s*--([a-zA-Z0-9_-]+)(?:\s*,\s*([^)]+))?\)/gi, function (_, name, fb) {
+              const key = name.toLowerCase();
+              if (varLookup && Object.prototype.hasOwnProperty.call(varLookup, key) && varLookup[key] !== '') {
+                return varLookup[key];
+              }
+              return fb ? fb.trim() : '';
+            });
+            if (replaced !== str) return parseRadiusPx(replaced, varLookup, d + 1);
+          }
+          const fnMatch = str.match(/^(calc|min|max)\((.+)\)$/i);
+          if (fnMatch) {
+            const fnName = fnMatch[1].toLowerCase();
+            const inner = fnMatch[2].trim();
+            if (fnName === 'calc') return evalCalcPx(inner);
+            const args = inner.split(',');
+            const vals = [];
+            for (let i = 0; i < args.length; i++) {
+              const av = parseRadiusPx(args[i], varLookup, d + 1);
+              if (av !== null) vals.push(av);
+            }
+            if (!vals.length) return null;
+            return fnName === 'min' ? Math.min.apply(null, vals) : Math.max.apply(null, vals);
+          }
+          const head = str.split('/')[0].trim();
+          if (!head) return null;
+          const parts = head.split(/\s+/);
+          let maxVal = null;
+          for (let i = 0; i < parts.length; i++) {
+            const pv = parseRadiusSingle(parts[i]);
+            if (pv === null) return null;
+            if (maxVal === null || pv > maxVal) maxVal = pv;
+          }
+          return maxVal;
+        };
+        const radiusVarKeyRe = /(?:radius|round|rounded|corner)/i;
+        const radiusVarExcludeRe = /(?:^|[-_])(?:border-width|width|opacity|shadow|offset|count|weight|z-index|size|space|spacing|gap|pad|padding|margin)(?:$|[-_])/i;
+        const resolvedRadiusVars = {};
+        for (let i = 0; i < varKeys.length; i++) {
+          const rk = String(varKeys[i]).replace(/^--/, '').toLowerCase().trim();
+          if (!rk || !radiusVarKeyRe.test(rk) || radiusVarExcludeRe.test(rk)) continue;
+          const rVal = parseRadiusPx(rawVars[rk], rawVars, 0);
+          if (rVal !== null) resolvedRadiusVars[rk] = rVal;
+        }
+        const resolvedRadiusEntries = Object.entries(resolvedRadiusVars);
+        const pickRadiusVar = function (exactNames, patternRe, excludeRe) {
+          for (let i = 0; i < exactNames.length; i++) {
+            const ek = exactNames[i];
+            if (Object.prototype.hasOwnProperty.call(resolvedRadiusVars, ek)) {
+              return resolvedRadiusVars[ek];
+            }
+          }
+          for (let j = 0; j < resolvedRadiusEntries.length; j++) {
+            const pk = resolvedRadiusEntries[j][0];
+            if (patternRe.test(pk) && !excludeRe.test(pk)) {
+              return resolvedRadiusEntries[j][1];
+            }
+          }
+          return null;
+        };
+        const topRadius = function (countsObj) {
+          const entries = Object.entries(countsObj || {})
+            .map(function (e) { return [Number(e[0]), Number(e[1])]; })
+            .filter(function (e) { return isFinite(e[0]) && e[0] >= 0 && e[0] < 100 && isFinite(e[1]) && e[1] > 0; })
+            .sort(function (a, b) {
+              const diff = b[1] - a[1];
+              if (diff !== 0) return diff;
+              return a[0] - b[0];
+            });
+          return entries.length > 0 ? Math.round(entries[0][0]) : null;
+        };
+        const defRadiusVar = pickRadiusVar(
+          ['buttons-radius', 'inputs-radius', 'button-radius', 'input-radius', 'buttons-radius-outset', 'inputs-radius-outset', 'radius-default', 'border-radius', 'radius', 'radius-md', 'radius-base', 'radius-sm', 'popup-corner-radius'],
+          /(?:^|-)(?:buttons?|inputs?|control|btn|field|default|base|md|sm|popup)(?:-corner)?-radius(?:-outset)?$|^(?:border-)?radius(?:-(?:default|base|md|sm))?$/,
+          /badge|pill|avatar|circle|full|dot|switch|toggle|media|image|img|card|collection|product|border-width|opacity|shadow|offset/
+        );
+        const imgRadiusVar = pickRadiusVar(
+          ['media-radius', 'product-card-corner-radius', 'collection-card-corner-radius', 'card-corner-radius', 'blog-card-corner-radius', 'radius-image', 'image-radius', 'card-radius', 'radius-card', 'radius-lg', 'popup-corner-radius'],
+          /(?:^|-)(?:media|product-card|collection-card|blog-card|card|image|img|photo|thumbnail|gallery)(?:-corner)?-radius$|^radius-(?:image|img|card|media|lg)$/,
+          /badge|pill|avatar|circle|full|dot|switch|toggle|border-width|opacity|shadow|offset/
+        );
+        const defCountTop = topRadius(s.radiusDefaultCounts);
+        const allCountTop = topRadius(s.radiusAllCounts);
+        const imgCountTop = topRadius(s.radiusImageCounts);
+        const rDefRaw = defRadiusVar !== null ? defRadiusVar : (defCountTop !== null ? defCountTop : allCountTop);
+        const rImgRaw = imgRadiusVar !== null ? imgRadiusVar : (imgCountTop !== null ? imgCountTop : rDefRaw);
+        const radiusDetected = rDefRaw !== null || rImgRaw !== null;
+        const finalRadiusDef = rDefRaw !== null ? Math.max(0, Math.min(48, Math.round(rDefRaw))) : 4;
+        const finalRadiusImg = rImgRaw !== null ? Math.max(0, Math.min(48, Math.round(rImgRaw))) : (rDefRaw !== null ? finalRadiusDef : 8);
         return {
           colors: {
             bg: bg,
@@ -6092,14 +6262,81 @@
             accent: accent,
             disabled: disabled,
           },
+          radii: {
+            default: finalRadiusDef,
+            image: finalRadiusImg,
+            detected: radiusDetected,
+          },
           title: cleanTitle(s.rawTitle, s.fallbackTitle),
-          detectedCount: dedupedAll.length + resolvedEntries.length,
+          detectedCount: dedupedAll.length + resolvedEntries.length + resolvedRadiusEntries.length,
           dedupedPalette: dedupedAll,
         };
       }
 
       function cleanExtractedTitle(raw, fallback) {
         return extractPaletteAndTitle({ rawTitle: raw, fallbackTitle: fallback }).title;
+      }
+
+      function parseRadiusToken(raw, varLookup, depth = 0) {
+        if (raw === undefined || raw === null) return null;
+        let str = String(raw).replace(/!important/gi, '').trim();
+        if (!str) return null;
+        if (depth < 3 && /var\(/i.test(str)) {
+          const replaced = str.replace(/var\(\s*--([a-zA-Z0-9_-]+)(?:\s*,\s*([^)]+))?\)/gi, (_, name, fb) => {
+            const key = name.toLowerCase();
+            if (varLookup && Object.prototype.hasOwnProperty.call(varLookup, key) && varLookup[key] !== '') {
+              return varLookup[key];
+            }
+            return fb ? fb.trim() : '';
+          });
+          if (replaced !== str) return parseRadiusToken(replaced, varLookup, depth + 1);
+        }
+        const fnMatch = str.match(/^(calc|min|max)\((.+)\)$/i);
+        if (fnMatch) {
+          const fnName = fnMatch[1].toLowerCase();
+          const inner = fnMatch[2].trim();
+          if (fnName === 'calc') {
+            const tokRe = /([+-]?)\s*(\d+(?:\.\d+)?(?:px|rem|em)|0)\b/gi;
+            let sum = 0;
+            let matched = 0;
+            const leftover = inner.replace(tokRe, (_, sign, val) => {
+              matched += 1;
+              let n = 0;
+              if (!/^0$/.test(val)) {
+                const um = val.match(/^(\d+(?:\.\d+)?)(px|rem|em)$/i);
+                if (!um) return val;
+                const rawN = parseFloat(um[1]);
+                n = um[2].toLowerCase() === 'px' ? rawN : rawN * 16;
+              }
+              sum += sign === '-' ? -n : n;
+              return '';
+            });
+            if (!matched || leftover.replace(/\s+/g, '') !== '') return null;
+            const rounded = Math.round(sum);
+            return rounded >= 100 ? null : Math.max(0, rounded);
+          }
+          const vals = inner.split(',').map((a) => parseRadiusToken(a, varLookup, depth + 1)).filter((v) => v !== null);
+          if (!vals.length) return null;
+          return fnName === 'min' ? Math.min(...vals) : Math.max(...vals);
+        }
+        const head = str.split('/')[0].trim();
+        if (!head) return null;
+        let maxVal = null;
+        for (const part of head.split(/\s+/)) {
+          if (/^0(?:px|rem|em|%)?$/i.test(part)) {
+            maxVal = maxVal === null ? 0 : Math.max(maxVal, 0);
+            continue;
+          }
+          if (/%$/.test(part)) return null;
+          const dm = part.match(/^(-?\d+(?:\.\d+)?)(px|rem|em)$/i);
+          if (!dm) return null;
+          const n = parseFloat(dm[1]);
+          if (!Number.isFinite(n)) return null;
+          const px = dm[2].toLowerCase() === 'px' ? Math.round(n) : Math.round(n * 16);
+          if (px < 0 || px >= 100) return null;
+          maxVal = maxVal === null ? px : Math.max(maxVal, px);
+        }
+        return maxVal;
       }
 
       // ---------- HTML / CSS Paste Parser ----------
@@ -6351,7 +6588,9 @@
         let bodyBg = '';
         let bodyText = '';
         const fonts = [];
-        const radii = [];
+        const radiusDefaultCounts = {};
+        const radiusImageCounts = {};
+        const radiusAllCounts = {};
         const spacings = [];
         const sizes = [];
 
@@ -6366,6 +6605,12 @@
           const k = hex.toUpperCase();
           if (!actionColors[k]) actionColors[k] = { btn: 0, link: 0 };
           actionColors[k][kind] += 1;
+        };
+
+        const incRadius = (map, px) => {
+          if (px === null || px === undefined || !Number.isFinite(px) || px < 0 || px >= 100) return;
+          const k = String(Math.round(px));
+          map[k] = (map[k] || 0) + 1;
         };
 
         const pushFont = (val) => {
@@ -6387,10 +6632,13 @@
           const isDarkOrAltScheme = rule.isDarkMedia || /\.dark\b|data-theme\s*=\s*["']?dark|color-scheme-(?:[2-9]|1[0-9])\b/i.test(sel);
           const isRootScope = !isDarkOrAltScheme && /:root\b|\bhtml\b|\bbody\b|color-scheme-1\b|theme-light|data-theme\s*=\s*["']?light/i.test(sel);
           const isBadgeSel = /badge|cart-count|bubble|pill|dot|alert|toast|notice|ribbon|flag|tag-new|notification/i.test(sel);
+          const isPillOrCircleSel = /avatar|circle|rounded-full|switch|toggle|spinner|loader/i.test(sel);
           const isButtonSel = !isBadgeSel && (/(?:^|[\s,>+~.(])(?:button|btn|cta|submit|shopify-payment-button|add-to-cart)\b/i.test(sel) || /input\[type=["']?submit/i.test(sel));
+          const isInputSel = !isBadgeSel && /(?:^|[\s,>+~.(])(?:input|select|textarea|field|form-control)\b/i.test(sel);
+          const isMediaOrCardSel = !isBadgeSel && /(?:^|[\s,>+~.(])(?:img|media|card|product-card|collection-card|article|figure|thumbnail|gallery)\b/i.test(sel);
           const isLinkSel = !isBadgeSel && /(?:^|[\s,>+~])a(?:[:.\s\[,#>+~]|$)/i.test(sel);
           const isBodySel = !isDarkOrAltScheme && /(?:^|[\s,])(?:body|html)(?:[:.\s\[,#]|$)/i.test(sel);
-          return { isDarkOrAltScheme, isRootScope, isBadgeSel, isButtonSel, isLinkSel, isBodySel };
+          return { isDarkOrAltScheme, isRootScope, isBadgeSel, isPillOrCircleSel, isButtonSel, isInputSel, isMediaOrCardSel, isLinkSel, isBodySel };
         };
 
         // Pass 1: collect custom properties & token dimensions from custom vars
@@ -6416,10 +6664,6 @@
               cssVarPriority[key] = pri;
             }
             if (/font/.test(key) && !/size|weight|height/.test(key)) pushFont(val);
-            if (/(?:^|[-_])(?:radius|round|rounded)(?:$|[-_])/i.test(key)) {
-              const px = parsePxVal(val);
-              if (px !== null && px >= 0 && px <= 999) radii.push(px);
-            }
             if (/(?:^|[-_])(?:space|spacing|gap|pad|padding)(?:$|[-_])/i.test(key)) {
               const px = parsePxVal(val);
               if (px !== null && px >= 2 && px <= 160) spacings.push(px);
@@ -6442,10 +6686,12 @@
               continue;
             }
             if (prop === 'border-radius') {
-              const pxMatches = val.match(/\d+(?:\.\d+)?\s*(?:px|rem)/gi) || [];
-              for (const tok of pxMatches) {
-                const px = parsePxVal(tok);
-                if (px !== null && px >= 0 && px <= 999) radii.push(px);
+              if (cls.isBadgeSel || cls.isPillOrCircleSel) continue;
+              const px = parseRadiusToken(val, cssVars, 0);
+              if (px !== null) {
+                incRadius(radiusAllCounts, px);
+                if (cls.isButtonSel || cls.isInputSel) incRadius(radiusDefaultCounts, px);
+                if (cls.isMediaOrCardSel) incRadius(radiusImageCounts, px);
               }
               continue;
             }
@@ -6478,11 +6724,6 @@
           }
         }
 
-        const hasColors = Object.keys(allColors).length > 0 || Object.keys(cssVars).some((k) => Boolean(parseCssColorToken(cssVars[k], cssVars, true, 0)));
-        if (!hasColors && fonts.length === 0 && radii.length === 0 && spacings.length === 0 && sizes.length === 0) {
-          throw new Error('未在 HTML/CSS 中检测到颜色、字体、圆角或间距声明。');
-        }
-
         const extracted = extractPaletteAndTitle({
           rawTitle,
           fallbackTitle: '',
@@ -6494,7 +6735,15 @@
           actionColors,
           bodyBg,
           bodyText,
+          radiusDefaultCounts,
+          radiusImageCounts,
+          radiusAllCounts,
         });
+
+        const hasColors = Object.keys(allColors).length > 0 || Object.keys(cssVars).some((k) => Boolean(parseCssColorToken(cssVars[k], cssVars, true, 0)));
+        if (!hasColors && fonts.length === 0 && !extracted.radii.detected && spacings.length === 0 && sizes.length === 0) {
+          throw new Error('未在 HTML/CSS 中检测到颜色、字体、圆角或间距声明。');
+        }
 
         const colorsObj = extracted.colors;
         const mdLines = ['---'];
@@ -6504,11 +6753,10 @@
             if (v) mdLines.push(`  ${k}: "${v}"`);
           }
         }
-        const uniqRadii = [...new Set(radii.filter((r) => r < 100))].sort((a, b) => a - b);
-        if (uniqRadii.length > 0) {
+        if (extracted.radii.detected) {
           mdLines.push('rounded:');
-          mdLines.push(`  default: ${uniqRadii[0]}px`);
-          if (uniqRadii[1] !== undefined) mdLines.push(`  image: ${uniqRadii[1]}px`);
+          mdLines.push(`  default: ${extracted.radii.default}px`);
+          mdLines.push(`  image: ${extracted.radii.image}px`);
         }
         const uniqSpacings = [...new Set(spacings)].sort((a, b) => a - b).slice(0, 9);
         if (uniqSpacings.length > 0) {
@@ -6599,9 +6847,10 @@
             const trimmed = rawVal.trim();
             const rgbM = trimmed.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
             const dimM = trimmed.match(/^(-?\d+(?:\.\d+)?)\s*(px|rem)$/i);
+            const isZeroBare = /^0$/.test(trimmed) && (type === 'dimension' || group.toLowerCase() === 'radius' || /radius/i.test(name));
             if (!type) {
               if (/^#[0-9a-fA-F]{3,6}$/.test(trimmed) || rgbM) type = 'color';
-              else if (dimM) type = 'dimension';
+              else if (dimM || isZeroBare) type = 'dimension';
               else if (group.startsWith('font') && /family/i.test(name)) type = 'fontFamily';
               else type = 'string';
             }
@@ -6610,6 +6859,9 @@
             } else if (type === 'dimension' && dimM) {
               value = dimM[1];
               unit = dimM[2].toLowerCase() === 'rem' ? 'rem' : 'px';
+            } else if (type === 'dimension' && isZeroBare) {
+              value = '0';
+              unit = 'px';
             } else if (type === 'fontFamily') {
               value = sanitizeFontFamily(trimmed) || trimmed;
             } else {
@@ -6760,7 +7012,7 @@
           .replace(/\/\*[\s\S]*?\*\//g, '')
           .replace(/\r?\n\s*/g, ' ')
           .trim();
-        const sampler = `(()=>{${algoSrc};const T=${toolUrl};const normC=c=>{const m=(c||'').match(/rgba?\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)(?:\\s*[,/]\\s*([\\d.]+%?))?/i);if(!m)return null;if(m[4]!==undefined){const a=m[4].endsWith('%')?parseFloat(m[4])/100:+m[4];if(a<.08)return null}return'#'+[m[1],m[2],m[3]].map(v=>Math.max(0,Math.min(255,Math.round(+v))).toString(16).padStart(2,'0')).join('').toUpperCase()};const inc=(o,k,w=1)=>{if(k)o[k]=(o[k]||0)+w};const incM=(m,k,w=1)=>{if(k)m.set(k,(m.get(k)||0)+w)};const incA=(o,k,kind)=>{if(!k)return;if(!o[k])o[k]={btn:0,link:0};o[k][kind]+=1};const top=(m,f)=>([...m.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0])||f;const cssVars={},varPri={};const walkRules=(list,inDark)=>{if(!list)return;for(const r of list){if(r.style&&r.selectorText){const sel=r.selectorText;const alt=inDark||/\\.dark\\b|data-theme\\s*=\\s*["']?dark|color-scheme-(?:[2-9]|1[0-9])\\b/i.test(sel);if(alt)continue;const root=/:root\\b|\\bhtml\\b|\\bbody\\b|color-scheme-1\\b|theme-light/i.test(sel);const pri=root?2:1;for(let i=0;i<r.style.length;i++){const pr=r.style[i];if(pr&&pr.startsWith('--')){const k=pr.slice(2).toLowerCase();const v=r.style.getPropertyValue(pr).trim();if(v&&(!Object.prototype.hasOwnProperty.call(varPri,k)||pri>varPri[k])){cssVars[k]=v;varPri[k]=pri}}}}else if(r.cssRules){const dk=inDark||(/prefers-color-scheme\\s*:\\s*dark/i.test(r.conditionText||r.media?.mediaText||''));if(!/^@(-webkit-)?keyframes/i.test(r.cssText||''))walkRules(r.cssRules,dk)}}};for(const ss of document.styleSheets){try{walkRules(ss.cssRules,false)}catch(e){}}const probeVars=['--color-button','--color-primary','--primary','--accent','--brand','--color-accent','--color-brand','--color-cta','--cta','--color-base-accent-1','--color-background','--color-bg','--background','--bg','--color-base-background-1','--color-bg-sub','--bg-sub','--color-surface','--surface','--color-base-background-2','--color-foreground','--color-text','--foreground','--text','--ink','--color-text-sub','--text-sub','--color-muted','--muted','--color-line','--line','--color-border','--border','--color-disabled','--disabled'];const probeEls=[document.body,document.querySelector('[class*="color-scheme"]'),document.documentElement].filter(Boolean);for(const pe of probeEls){const pcs=getComputedStyle(pe);for(const pv of probeVars){const k=pv.slice(2).toLowerCase();if(!cssVars[k]){const val=pcs.getPropertyValue(pv).trim();if(val)cssVars[k]=val}}}const allColors={},bgColors={},textColors={},lineColors={},actionColors={},rDef=new Map,rImg=new Map,sps=new Map,fEn=new Map,fBd=new Map,szH=new Map,szB=new Map;let sh=0;const bcs=getComputedStyle(document.body),hcs=getComputedStyle(document.documentElement);const bodyBg=normC(bcs.backgroundColor)||normC(hcs.backgroundColor)||'';const bodyText=normC(bcs.color)||normC(hcs.color)||'';if(bodyBg){inc(allColors,bodyBg,2);inc(bgColors,bodyBg,2)}if(bodyText){inc(allColors,bodyText,2);inc(textColors,bodyText,3)}const bff=(bcs.fontFamily||'').split(',')[0].replace(/["']/g,'').trim();if(bff)incM(fBd,bff,2);const bfs=Math.round(parseFloat(bcs.fontSize)||0);if(bfs>=10&&bfs<=28)incM(szB,bfs,2);const nodes=[...document.querySelectorAll('header,nav,main,section,article,footer,h1,h2,h3,p,a,button,input,select,[role=button],.btn,.button,[class*="badge"],[class*="bubble"],[class*="cart-count"]')].slice(0,200);for(const e of nodes){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')continue;const tg=e.tagName,cls=String(e.className||''),rc=e.getBoundingClientRect();const isBadge=/badge|cart-count|bubble|pill|dot|alert|toast|notice|ribbon|flag|tag-new|notification/i.test(cls);const isTiny=rc.width>0&&rc.height>0&&rc.width<28&&rc.height<28;const isBtn=!isBadge&&!isTiny&&(tg==='BUTTON'||e.getAttribute('role')==='button'||/(?:^|\\s)(?:btn|button|cta)(?:\\s|$)/i.test(cls)||(tg==='INPUT'&&e.type==='submit'));const isLink=!isBadge&&!isTiny&&tg==='A';const bgc=normC(cs.backgroundColor),txc=normC(cs.color),bdc=parseFloat(cs.borderTopWidth)>0?normC(cs.borderTopColor):null;if(bgc){inc(allColors,bgc,1);if(!isBtn&&!isBadge)inc(bgColors,bgc,1);if(isBtn)incA(actionColors,bgc,'btn');else if(isLink)incA(actionColors,bgc,'link')}if(txc){inc(allColors,txc,1);if(!isBadge)inc(textColors,txc,tg==='P'||tg==='H1'?3:1);if(isLink)incA(actionColors,txc,'link')}if(bdc){inc(allColors,bdc,1);inc(lineColors,bdc,1)}const ff=(cs.fontFamily||'').split(',')[0].replace(/["']/g,'').trim();if(ff){if(tg==='BUTTON'||tg==='H1'||tg==='NAV')incM(fEn,ff);else incM(fBd,ff)}const fs=Math.round(parseFloat(cs.fontSize)||0);if(fs>=10&&fs<=64){if(tg==='H1'||tg==='H2')incM(szH,fs);else if(tg==='P'||tg==='BODY')incM(szB,fs)}const br=Math.round(parseFloat(cs.borderRadius)||0);if(br>=0&&br<100){if(tg==='BUTTON'||tg==='INPUT'||tg==='SELECT')incM(rDef,br);else if(tg==='ARTICLE'||tg==='SECTION')incM(rImg,br)}for(const v of [cs.paddingTop,cs.paddingLeft,cs.gap]){const n=Math.round(parseFloat(v)||0);if(n>=4&&n<=80)incM(sps,n)}if(cs.boxShadow&&cs.boxShadow!=='none')sh=1}const fbTitle=location.hostname||'page';const res=extractPaletteAndTitle({rawTitle:document.title||'',fallbackTitle:fbTitle,cssVars,allColors,bgColors,textColors,lineColors,actionColors,bodyBg,bodyText});const cc=res.colors,fe=top(fEn,top(fBd,'Inter')),fb=top(fBd,fe),rd=top(rDef,4),ri=top(rImg,rd),sp=[...sps.entries()].sort((a,b)=>b[1]-a[1]).slice(0,7).map(x=>x[0]).sort((a,b)=>a-b);const h1=top(szH,28),bd=top(szB,14),src=res.title||fbTitle,d={v:1,src,c:cc,r:[rd,ri],s:sp.length?sp:[4,8,12,16,24,32],f:[fe,fb],sz:[Math.max(16,Math.round(h1*.72)),h1,Math.max(16,Math.round(h1*.82)),bd,Math.max(11,bd-2),Math.max(13,bd)],sh};const md='---\\ntitle: "'+src.replace(/"/g,'\\"')+'"\\ncolors:\\n  bg: "'+cc.bg+'"\\n  bg-sub: "'+cc['bg-sub']+'"\\n  text: "'+cc.text+'"\\n  text-sub: "'+cc['text-sub']+'"\\n  line: "'+cc.line+'"\\n  accent: "'+cc.accent+'"\\n  disabled: "'+cc.disabled+'"\\nrounded:\\n  default: '+rd+'px\\n  image: '+ri+'px\\nspacing:\\n'+d.s.map(v=>'  '+v+': '+v+'px').join('\\n')+'\\ntypography:\\n  en:\\n    fontFamily: "'+fe+'"\\n  jp:\\n    fontFamily: "'+fb+'"\\n---\\n';try{navigator.clipboard&&navigator.clipboard.writeText(md)}catch(e){}const bytes=new TextEncoder().encode(JSON.stringify(d));let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));const b64=btoa(bin).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');const u=T+'#extract='+b64;const w=window.open(u,'_blank','noopener');if(!w)location.href=u})()`;
+        const sampler = `(()=>{${algoSrc};const T=${toolUrl};const normC=c=>{const m=(c||'').match(/rgba?\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)(?:\\s*[,/]\\s*([\\d.]+%?))?/i);if(!m)return null;if(m[4]!==undefined){const a=m[4].endsWith('%')?parseFloat(m[4])/100:+m[4];if(a<.08)return null}return'#'+[m[1],m[2],m[3]].map(v=>Math.max(0,Math.min(255,Math.round(+v))).toString(16).padStart(2,'0')).join('').toUpperCase()};const inc=(o,k,w=1)=>{if(k!==null&&k!==undefined&&k!=='')o[k]=(o[k]||0)+w};const incM=(m,k,w=1)=>{if(k!==null&&k!==undefined&&k!=='')m.set(k,(m.get(k)||0)+w)};const incA=(o,k,kind)=>{if(!k)return;if(!o[k])o[k]={btn:0,link:0};o[k][kind]+=1};const top=(m,f)=>{const a=[...m.entries()].sort((x,y)=>y[1]-x[1]);return a.length?a[0][0]:f};const cssVars={},varPri={};const walkRules=(list,inDark)=>{if(!list)return;for(const r of list){if(r.style&&r.selectorText){const sel=r.selectorText;const alt=inDark||/\\.dark\\b|data-theme\\s*=\\s*["']?dark|color-scheme-(?:[2-9]|1[0-9])\\b/i.test(sel);if(alt)continue;const root=/:root\\b|\\bhtml\\b|\\bbody\\b|color-scheme-1\\b|theme-light/i.test(sel);const pri=root?2:1;for(let i=0;i<r.style.length;i++){const pr=r.style[i];if(pr&&pr.startsWith('--')){const k=pr.slice(2).toLowerCase();const v=r.style.getPropertyValue(pr).trim();if(v!==''&&(!Object.prototype.hasOwnProperty.call(varPri,k)||pri>varPri[k])){cssVars[k]=v;varPri[k]=pri}}}}else if(r.cssRules){const dk=inDark||(/prefers-color-scheme\\s*:\\s*dark/i.test(r.conditionText||r.media?.mediaText||''));if(!/^@(-webkit-)?keyframes/i.test(r.cssText||''))walkRules(r.cssRules,dk)}}};for(const ss of document.styleSheets){try{walkRules(ss.cssRules,false)}catch(e){}}const probeVars=['--color-button','--color-primary','--primary','--accent','--brand','--color-accent','--color-brand','--color-cta','--cta','--color-base-accent-1','--color-background','--color-bg','--background','--bg','--color-base-background-1','--color-bg-sub','--bg-sub','--color-surface','--surface','--color-base-background-2','--color-foreground','--color-text','--foreground','--text','--ink','--color-text-sub','--text-sub','--color-muted','--muted','--color-line','--line','--color-border','--border','--color-disabled','--disabled','--buttons-radius','--inputs-radius','--button-radius','--input-radius','--buttons-radius-outset','--inputs-radius-outset','--radius-default','--border-radius','--radius','--media-radius','--product-card-corner-radius','--collection-card-corner-radius','--card-corner-radius','--blog-card-corner-radius','--popup-corner-radius','--radius-image','--card-radius','--image-radius'];const probeEls=[document.body,document.querySelector('[class*="color-scheme"]'),document.documentElement].filter(Boolean);for(const pe of probeEls){const pcs=getComputedStyle(pe);for(const pv of probeVars){const k=pv.slice(2).toLowerCase();if(!Object.prototype.hasOwnProperty.call(cssVars,k)){const val=pcs.getPropertyValue(pv).trim();if(val!=='')cssVars[k]=val}}}const allColors={},bgColors={},textColors={},lineColors={},actionColors={},radiusDefaultCounts={},radiusImageCounts={},radiusAllCounts={},sps=new Map,fEn=new Map,fBd=new Map,szH=new Map,szB=new Map;let sh=0;const bcs=getComputedStyle(document.body),hcs=getComputedStyle(document.documentElement);const bodyBg=normC(bcs.backgroundColor)||normC(hcs.backgroundColor)||'';const bodyText=normC(bcs.color)||normC(hcs.color)||'';if(bodyBg){inc(allColors,bodyBg,2);inc(bgColors,bodyBg,2)}if(bodyText){inc(allColors,bodyText,2);inc(textColors,bodyText,3)}const bff=(bcs.fontFamily||'').split(',')[0].replace(/["']/g,'').trim();if(bff)incM(fBd,bff,2);const bfs=Math.round(parseFloat(bcs.fontSize)||0);if(bfs>=10&&bfs<=28)incM(szB,bfs,2);const nodes=[...document.querySelectorAll('header,nav,main,section,article,footer,h1,h2,h3,p,a,button,input,select,textarea,img,figure,[role=button],.btn,.button,[class*="card"],[class*="media"],[class*="badge"],[class*="bubble"],[class*="cart-count"]')].slice(0,220);for(const e of nodes){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')continue;const tg=e.tagName,cls=String(e.className||''),rc=e.getBoundingClientRect();const isBadge=/badge|cart-count|bubble|pill|dot|alert|toast|notice|ribbon|flag|tag-new|notification/i.test(cls);const isPill=/avatar|circle|rounded-full|switch|toggle|spinner|loader/i.test(cls);const isTiny=rc.width>0&&rc.height>0&&rc.width<28&&rc.height<28;const isBtn=!isBadge&&!isTiny&&(tg==='BUTTON'||e.getAttribute('role')==='button'||/(?:^|\\s)(?:btn|button|cta)(?:\\s|$)/i.test(cls)||(tg==='INPUT'&&e.type==='submit'));const isInput=!isBadge&&!isTiny&&(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA');const isMedia=!isBadge&&!isTiny&&(tg==='IMG'||tg==='FIGURE'||tg==='ARTICLE'||tg==='SECTION'||/card|media|product-card|collection-card/i.test(cls));const isLink=!isBadge&&!isTiny&&tg==='A';const bgc=normC(cs.backgroundColor),txc=normC(cs.color),bdc=parseFloat(cs.borderTopWidth)>0?normC(cs.borderTopColor):null;if(bgc){inc(allColors,bgc,1);if(!isBtn&&!isBadge)inc(bgColors,bgc,1);if(isBtn)incA(actionColors,bgc,'btn');else if(isLink)incA(actionColors,bgc,'link')}if(txc){inc(allColors,txc,1);if(!isBadge)inc(textColors,txc,tg==='P'||tg==='H1'?3:1);if(isLink)incA(actionColors,txc,'link')}if(bdc){inc(allColors,bdc,1);inc(lineColors,bdc,1)}const ff=(cs.fontFamily||'').split(',')[0].replace(/["']/g,'').trim();if(ff){if(tg==='BUTTON'||tg==='H1'||tg==='NAV')incM(fEn,ff);else incM(fBd,ff)}const fs=Math.round(parseFloat(cs.fontSize)||0);if(fs>=10&&fs<=64){if(tg==='H1'||tg==='H2')incM(szH,fs);else if(tg==='P'||tg==='BODY')incM(szB,fs)}if(!isBadge&&!isPill&&!isTiny){const brRaw=String(cs.borderRadius||'').trim();if(!(/%/.test(brRaw)&&parseFloat(brRaw)>0)){const br=Math.round(parseFloat(brRaw));const minDim=Math.min(rc.width||0,rc.height||0);const isRenderedRound=br>0&&minDim>=16&&br>=minDim/2-1&&(br>=20||Math.abs((rc.width||0)-(rc.height||0))<=2);if(Number.isFinite(br)&&br>=0&&br<100&&!isRenderedRound){const bk=String(br);inc(radiusAllCounts,bk,1);if(isBtn||isInput)inc(radiusDefaultCounts,bk,1);if(isMedia)inc(radiusImageCounts,bk,1)}}}for(const v of [cs.paddingTop,cs.paddingLeft,cs.gap]){const n=Math.round(parseFloat(v)||0);if(n>=4&&n<=80)incM(sps,n)}if(cs.boxShadow&&cs.boxShadow!=='none')sh=1}const fbTitle=location.hostname||'page';const res=extractPaletteAndTitle({rawTitle:document.title||'',fallbackTitle:fbTitle,cssVars,allColors,bgColors,textColors,lineColors,actionColors,bodyBg,bodyText,radiusDefaultCounts,radiusImageCounts,radiusAllCounts});const cc=res.colors,fe=top(fEn,top(fBd,'Inter')),fb=top(fBd,fe),rd=res.radii.default,ri=res.radii.image,sp=[...sps.entries()].sort((a,b)=>b[1]-a[1]).slice(0,7).map(x=>x[0]).sort((a,b)=>a-b);const h1=top(szH,28),bd=top(szB,14),src=res.title||fbTitle,d={v:1,src,c:cc,r:[rd,ri],s:sp.length?sp:[4,8,12,16,24,32],f:[fe,fb],sz:[Math.max(16,Math.round(h1*.72)),h1,Math.max(16,Math.round(h1*.82)),bd,Math.max(11,bd-2),Math.max(13,bd)],sh};const md='---\\ntitle: "'+src.replace(/"/g,'\\"')+'"\\ncolors:\\n  bg: "'+cc.bg+'"\\n  bg-sub: "'+cc['bg-sub']+'"\\n  text: "'+cc.text+'"\\n  text-sub: "'+cc['text-sub']+'"\\n  line: "'+cc.line+'"\\n  accent: "'+cc.accent+'"\\n  disabled: "'+cc.disabled+'"\\nrounded:\\n  default: '+rd+'px\\n  image: '+ri+'px\\nspacing:\\n'+d.s.map(v=>'  '+v+': '+v+'px').join('\\n')+'\\ntypography:\\n  en:\\n    fontFamily: "'+fe+'"\\n  jp:\\n    fontFamily: "'+fb+'"\\n---\\n';try{navigator.clipboard&&navigator.clipboard.writeText(md)}catch(e){}const bytes=new TextEncoder().encode(JSON.stringify(d));let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));const b64=btoa(bin).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');const u=T+'#extract='+b64;const w=window.open(u,'_blank','noopener');if(!w)location.href=u})()`;
         return sampler;
       }
 
@@ -6789,8 +7041,10 @@
         }
 
         const rArr = Array.isArray(payload.r) ? payload.r : [4, 8];
-        const rDef = Math.max(0, Math.min(48, Math.round(Number(rArr[0]) || 4)));
-        const rImg = Math.max(0, Math.min(48, Math.round(Number(rArr[1]) || rDef)));
+        const rawR0 = Number(rArr[0]);
+        const rawR1 = Number(rArr[1]);
+        const rDef = Math.max(0, Math.min(48, Math.round(Number.isFinite(rawR0) ? rawR0 : 4)));
+        const rImg = Math.max(0, Math.min(48, Math.round(Number.isFinite(rawR1) ? rawR1 : rDef)));
         tokens.push(createToken({ group: 'radius', name: 'default', type: 'dimension', value: String(rDef), unit: 'px' }));
         tokens.push(createToken({ group: 'radius', name: 'image', type: 'dimension', value: String(rImg), unit: 'px' }));
 

@@ -283,23 +283,38 @@
 - **合并策略**：按原始出现频次降序（频次相同按 Hex 字典序稳定排序），将低频近重复色并入首个高频代表色并累加频次。
 - **`bg` 与 `bg-sub` 保护例外**：对 `bgColors` 执行去重时显式传入 `protectedHex = bg`。任何与 `bg` 不同但 `Δ <= 3` 的浅背景（例如 `bg = #FFFFFF` 与 `bg-sub = #FCFCFC`）**禁止合并进 `bg`**，以保留主画布与次要表面的细微层级差别。
 
-### 11.5 标题清洗与截断
+### 11.5 圆角提取
 
-1. 解码基础 HTML 实体（`&amp;` / `&lt;` / `&gt;` / `&quot;` / `&#39;` / `&nbsp;`），移除换行与 `<>`，压缩连续空白。
+- **优先级 1（CSS 自定义属性意图）**：
+  - 支持 `px`、`rem`/`em`（`×16`）、裸 `0`（如 `0` / `0px` / `0rem` / `0%` → `0`）、`var(--name[, fallback])` 展开（最多 3 层）及简单 `calc()` / `min()` / `max()` 运算（负数结果钳制为 `0`）。**`0` 是合法圆角值，严禁按 falsy 视为缺失**。
+  - `radius.default` 优先精确变量：`--buttons-radius`、`--inputs-radius`、`--button-radius`、`--input-radius`、`--buttons-radius-outset`、`--inputs-radius-outset`、`--radius-default`、`--border-radius`、`--radius`、`--radius-md`、`--radius-base`、`--radius-sm`、`--popup-corner-radius`。
+  - `radius.image` 优先精确变量：`--media-radius`、`--product-card-corner-radius`、`--collection-card-corner-radius`、`--card-corner-radius`、`--blog-card-corner-radius`、`--radius-image`、`--image-radius`、`--card-radius`、`--radius-card`、`--radius-lg`、`--popup-corner-radius`。
+  - 排除含 `badge` / `pill` / `avatar` / `circle` / `full` / `dot` / `switch` / `toggle` / `border-width` / `opacity` / `shadow` / `offset` 的变量。
+- **优先级 2（无变量时频率 + 语义推断）**：
+  - 统计 `border-radius` 计算/声明值时必须**包含 `0` 与 `var()` 展开结果**。
+  - 过滤胶囊与圆形：`>= 100px`（如 `999px`）、非零百分比（如 `50%`、`100%`），以及书签采样中尺寸接近正圆/全胶囊的渲染节点；排除角标/徽标/开关/头像类元素。
+  - `0` 占多数（或与非零同频）时默认圆角即为 `0`。
+  - `radius.default`：按钮/输入框众数 → 全页众数 → 回退 `4px`。
+  - `radius.image`：媒体/卡片众数 → 继承已检测的 `radius.default` → 回退 `8px`。
+  - 最终输出统一钳制在 `0–48px`（且载荷与 API 归一化同样不得将 `0` 当缺失回退）。
+
+### 11.6 标题清洗与截断
+
+1. **先执行完整 HTML 实体解码**：支持常见命名实体（如 `&ndash;` → `–`、`&mdash;` → `—`、`&amp;` → `&`、`&middot;` → `·`、`&nbsp;` 等）、十进制数字实体（如 `&#8211;` → `–`）与十六进制数字实体（如 `&#x2013;` → `–`）；随后移除换行与 `<>`，压缩连续空白。
 2. 若为空则回退至域名（`hostname`）。
 3. 若清洗结果本身为纯域名（如 `my-shop.example.com`），保留完整域名，仅做长度截断。
-4. 否则按分隔符 `|｜-–—·:：` 取前段（优先按 `|｜–—·:：` 或带空白边界的 `-` 切分，保护 `Coca-Cola | Official` 等含连字符品牌名；若未命中再回退按原始 `-` 切分），取首个非空段。
+4. 否则按分隔符 `|｜-–—·:：` 取前段（优先按 `|｜·:：` 或带空白边界的 `-`/`–`/`—` 切分，保护 `Coca-Cola | Official`、`dimba–studio | 公式サイト`、`dimba（2025–2026）` 等含无空白连接符的品牌名；若未命中再回退按原始 `-` 切分），取首个非空段。
 5. 按 Unicode 字符（`Array.from`）安全截断至最多 **40** 字并去除首尾空白。
 
-### 11.6 基准回归用例（dimba.net）
+### 11.7 基准回归用例（dimba.net）
 
 - **输入特征**：
-  - 标题：`dimba （ディンバ）｜ わたしに寄り添うライフスタイル`
-  - CSS 变量：`:root, .color-scheme-1 { --color-background: 255,255,255; --color-foreground: 50,55,73; --color-button: 50,55,73; }`
-  - 角标点缀：`.cart-count-bubble { background: #D85A3F; }` 与 `.badge-dot { background: #D85A3F; }`（共 2 次，鲜艳陶土橙）
+  - 标题：`dimba&ndash;tokyo ｜ わたしに寄り添う公式ストア` 或 `dimba （ディンバ）｜ わたしに寄り添うライフスタイル`
+  - 颜色 CSS 变量：`:root, .color-scheme-1 { --color-background: 255,255,255; --color-foreground: 50,55,73; --color-button: 50,55,73; }`
+  - 圆角 CSS 变量：`--buttons-radius: 0px; --inputs-radius: 0; --media-radius: 0px; --product-card-corner-radius: 0px; --popup-corner-radius: 0px;`
+  - 角标点缀：`.cart-count-bubble { background: #D85A3F; border-radius: 4px; }`、`.badge-dot { background: #D85A3F; border-radius: 50%; }`、`.pill { border-radius: 999px; }`
 - **期望输出**：
-  - `color.bg = #FFFFFF`
-  - `color.text = #323749`
-  - `color.accent = #323749`（**绝非** `#D85A3F`）
-  - 品牌标题 = `dimba （ディンバ）`
+  - `color.bg = #FFFFFF`、`color.text = #323749`、`color.accent = #323749`（**绝非** `#D85A3F`）
+  - `radius.default = 0px`、`radius.image = 0px`（预览按钮/卡片/输入框全部直角，不被角标 `4px` 或胶囊 `999px`/`50%` 干扰）
+  - 标题含 `&ndash;` 时正确解码为 `–`（如 `dimba–tokyo`，绝不残留 `&ndash;`）
 
