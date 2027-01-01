@@ -156,9 +156,20 @@
 
 - **面板结构**：右侧 `.preview-pane` 采用 WAI-ARIA `tablist` 双标签切换（`组件预览` 默认激活 / `DTCG JSON`），支持方向键（`←` / `→` / `Home` / `End`）切换。`格式化 / 压缩` 开关仅在 `DTCG JSON` 标签激活时显示；`<= 1120px` 时显示折叠按钮。
 - **Mini 页面 Specimen（`.pv-site`）**：完整模拟一个随令牌实时换装的微型页面，自上而下涵盖：顶部导航条（品牌名 / 导航项 / CTA）、Hero（徽标 / 主标题 / 副标题 / 主次禁用按钮）、徽标组与商品/内容卡片（含 `--pv-radius-image` 媒体区与价格行）、表单（默认/聚焦/禁用输入框、自适应下拉框、复选框与可交互开关）及页脚条；下方紧随主题自适应背景的**字阶卡片**、全量**色板**（点击复制 Hex）、**间距标尺**与**圆角示例**。
-- **品牌预设栏（`.preset-bar`）**：位于主工作区顶部全宽单行栏，内置 `默认` + 12 个开源品牌预设（Nike、Apple、Linear、Vercel、Stripe、Notion、Airbnb、Spotify、Figma、Shopify、Starbucks、Saint Laurent），数据预置自 [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md)（MIT），**不在运行时抓取外部网站**，仅作设计参考，品牌视觉归原品牌所有。支持一键切换与一键下载当前预设 DTCG JSON（`figma-tokens-<id>.json`）。
-- **导入解析（`DTCG JSON` / `DESIGN.md`）**：导入弹窗支持切换或自动识别粘贴/拖拽的 `DESIGN.md`（兼容 YAML frontmatter 与 Markdown 表格/正文），尽力提取 Hex 色值、字体名、圆角、间距阶梯与字号，未检测到的核心槽位自动使用安全回退值并在状态行明确提示。
-- **作用域隔离**：所有实时预览令牌均写入 `.pv-stage`（`#component-preview`）的 `--pv-*` 自定义属性，**绝不污染工具外壳的 `--color-*` / `--radius-*` 变量**。深色预设（如 Linear、Spotify）下仅 `.pv-site` 与 `.pv-type-card` 切换为深色，工具外壳保持白底黑墨克制风格。
+- **品牌预设栏（`.preset-bar`）**：位于主工作区顶部全宽单行栏，内置 `默认` + 12 个开源品牌预设（Nike、Apple、Linear、Vercel、Stripe、Notion、Airbnb、Spotify、Figma、Shopify、Starbucks、Saint Laurent），数据预置自 [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md)（MIT），**不在运行时抓取外部网站**，仅作设计参考，品牌视觉归原品牌所有。来源署名下沉至页面底部静默 `.app-footer`，让 1440px 桌面端完整呈现全部 13 个品牌预设按钮且无横向裁切。
+- **实时字体预览（Google Fonts）**：
+  - `.pv-stage` 使用双变量隔离：`--pv-font-en`（绑定 `font.family-en`，用于导航、按钮、徽标、价格、页脚品牌与数字示例），`--pv-font-jp`（绑定 `font.family-jp`，用于标题、正文、卡片与表单）。若当前仅存在 1 个有效 `fontFamily` 令牌，则自动通用于全站预览。
+  - 输入防抖 `400ms`（切换预设/导入/初始化时立即加载），动态注入 `https://fonts.googleapis.com/css2?family=...:wght@400;500;700&display=swap`，并使用 `fontLoadState` 缓存已加载/加载中/失败字体，避免重复请求。
+  - 专有品牌字体（如 `sohne-var`、`SF Pro`、`Nike Futura ND`、`SpotifyMixUI`、`SoDoSans`、`Helvetica_Reg`）映射至最接近的 Google Fonts 开源替代字体，并在 `#pv-font-note` 角落诚实标注实际渲染字体名（如 `渲染字体：Plus Jakarta Sans（替代 sohne-var）`）。
+  - 字体名经过白名单清洗防止 CSS/URL 注入；字体不存在或加载失败时移除 `<link>`、回退至系统字体栈并在 `#pv-font-note` 提示，不空白、不报错。字阶区 5 行右侧统一展示 `<渲染字体名> · <字号>`。
+- **导入与导出（`DTCG JSON` / `DESIGN.md` / `HTML / CSS`）**：
+  - 导入弹窗支持切换或自动识别 `DTCG JSON`、`DESIGN.md` 与 `HTML / CSS` 三种格式，支持将 `rgb()`/`rgba()` 转为 Hex 并尽力解析颜色、字体族、圆角、间距与字号，未匹配核心槽位回退默认值并在状态行提示。
+  - 导出栏新增 **`下载 DESIGN.md`**（`buildDesignMdOutput()`），生成含 YAML frontmatter 与 Markdown 表格的规范文件，可直接回导本工具闭环编辑。
+- **从网页提取（`#extract-dialog`）**：三条路径并行，兼顾动态体验与离线/鉴权场景：
+  1. **输入网址提取（后端 API，主推）**：调用顶层可配置常量 `EXTRACT_API = 'https://tokens.kevinx.cc/api/extract'`（`POST`，请求体 `{ url }`，15s 超时）。兼容 `{ tokens: [...], designMd: '...', source: { url, title } }` 与 `{ error: '...' }`；`tokens` 兼容扁平对象、DTCG `$type`/`$value` 与点号路径，缺失时自动回退解析 `designMd`。服务不可用/超时/报错时给出清晰中文提示，并引导改用书签或一键切换 `粘贴 HTML / CSS`。
+  2. **书签工具（本地只读采样）**：可拖入书签栏的零网络请求脚本，仅读取目标页计算样式（背景、次背景、文字、次文字、描边、强调色、字体、字号、圆角、间距、阴影），生成 `DESIGN.md` 复制到剪贴板，并以 UTF-8 Base64URL 经 `#extract=` hash 传入本工具自动载入预览（随后 `history.replaceState` 清理 hash）。
+  3. **粘贴 HTML / CSS 源码**：直接复用 `#import-dialog` 的 `HTML / CSS` 模式解析样式。
+- **作用域隔离**：所有实时预览令牌均写入 `.pv-stage`（`#component-preview`）的 `--pv-*` 自定义属性，**绝不污染工具外壳的 `--color-*` / `--radius-*` 变量**。深色预设（如 Linear、Spotify）下仅 `.pv-site` 与 `.pv-type-card` 切换为深色，工具外壳保持白底黑墨克制风格。`.pv-stage` 内全部可聚焦元素屏蔽外壳橙色 `#FF4D00` 轮廓，统一使用单层 `--pv-accent` 边框与 `0 0 0 3px color-mix(in srgb, var(--pv-accent) 25%, transparent)` 柔和焦点环（与静态「聚焦」示例保持一致）。
 - **语义映射与回退规则**（按完整路径 → 叶子名称别名 → 分组首项/默认值顺序容错）：
 
 | 预览变量 | 优先匹配路径 | 叶子别名 | 约束范围 | 回退值 |
@@ -173,7 +184,7 @@
 | `--pv-radius` | `radius.default`, `radius.md`, `radius.base`, `radius.sm` | `default`（或首个 `radius.*`） | `0–48px` | `4px` |
 | `--pv-radius-image` | `radius.image`, `radius.lg`, `radius.card` | `image`, `card` | `0–48px` | `--pv-radius` / `8px` |
 | `--pv-space-sm/md/lg` | `spacing.8/16/24`, `spacing.sm/md/lg` | `8/16/24`, `sm/md/lg` | `2–32` / `4–48` / `8–64px` | `8px` / `16px` / `24px` |
-| `--pv-font-family` | `font.family-en`, `font.family-jp` | `family-en`, `family-jp`, `sans`, `cjk` | 去除引号/分号等字符 | `Inter`, `Noto Sans JP` |
+| `--pv-font-en` / `--pv-font-jp` | `font.family-en`, `font.family-jp` | `family-en`, `family-jp`, `sans`, `cjk` | 清洗非法字符；专有字体映射公开替代并注明 | `Inter` / `Noto Sans JP`（单字体时全站通用） |
 | `--pv-font-logo` | `font.size-logo`, `font.size-brand`, `font.size-heading-md` | `size-logo`, `size-brand` | `12–32px` | `20px` |
 | `--pv-font-title` | `font.size-product-name`, `font.size-title`, `font.size-heading`, `font.size-h1`, `font.size-logo` | `size-product-name`, `size-title`, `size-heading` | `12–56px` | `28px` |
 | `--pv-font-price` | `font.size-price`, `font.size-subtitle`, `font.size-logo`, `font.size-h2` | `size-price`, `size-subtitle` | `12–40px` | `24px` |
@@ -182,7 +193,7 @@
 | `--pv-font-small` | `font.size-small`, `font.size-caption`, `font.size-xs` | `size-small`, `size-caption` | `9–22px` | `12px` |
 | `--pv-font-button` | `font.size-button`, `font.size-btn`, `font.size-body` | `size-button`, `size-btn` | `10–24px` | `15px` |
 
-- **动态全量展示**：色板展示全部 `color` 令牌（点击复制 Hex）；间距标尺与圆角示例分别展示全部 `spacing.*` 与 `radius.*` 的 `dimension`/`number` 令牌，按像素等价值升序排列。某类令牌清空时展示单行轻量空提示，不崩溃。
+- **动态全量展示**：色板展示全部 `color` 令牌（点击复制 Hex，色值行瞬时反馈「已复制」）；间距标尺与圆角示例分别展示全部 `spacing.*` 与 `radius.*` 的 `dimension`/`number` 令牌，按像素等价值升序排列。某类令牌清空时展示单行轻量空提示，不崩溃。
 
 ---
 
@@ -202,3 +213,16 @@
 - **Don't** 在顶部栏与预览区头部分别重复放置相同功能的复制/下载按钮。
 - **Don't** 使用毛玻璃（`backdrop-filter`）、彩色边框发光、多色彩虹 JSON 高亮或圆角胶囊堆叠。
 - **Don't** 在静默回退非法色值为 `#000000` 时不给用户任何错误提示。
+
+---
+
+## 10. Round 2 Designer Critique & Polish Log（Impeccable 方法）
+
+| 维度 | 发现的问题 | 实际改动与设计理由 |
+| :--- | :--- | :--- |
+| **工作流与顶部栏层级** | 原先 `重置示例`（低频破坏性操作）与高频导入导出并排；新增 `从网页提取` 与 `下载 DESIGN.md` 后若全塞顶栏会拥挤。 | 顶栏按「输入（`从网页提取`、`导入`）\| 输出（`下载 .json`、`下载 DESIGN.md`、`复制 JSON` 橙色唯一主 CTA）」分组；将低频 `重置示例` 下沉至表格底部右侧，与 `添加一行` 首尾呼应。 |
+| **预设栏裁切与重复操作** | 原先 `.preset-bar` 右侧同时放置 `下载预设 JSON` 与超长 MIT 署名，在 `1440px` 上把 `Shopify` / `Starbucks` / `Saint Laurent` 挤出可视区，且与顶栏下载按钮重复。 | 移除重复的 `下载预设 JSON`，将 MIT 署名与非背书声明下沉至底部静默 `.app-footer`，释放整行宽度让全部 13 个预设芯片一屏直达。 |
+| **预览区壳层隔离** | 点击预览区「默认」输入框时出现外壳 `#FF4D00` 轮廓与预览紫框双层叠加，且视觉圆角感偏大。 | 在 `.pv-stage` 内屏蔽外壳全局 `:focus/:focus-visible` 轮廓，统一使用单层 `--pv-accent` 边框 + 25% 同色柔和光环，并与静态「聚焦」示例保持完全一致；输入框/下拉框圆角严格绑定 `--pv-radius`。 |
+| **去说明化与真实文案** | `#pv-site` 内含 `W3C DTCG 2025.10` 徽标与「编辑左侧任意颜色…」等元说明文字，像说明书而非真实界面样张。 | 删除冗余徽标，将 Hero 与卡片替换为克制的真实产品文案（`精准构建界面语言`、`Modular UI Kit`），让字阶、对比与留白自己说话。 |
+| **图标一致性与微反馈** | 不同位置 SVG 描边在 `2` / `2.2` 间混用；色板点击仅弹 toast，缺少就地确认反馈。 | 统一 14px UI 图标为 `stroke-width="1.75"`；为 `.pv-btn`、`.preset-chip`、`.pv-swatch` 增加克制 hover/active 反馈，点击色块后色值行瞬时切换「已复制」1.2s。 |
+| **字体真实性与错误可读性** | 专有品牌字体若直接展示原名易误导；部分校验错误偏机械（如「Hex 色值无效（需为 #RGB 或 #RRGGBB）」）。 | 引入动态 Google Fonts 加载、`PROPRIETARY_FONT_MAP` 替代映射与 `#pv-font-note` 诚实标注，并在字阶区展示字体名；全部校验与 API 报错改为自然、可执行的中文指引。 |
