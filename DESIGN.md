@@ -140,8 +140,8 @@
 ## 7. Responsive, Accessibility & Motion
 
 - **断点**：
-  - `<= 1120px`：双栏切换为单栏堆叠，预览面板取消吸顶，高度 `480px`。
-  - `<= 720px`：隐藏桌面表头，令牌行切换为双列网格 + 全宽值控件 + 底部操作栏，显示移动端精简标签；输入框字号 `>= 16px` 防止 iOS 自动缩放。
+  - `<= 1120px`：双栏切换为单栏堆叠，预览面板取消吸顶，提供折叠/展开按钮，展开态内容区最大高度 `460px`。
+  - `<= 720px`：隐藏桌面表头，令牌行切换为双列网格 + 全宽值控件 + 底部操作栏，显示移动端精简标签；输入框字号 `>= 16px` 防止 iOS 自动缩放；预览面板输入框改为单列堆叠。
 - **触控目标**：桌面端最小 `32px`，`@media (pointer: coarse)` 下按钮、输入框、图标按钮统一提升至 `min-height: 44px`（图标按钮 `44×44`）。
 - **无障碍**：
   - 单一 `<h1>`（品牌标题）+ 语义地标（`<header>` / `<main>` / `<section aria-labelledby>` / `<aside>`）。
@@ -152,7 +152,36 @@
 
 ---
 
-## 8. Do's and Don'ts
+## 8. Component Preview & Token Mapping
+
+- **面板结构**：右侧 `.preview-pane` 采用 WAI-ARIA `tablist` 双标签切换（`组件预览` 默认激活 / `DTCG JSON`），支持方向键（`←` / `→` / `Home` / `End`）切换。`格式化 / 压缩` 开关仅在 `DTCG JSON` 标签激活时显示；`<= 1120px` 时显示折叠按钮。
+- **作用域隔离**：所有实时预览令牌均写入 `.pv-stage`（`#component-preview`）的 `--pv-*` 自定义属性，**绝不污染工具外壳的 `--color-*` / `--radius-*` 变量**。用户改色/改圆角时，顶部栏 `复制 JSON` 与工具边框保持克制不变。
+- **语义映射与回退规则**（按完整路径 → 叶子名称别名 → 分组首项/默认值顺序容错）：
+
+| 预览变量 | 优先匹配路径 | 叶子别名 | 约束范围 | 回退值 |
+| :--- | :--- | :--- | :--- | :--- |
+| `--pv-bg` | `color.bg`, `color.background` | `bg`, `background` | 合法 Hex | `#FFFFFF` |
+| `--pv-bg-sub` | `color.bg-sub`, `color.surface`, `color.bg-secondary` | `bg-sub`, `surface` | 合法 Hex | `#F4F4F2` |
+| `--pv-text` | `color.text`, `color.ink`, `color.foreground` | `text`, `foreground`, `ink` | 合法 Hex | `#111111` |
+| `--pv-text-sub` | `color.text-sub`, `color.muted`, `color.text-secondary` | `text-sub`, `muted` | 合法 Hex | `#6B6B6B` |
+| `--pv-line` | `color.line`, `color.border`, `color.divider` | `line`, `border` | 合法 Hex | `#E5E5E0` |
+| `--pv-accent` | `color.accent`, `color.primary`, `brand.accent`, `brand.primary` | `accent`, `primary`, `brand` | 合法 Hex（前景自动按 WCAG 亮度选 `#111111` / `#FFFFFF`） | `#FF4D00` |
+| `--pv-disabled` | `color.disabled` | `disabled` | 合法 Hex | `#C9C9C4` |
+| `--pv-radius` | `radius.default`, `radius.md`, `radius.base`, `radius.sm` | `default`（或首个 `radius.*`） | `0–48px` | `4px` |
+| `--pv-radius-image` | `radius.image`, `radius.lg`, `radius.card` | `image`, `card` | `0–48px` | `--pv-radius` / `8px` |
+| `--pv-space-sm/md/lg` | `spacing.8/16/24`, `spacing.sm/md/lg` | `8/16/24`, `sm/md/lg` | `2–32` / `4–48` / `8–64px` | `8px` / `16px` / `24px` |
+| `--pv-font-family` | `font.family-en`, `font.family-jp` | `family-en`, `family-jp`, `sans`, `cjk` | 去除引号/分号等字符 | `Inter`, `Noto Sans JP` |
+| `--pv-font-title` | `font.size-product-name`, `font.size-title`, `font.size-heading`, `font.size-h1`, `font.size-logo` | `size-product-name`, `size-title`, `size-heading` | `12–56px` | `28px` |
+| `--pv-font-subtitle` | `font.size-price`, `font.size-logo`, `font.size-subtitle`, `font.size-h2` | `size-price`, `size-logo`, `size-subtitle` | `12–40px` | `20px` |
+| `--pv-font-body` | `font.size-body`, `font.size-base`, `font.size-text` | `size-body`, `size-base` | `10–28px` | `14px` |
+| `--pv-font-small` | `font.size-small`, `font.size-caption`, `font.size-xs` | `size-small`, `size-caption` | `9–22px` | `12px` |
+| `--pv-font-button` | `font.size-button`, `font.size-btn`, `font.size-body` | `size-button`, `size-btn` | `10–24px` | `15px` |
+
+- **动态全量展示**：色板展示全部 `color` 令牌（点击复制 Hex）；间距标尺与圆角示例分别展示全部 `spacing.*` 与 `radius.*` 的 `dimension`/`number` 令牌，按像素等价值升序排列。某类令牌清空时展示单行轻量空提示，不崩溃。
+
+---
+
+## 9. Do's and Don'ts
 
 ### Do
 - **Do** 严格复用 `DEFAULT_TOKENS` 的颜色、4px 圆角与 4px 间距阶梯，让工具界面本身成为规范样板。
