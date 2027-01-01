@@ -155,7 +155,7 @@
 ## 8. Mini Webpage Specimen, Brand Presets & Token Mapping
 
 - **面板结构**：右侧 `.preview-pane` 采用 WAI-ARIA `tablist` 双标签切换（`组件预览` 默认激活 / `DTCG JSON`），支持方向键（`←` / `→` / `Home` / `End`）切换。`格式化 / 压缩` 开关仅在 `DTCG JSON` 标签激活时显示；`<= 1120px` 时显示折叠按钮。
-- **Mini 页面 Specimen（`.pv-site`）**：完整模拟一个随令牌实时换装的微型页面，自上而下涵盖：顶部导航条（品牌名 / 导航项 / CTA）、Hero（徽标 / 主标题 / 副标题 / 主次禁用按钮）、徽标组与商品/内容卡片（含 `--pv-radius-image` 媒体区与价格行）、表单（默认/聚焦/禁用输入框、自适应下拉框、复选框与可交互开关）及页脚条；下方紧随主题自适应背景的**字阶卡片**、全量**色板**（点击复制 Hex）、**间距标尺**与**圆角示例**。
+- **Mini 页面 Specimen（`.pv-site`）**：完整模拟一个随令牌实时换装的微型页面，自上而下涵盖：顶部导航条（品牌名 / 导航项 / CTA）、Hero（徽标 / 主标题 / 副标题 / 主次禁用按钮）、徽标组与商品/内容卡片（含 `--pv-radius-image` 媒体区与价格行）、表单（默认/聚焦/禁用输入框、自适应下拉框、复选框与可交互开关）及页脚条；下方紧随主题自适应背景的**字阶卡片**、全量**色板**（点击复制 Hex）、**间距标尺**与**圆角示例**。导航条中品牌名区域使用 `flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;` 单行省略截断，导航链接组（含每个链接项）与开始按钮固定 `flex: none; white-space: nowrap;`，品牌名再长也绝不把链接挤成竖排单字（完整品牌名保留在 DOM 与 `title` 提示中）。
 - **品牌预设栏（`.preset-bar`）**：位于主工作区顶部全宽单行栏，内置 `默认` + 12 个开源品牌预设（Nike、Apple、Linear、Vercel、Stripe、Notion、Airbnb、Spotify、Figma、Shopify、Starbucks、Saint Laurent），数据预置自 [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md)（MIT），**不在运行时抓取外部网站**，仅作设计参考，品牌视觉归原品牌所有。来源署名下沉至页面底部静默 `.app-footer`，让 1440px 桌面端完整呈现全部 13 个品牌预设按钮且无横向裁切。
 - **实时字体预览（Google Fonts）**：
   - `.pv-stage` 使用双变量隔离：`--pv-font-en`（绑定 `font.family-en`，用于导航、按钮、徽标、价格、页脚品牌与数字示例），`--pv-font-jp`（绑定 `font.family-jp`，用于标题、正文、卡片与表单）。若当前仅存在 1 个有效 `fontFamily` 令牌，则自动通用于全站预览。
@@ -165,10 +165,10 @@
 - **导入与导出（`DTCG JSON` / `DESIGN.md` / `HTML / CSS`）**：
   - 导入弹窗支持切换或自动识别 `DTCG JSON`、`DESIGN.md` 与 `HTML / CSS` 三种格式，支持将 `rgb()`/`rgba()` 转为 Hex 并尽力解析颜色、字体族、圆角、间距与字号，未匹配核心槽位回退默认值并在状态行提示。
   - 导出栏新增 **`下载 DESIGN.md`**（`buildDesignMdOutput()`），生成含 YAML frontmatter 与 Markdown 表格的规范文件，可直接回导本工具闭环编辑。
-- **从网页提取（`#extract-dialog`）**：三条路径并行，兼顾动态体验与离线/鉴权场景：
+- **从网页提取（`#extract-dialog`）**：三条路径并行，统一遵循 **§11 提取算法**：
   1. **输入网址提取（后端 API，主推）**：调用顶层可配置常量 `EXTRACT_API = 'https://tokens.kevinx.cc/api/extract'`（`POST`，请求体 `{ url }`，15s 超时）。兼容 `{ tokens: [...], designMd: '...', source: { url, title } }` 与 `{ error: '...' }`；`tokens` 兼容扁平对象、DTCG `$type`/`$value` 与点号路径，缺失时自动回退解析 `designMd`。服务不可用/超时/报错时给出清晰中文提示，并引导改用书签或一键切换 `粘贴 HTML / CSS`。
-  2. **书签工具（本地只读采样）**：可拖入书签栏的零网络请求脚本，仅读取目标页计算样式（背景、次背景、文字、次文字、描边、强调色、字体、字号、圆角、间距、阴影），生成 `DESIGN.md` 复制到剪贴板，并以 UTF-8 Base64URL 经 `#extract=` hash 传入本工具自动载入预览（随后 `history.replaceState` 清理 hash）。
-  3. **粘贴 HTML / CSS 源码**：直接复用 `#import-dialog` 的 `HTML / CSS` 模式解析样式。
+  2. **书签工具（本地只读采样）**：可拖入书签栏的零网络请求脚本，仅读取目标页计算样式与样式表自定义属性（背景、次背景、文字、次文字、描边、强调色、字体、字号、圆角、间距、阴影），内嵌与前端粘贴解析完全一致的 `extractPaletteAndTitle()` 算法，生成 `DESIGN.md` 复制到剪贴板，并以 UTF-8 Base64URL 经 `#extract=` hash 传入本工具自动载入预览（随后 `history.replaceState` 清理 hash）。
+  3. **粘贴 HTML / CSS 源码**：直接复用 `#import-dialog` 的 `HTML / CSS` 模式，调用同一套 `extractPaletteAndTitle()` 解析样式与 `<title>`。
 - **作用域隔离**：所有实时预览令牌均写入 `.pv-stage`（`#component-preview`）的 `--pv-*` 自定义属性，**绝不污染工具外壳的 `--color-*` / `--radius-*` 变量**。深色预设（如 Linear、Spotify）下仅 `.pv-site` 与 `.pv-type-card` 切换为深色，工具外壳保持白底黑墨克制风格。`.pv-stage` 内全部可聚焦元素屏蔽外壳橙色 `#FF4D00` 轮廓，统一使用单层 `--pv-accent` 边框与 `0 0 0 3px color-mix(in srgb, var(--pv-accent) 25%, transparent)` 柔和焦点环（与静态「聚焦」示例保持一致）。
 - **语义映射与回退规则**（按完整路径 → 叶子名称别名 → 分组首项/默认值顺序容错）：
 
@@ -226,3 +226,80 @@
 | **去说明化与真实文案** | `#pv-site` 内含 `W3C DTCG 2025.10` 徽标与「编辑左侧任意颜色…」等元说明文字，像说明书而非真实界面样张。 | 删除冗余徽标，将 Hero 与卡片替换为克制的真实产品文案（`精准构建界面语言`、`Modular UI Kit`），让字阶、对比与留白自己说话。 |
 | **图标一致性与微反馈** | 不同位置 SVG 描边在 `2` / `2.2` 间混用；色板点击仅弹 toast，缺少就地确认反馈。 | 统一 14px UI 图标为 `stroke-width="1.75"`；为 `.pv-btn`、`.preset-chip`、`.pv-swatch` 增加克制 hover/active 反馈，点击色块后色值行瞬时切换「已复制」1.2s。 |
 | **字体真实性与错误可读性** | 专有品牌字体若直接展示原名易误导；部分校验错误偏机械（如「Hex 色值无效（需为 #RGB 或 #RRGGBB）」）。 | 引入动态 Google Fonts 加载、`PROPRIETARY_FONT_MAP` 替代映射与 `#pv-font-note` 诚实标注，并在字阶区展示字体名；全部校验与 API 报错改为自然、可执行的中文指引。 |
+
+---
+
+## 11. 提取算法
+
+> 前端书签工具（`buildBookmarkletBody()`）、粘贴 HTML/CSS 解析（`parseHtmlCss()`）共用同一纯函数 `extractPaletteAndTitle(signals)`；后端提取 API（`tokens.kevinx.cc/api/extract`，由 Muse 维护）须同步以下规则，保证三条路径输出一致。
+
+### 11.1 颜色值解析
+
+- **支持格式**：
+  - Hex：`#RRGGBB`、`#RGB`、`#RRGGBBAA`、`#RGBA`（统一转为大写 `#RRGGBB`；带透明通道且 alpha byte `< 20` 视为透明并丢弃）。
+  - 函数语法：`rgb(r, g, b)`、`rgba(r, g, b, a)`、`rgb(r g b)`、`rgb(r g b / a)`（alpha `< 0.08` 或 `< 8%` 视为透明并丢弃）。
+  - CSS 变量裸 RGB 三元组：仅在解析非尺寸/字重类自定义属性时开启（如 Shopify 主题常见 `--color-button: 50,55,73` 或 `50 55 73`），各通道校验 `0..255`。
+  - `var(--name[, fallback])` 展开：最多递归 3 层，支持 `rgb(var(--color-button))` 与 `rgba(var(--color-button), 0.9)` 写法。
+- **作用域优先（CSS 变量收集）**：
+  - 优先采用 `:root` / `html` / `body` / `.color-scheme-1` / light 主题声明。
+  - 跳过 `@media (prefers-color-scheme: dark)`、`.dark`、`data-theme="dark"` 与次级配色方案（`.color-scheme-2` 及以上），防止暗色或次级区块覆盖主主题变量；其中次级配色方案的 `--color-background` 等背景变量仅补充到背景候选池 `bgColors` 以辅助推断 `bg-sub`。
+  - 书签工具在遍历 `document.styleSheets`（容忍跨域 `try/catch`）之外，额外对 `document.body`、`[class*="color-scheme"]` 与 `document.documentElement` 调用 `getComputedStyle().getPropertyValue()` 探测核心语义变量，确保跨域样式表场景下仍可读取变量值。
+
+### 11.2 优先级 1：CSS 自定义属性意图映射
+
+在进入频率统计前，优先按以下顺序匹配已解析的自定义属性（精确名称优先，其次正则模式匹配，命中排除词则跳过）：
+
+| 目标槽位 | 优先精确变量名（去 `--` 小写） | 模式回退与排除规则 | 额外约束 |
+| :--- | :--- | :--- | :--- |
+| `accent` | `color-button`, `color-primary`, `primary`, `accent`, `brand`, `color-accent`, `color-brand`, `color-cta`, `cta`, `button-bg`, `btn-bg`, `color-button-bg`, `color-base-accent-1` | 末尾匹配 `button\|primary\|accent\|brand\|cta`（可选 `-color/-bg/-rgb/-1`）；排除 `text/fg/foreground/on-/hover/active/disabled/secondary/muted/soft/light/shadow/outline/border/badge` | 仅拒绝与 `bg` 近重复（`Δ <= 3`）；**允许与 `text` 同色**（如黑白极简或深蓝按钮主题） |
+| `bg` | `color-background`, `color-bg`, `background`, `bg`, `color-canvas`, `canvas`, `page-bg`, `bg-color`, `background-color`, `color-base-background-1` | 末尾匹配 `background\|bg\|canvas`；排除 `sub/secondary/alt/hover/muted/soft/card/badge/button/btn/overlay/input/dark/accent/danger/warn/text/fg/foreground/border/line/shadow` | — |
+| `bg-sub` | `color-bg-sub`, `bg-sub`, `color-background-secondary`, `color-surface`, `surface`, `color-bg-secondary`, `bg-secondary`, `card-bg`, `color-card-bg`, `color-base-background-2`, `muted-bg`, `color-muted-bg`, `surface-1`, `surface-sub` | 末尾匹配 `bg-sub\|bg-secondary\|background-secondary\|background-2\|surface\|card-bg\|subtle-bg\|muted-bg`；排除 `text/fg/foreground/border/line/shadow/hover` | 只要与 `bg` 不同即可保留（即使 `Δ <= 3`） |
+| `text` | `color-foreground`, `color-text`, `foreground`, `text`, `ink`, `color-ink`, `text-color`, `body-color`, `color-base-text`, `color-body` | 末尾匹配 `foreground\|text\|ink`；排除 `sub/secondary/muted/subtle/light/button/btn/badge/disabled/inverse/on-/hover/accent/link/placeholder/bg/background` | 拒绝与 `bg` 近重复（`Δ <= 3`） |
+| `text-sub` | `color-text-sub`, `text-sub`, `color-text-secondary`, `text-secondary`, `color-muted`, `muted`, `color-foreground-muted`, `color-subtle`, `subtle`, `text-muted`, `ink-muted`, `color-secondary-text` | 末尾匹配 `text-sub\|text-secondary\|text-muted\|text-subtle\|muted-foreground\|foreground-muted\|ink-muted\|secondary-text`；排除 `bg/background/border/line/button/badge` | — |
+| `line` | `color-line`, `line`, `color-border`, `border`, `border-color`, `color-divider`, `divider`, `hairline`, `color-hairline` | 末尾匹配 `line\|border\|divider\|hairline`；排除 `hover/focus/strong/active/accent/error/danger/button/radius/width` | — |
+| `disabled` | `color-disabled`, `disabled`, `color-inactive`, `inactive`, `disabled-color`, `text-disabled` | 末尾匹配 `disabled\|inactive`；排除 `shadow/hover` | — |
+
+### 11.3 优先级 2：频率 + 语义推断与回退链
+
+当对应槽位未命中 CSS 自定义属性时，按以下规则从语义候选池推断（`lum` 为 sRGB 加权亮度 `0..1`，`chroma = max(R,G,B) - min(R,G,B)`，`0..255`）：
+
+1. **`accent` 四级回退链（核心防角标误选）**：
+   - **语义交互色收集（`actionColors`）**：分别累计按钮（`button`、`[role=button]`、`.btn`、`.button`、`.cta`、`input[type=submit]` 等背景色 → `btn`）与链接（`a` 背景/文字色 → `link`）。排除类名含 `badge/cart-count/bubble/pill/dot/alert/toast/notice/ribbon/flag/tag-new/notification` 或渲染尺寸 `< 28×28` 的微元素（但仍计入全局 `allColors` 以便统计总出现次数）。
+   - **低频鲜艳色过滤**：任何 `chroma >= 40` 且合并后总出现次数 `<= 2` 的颜色，大概率为购物车角标/提示点缀，**禁止选作 `accent`**。
+   - **优先级 2a（高频交互色）**：排除与 `bg` / `bg-sub` 近重复且剔除低频鲜艳色后，按 `btn * 3 + link * 1.5 + min(totalCount, 20) * 0.25 + (不与 text 近重复 ? 0.5 : 0)` 选最高分。
+   - **优先级 2b（高频鲜艳色）**：从全局去重色池选首个 `chroma >= 40`、合并出现次数 `>= 3` 且不与 `bg` / `bg-sub` / `text` / `text-sub` / `line` 近重复的颜色。
+   - **优先级 2c（中性兜底）**：若页面存在任意有效颜色且 `text` 与 `bg` 不近重复，则取 `text`；完全无颜色信号时回退 `#FF4D00`。
+2. **其余槽位回退顺序**：
+   - `bg`：`bodyBg` → 去重 `bgColors` 最高频 → 去重 `allColors` 最高频 → `#FFFFFF`。
+   - `bg-sub`：受 `bg` 保护去重后的 `bgColors` 中 `hex !== bg`、`chroma < 45`、`Δlum < 0.30` 的最高频 → 原始未合并 `bgColors`/`allColors` 中 `hex !== bg`、`chroma < 40`、`Δlum < 0.25` → 浅底 `#F4F4F2` / 深底 `#181818`。
+   - `text`：`bodyText`（须与 `bg` 不近重复）→ 去重 `textColors` 中 `Δlum >= 0.35` 的最高频 → 去重 `allColors` 中对比度最大且 `Δlum >= 0.35` → 浅底 `#111111` / 深底 `#F5F5F5`。
+   - `text-sub`：去重 `textColors` 再 `allColors` 中不与 `bg`/`bg-sub`/`text` 近重复、`chroma < 45`、`Δlum >= 0.16` 的最高频 → 浅底 `#6B6B6B` / 深底 `#A0A0A0`。
+   - `line`：去重 `lineColors` 中不与 `bg` 近重复（优先 `chroma < 45`）→ 去重 `allColors` 中 `chroma < 35` 且 `0.04 <= Δlum <= 0.25` → 浅底 `#E5E5E0` / 深底 `#2A2A2A`。
+   - `disabled`：`text-sub` 与 `bg-sub` 的 RGB 线性中点色。
+
+### 11.4 近重复颜色去重（`Δ <= 3`）
+
+- **合并判定**：两颜色满足 `|R1 - R2| <= 3 && |G1 - G2| <= 3 && |B1 - B2| <= 3` 时视为近重复。
+- **合并策略**：按原始出现频次降序（频次相同按 Hex 字典序稳定排序），将低频近重复色并入首个高频代表色并累加频次。
+- **`bg` 与 `bg-sub` 保护例外**：对 `bgColors` 执行去重时显式传入 `protectedHex = bg`。任何与 `bg` 不同但 `Δ <= 3` 的浅背景（例如 `bg = #FFFFFF` 与 `bg-sub = #FCFCFC`）**禁止合并进 `bg`**，以保留主画布与次要表面的细微层级差别。
+
+### 11.5 标题清洗与截断
+
+1. 解码基础 HTML 实体（`&amp;` / `&lt;` / `&gt;` / `&quot;` / `&#39;` / `&nbsp;`），移除换行与 `<>`，压缩连续空白。
+2. 若为空则回退至域名（`hostname`）。
+3. 若清洗结果本身为纯域名（如 `my-shop.example.com`），保留完整域名，仅做长度截断。
+4. 否则按分隔符 `|｜-–—·:：` 取前段（优先按 `|｜–—·:：` 或带空白边界的 `-` 切分，保护 `Coca-Cola | Official` 等含连字符品牌名；若未命中再回退按原始 `-` 切分），取首个非空段。
+5. 按 Unicode 字符（`Array.from`）安全截断至最多 **40** 字并去除首尾空白。
+
+### 11.6 基准回归用例（dimba.net）
+
+- **输入特征**：
+  - 标题：`dimba （ディンバ）｜ わたしに寄り添うライフスタイル`
+  - CSS 变量：`:root, .color-scheme-1 { --color-background: 255,255,255; --color-foreground: 50,55,73; --color-button: 50,55,73; }`
+  - 角标点缀：`.cart-count-bubble { background: #D85A3F; }` 与 `.badge-dot { background: #D85A3F; }`（共 2 次，鲜艳陶土橙）
+- **期望输出**：
+  - `color.bg = #FFFFFF`
+  - `color.text = #323749`
+  - `color.accent = #323749`（**绝非** `#D85A3F`）
+  - 品牌标题 = `dimba （ディンバ）`
+

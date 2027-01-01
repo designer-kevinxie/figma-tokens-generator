@@ -1290,6 +1290,7 @@
       line-height: 1.2;
       letter-spacing: -0.02em;
       color: var(--pv-text);
+      flex: 0 1 auto;
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1300,12 +1301,21 @@
       display: flex;
       align-items: center;
       gap: var(--pv-space-md);
+      flex: none;
+      white-space: nowrap;
       font-family: var(--pv-font-en);
       font-size: var(--pv-font-small);
       color: var(--pv-text-sub);
     }
 
+    .pv-nav-links span {
+      flex: none;
+      white-space: nowrap;
+    }
+
     .pv-nav-cta {
+      flex: none;
+      white-space: nowrap;
       min-height: 28px;
       padding: 0 var(--space-12);
       font-size: var(--pv-font-small);
@@ -1372,6 +1382,16 @@
       font-family: var(--pv-font-en);
       font-weight: 500;
       color: var(--pv-text);
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pv-footer-links {
+      flex: none;
+      white-space: nowrap;
     }
 
     .pv-font-note {
@@ -3275,6 +3295,7 @@
         activePreset: null,
         extractedSource: null,
         extractedUrl: null,
+        pendingImportTitle: null,
         activeGroup: 'ALL',
         search: '',
         minified: false,
@@ -4707,7 +4728,9 @@
             ? activeBrandObj.name
             : 'Studio';
         els.pvBrandName.textContent = displayBrand;
+        els.pvBrandName.title = displayBrand;
         els.pvFooterBrand.textContent = displayBrand;
+        els.pvFooterBrand.title = displayBrand;
 
         // Honest font substitution / fallback note inside preview corner
         if (els.pvFontNote) {
@@ -5633,6 +5656,452 @@
         };
       }
 
+      /* Shared pure extraction algorithm (embedded verbatim into bookmarklet via .toString()) */
+      function extractPaletteAndTitle(signals) {
+        const s = signals && typeof signals === 'object' ? signals : {};
+        const clampByte = function (n) { return Math.max(0, Math.min(255, Math.round(Number(n) || 0))); };
+        const toHex2 = function (n) { return clampByte(n).toString(16).padStart(2, '0'); };
+        const rgbToH = function (r, g, b) { return ('#' + toHex2(r) + toHex2(g) + toHex2(b)).toUpperCase(); };
+        const hexToRgb = function (hex) {
+          if (!hex || hex.length !== 7 || hex[0] !== '#') return null;
+          return [
+            parseInt(hex.slice(1, 3), 16),
+            parseInt(hex.slice(3, 5), 16),
+            parseInt(hex.slice(5, 7), 16),
+          ];
+        };
+        const lum = function (hex) {
+          const rgb = hexToRgb(hex);
+          if (!rgb) return 0;
+          return (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+        };
+        const chroma = function (hex) {
+          const rgb = hexToRgb(hex);
+          if (!rgb) return 0;
+          return Math.max(rgb[0], rgb[1], rgb[2]) - Math.min(rgb[0], rgb[1], rgb[2]);
+        };
+        const isNear = function (a, b, tol) {
+          const ra = hexToRgb(a);
+          const rb = hexToRgb(b);
+          if (!ra || !rb) return false;
+          const t = tol === undefined ? 3 : tol;
+          return Math.abs(ra[0] - rb[0]) <= t && Math.abs(ra[1] - rb[1]) <= t && Math.abs(ra[2] - rb[2]) <= t;
+        };
+        const midHex = function (a, b) {
+          const ra = hexToRgb(a);
+          const rb = hexToRgb(b);
+          if (!ra || !rb) return '#C9C9C4';
+          return rgbToH((ra[0] + rb[0]) / 2, (ra[1] + rb[1]) / 2, (ra[2] + rb[2]) / 2);
+        };
+        const parseAlpha = function (rawA) {
+          if (rawA === undefined || rawA === null || rawA === '') return 1;
+          const str = String(rawA).trim();
+          if (str.endsWith('%')) {
+            const pct = parseFloat(str.slice(0, -1));
+            return isFinite(pct) ? pct / 100 : 1;
+          }
+          const val = parseFloat(str);
+          return isFinite(val) ? val : 1;
+        };
+        const parseColor = function (raw, varLookup, allowTriplet, depth) {
+          if (raw === undefined || raw === null) return null;
+          let str = String(raw).replace(/!important/gi, '').trim();
+          if (!str) return null;
+          const d = depth || 0;
+          if (d < 3 && /var\(/i.test(str)) {
+            const replaced = str.replace(/var\(\s*--([a-zA-Z0-9_-]+)(?:\s*,\s*([^)]+))?\)/gi, function (_, name, fb) {
+              const key = name.toLowerCase();
+              if (varLookup && Object.prototype.hasOwnProperty.call(varLookup, key) && varLookup[key]) {
+                return varLookup[key];
+              }
+              return fb ? fb.trim() : '';
+            });
+            if (replaced !== str) return parseColor(replaced, varLookup, allowTriplet, d + 1);
+          }
+          const hex8 = str.match(/^#([0-9a-fA-F]{8})$/);
+          if (hex8) {
+            const alphaByte = parseInt(hex8[1].slice(6, 8), 16);
+            if (alphaByte < 20) return null;
+            return ('#' + hex8[1].slice(0, 6)).toUpperCase();
+          }
+          const hex6 = str.match(/^#([0-9a-fA-F]{6})$/);
+          if (hex6) return ('#' + hex6[1]).toUpperCase();
+          const hex3 = str.match(/^#([0-9a-fA-F]{3})$/);
+          if (hex3) {
+            const c = hex3[1];
+            return ('#' + c[0] + c[0] + c[1] + c[1] + c[2] + c[2]).toUpperCase();
+          }
+          const hex4 = str.match(/^#([0-9a-fA-F]{4})$/);
+          if (hex4) {
+            const c4 = hex4[1];
+            const a4 = parseInt(c4[3] + c4[3], 16);
+            if (a4 < 20) return null;
+            return ('#' + c4[0] + c4[0] + c4[1] + c4[1] + c4[2] + c4[2]).toUpperCase();
+          }
+          const rgbComma = str.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+%?))?\s*\)$/i);
+          if (rgbComma) {
+            if (parseAlpha(rgbComma[4]) < 0.08) return null;
+            return rgbToH(rgbComma[1], rgbComma[2], rgbComma[3]);
+          }
+          const rgbSpace = str.match(/^rgba?\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/i);
+          if (rgbSpace) {
+            if (parseAlpha(rgbSpace[4]) < 0.08) return null;
+            return rgbToH(rgbSpace[1], rgbSpace[2], rgbSpace[3]);
+          }
+          if (allowTriplet) {
+            const tri = str.match(/^(\d{1,3})\s*(?:,\s*|\s+)(\d{1,3})\s*(?:,\s*|\s+)(\d{1,3})$/);
+            if (tri) {
+              const r = parseInt(tri[1], 10);
+              const g = parseInt(tri[2], 10);
+              const b = parseInt(tri[3], 10);
+              if (r >= 0 && r <= 255 && g >= 0 && g <= 255 && b >= 0 && b <= 255) {
+                return rgbToH(r, g, b);
+              }
+            }
+          }
+          const embeddedHex = str.match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/);
+          if (embeddedHex) return parseColor(embeddedHex[0], varLookup, false, d + 1);
+          const embeddedRgb = str.match(/rgba?\([^)]+\)/i);
+          if (embeddedRgb) return parseColor(embeddedRgb[0], varLookup, false, d + 1);
+          return null;
+        };
+        const cleanTitle = function (raw, fallback) {
+          const decode = function (v) {
+            return String(v || '')
+              .replace(/&amp;/gi, '&')
+              .replace(/&lt;/gi, '<')
+              .replace(/&gt;/gi, '>')
+              .replace(/&quot;/gi, '"')
+              .replace(/&#39;|&apos;/gi, "'")
+              .replace(/&nbsp;/gi, ' ')
+              .replace(/[\r\n<>]/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
+          };
+          const trunc40 = function (v) {
+            return Array.from(String(v || '').trim()).slice(0, 40).join('').trim();
+          };
+          let t = decode(raw);
+          if (!t) t = decode(fallback);
+          if (!t) return '';
+          if (/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(t)) return trunc40(t);
+          const parts = t.split(/[|｜–—·:：]|\s+-\s+|\s+-|-\s+/);
+          let head = '';
+          if (parts.length > 1) {
+            for (let i = 0; i < parts.length; i++) {
+              const cand = parts[i].trim();
+              if (cand) {
+                head = cand;
+                break;
+              }
+            }
+          } else if (t.indexOf('-') !== -1) {
+            const hParts = t.split('-');
+            for (let j = 0; j < hParts.length; j++) {
+              const hCand = hParts[j].trim();
+              if (hCand) {
+                head = hCand;
+                break;
+              }
+            }
+          }
+          return trunc40(head || t);
+        };
+        const dedupeCounts = function (countsObj, protectedHex, tol) {
+          const t = tol === undefined ? 3 : tol;
+          const entries = Object.entries(countsObj || {})
+            .filter(function (e) { return Boolean(hexToRgb(e[0])) && Number(e[1]) > 0; })
+            .sort(function (a, b) {
+              const diff = Number(b[1]) - Number(a[1]);
+              if (diff !== 0) return diff;
+              return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+            });
+          const clusters = [];
+          for (let i = 0; i < entries.length; i++) {
+            const hex = entries[i][0].toUpperCase();
+            const count = Number(entries[i][1]);
+            const isProt = Boolean(protectedHex && hex === protectedHex);
+            const nearProt = Boolean(protectedHex && !isProt && isNear(hex, protectedHex, t));
+            let merged = false;
+            if (!isProt) {
+              for (let j = 0; j < clusters.length; j++) {
+                const cl = clusters[j];
+                if (protectedHex && cl.hex === protectedHex && nearProt) continue;
+                if (nearProt && isNear(cl.hex, protectedHex, t) && isNear(hex, cl.hex, t)) {
+                  cl.count += count;
+                  merged = true;
+                  break;
+                }
+                if (!nearProt && isNear(hex, cl.hex, t) && !(protectedHex && cl.hex === protectedHex)) {
+                  cl.count += count;
+                  merged = true;
+                  break;
+                }
+              }
+            } else {
+              for (let k = 0; k < clusters.length; k++) {
+                if (clusters[k].hex === hex) {
+                  clusters[k].count += count;
+                  merged = true;
+                  break;
+                }
+              }
+            }
+            if (!merged) clusters.push({ hex: hex, count: count });
+          }
+          clusters.sort(function (a, b) { return b.count - a.count; });
+          return clusters;
+        };
+        const mergedTotalCount = function (hex, dedupedList, tol) {
+          const t = tol === undefined ? 3 : tol;
+          for (let i = 0; i < dedupedList.length; i++) {
+            if (isNear(hex, dedupedList[i].hex, t)) return dedupedList[i].count;
+          }
+          return 0;
+        };
+        const rawVars = {};
+        const srcVars = s.cssVars || {};
+        const varKeys = Object.keys(srcVars);
+        for (let i = 0; i < varKeys.length; i++) {
+          const rk = String(varKeys[i]).replace(/^--/, '').toLowerCase().trim();
+          if (rk) rawVars[rk] = String(srcVars[varKeys[i]] || '').trim();
+        }
+        const nonColorKeyRe = /(?:^|[-_])(?:font|size|weight|height|space|spacing|radius|round|rounded|width|padding|margin|gap|duration|delay|opacity|scale|z-index|grid|columns|ratio|order|index|track|leading)(?:$|[-_])/i;
+        const resolvedVars = {};
+        for (let i = 0; i < varKeys.length; i++) {
+          const k = String(varKeys[i]).replace(/^--/, '').toLowerCase().trim();
+          if (!k) continue;
+          const allowTri = !nonColorKeyRe.test(k);
+          const parsed = parseColor(rawVars[k], rawVars, allowTri, 0);
+          if (parsed) resolvedVars[k] = parsed;
+        }
+        const resolvedEntries = Object.entries(resolvedVars);
+        const pickVar = function (exactNames, patternRe, excludeRe, rejectHex) {
+          for (let i = 0; i < exactNames.length; i++) {
+            const ek = exactNames[i];
+            if (Object.prototype.hasOwnProperty.call(resolvedVars, ek)) {
+              const ev = resolvedVars[ek];
+              if (!rejectHex || !isNear(ev, rejectHex, 3)) return ev;
+            }
+          }
+          for (let j = 0; j < resolvedEntries.length; j++) {
+            const pk = resolvedEntries[j][0];
+            const pv = resolvedEntries[j][1];
+            if (patternRe.test(pk) && !excludeRe.test(pk)) {
+              if (!rejectHex || !isNear(pv, rejectHex, 3)) return pv;
+            }
+          }
+          return null;
+        };
+        const dedupedAll = dedupeCounts(s.allColors, null, 3);
+        const dedupedText = dedupeCounts(s.textColors, null, 3);
+        const dedupedLine = dedupeCounts(s.lineColors, null, 3);
+        const hasAnySignal = dedupedAll.length > 0 || resolvedEntries.length > 0 || Boolean(s.bodyBg) || Boolean(s.bodyText);
+        const bodyBgNorm = parseColor(s.bodyBg, rawVars, false, 0);
+        const bodyTextNorm = parseColor(s.bodyText, rawVars, false, 0);
+        const bgVar = pickVar(
+          ['color-background', 'color-bg', 'background', 'bg', 'color-canvas', 'canvas', 'page-bg', 'bg-color', 'background-color', 'color-base-background-1'],
+          /(?:^|-)(?:background|bg|canvas)(?:-base|-main|-page|-primary|-1|-rgb)?$/,
+          /sub|secondary|alt|hover|muted|soft|card|badge|button|btn|overlay|input|dark|accent|danger|warn|text|fg|foreground|border|line|shadow/,
+          null
+        );
+        const dedupedBgInit = dedupeCounts(s.bgColors, null, 3);
+        const bg = bgVar || bodyBgNorm || (dedupedBgInit[0] && dedupedBgInit[0].hex) || (dedupedAll[0] && dedupedAll[0].hex) || '#FFFFFF';
+        const dedupedBg = dedupeCounts(s.bgColors, bg, 3);
+        const bgSubVar = pickVar(
+          ['color-bg-sub', 'bg-sub', 'color-background-secondary', 'color-surface', 'surface', 'color-bg-secondary', 'bg-secondary', 'card-bg', 'color-card-bg', 'color-base-background-2', 'muted-bg', 'color-muted-bg', 'surface-1', 'surface-sub'],
+          /(?:^|-)(?:bg-sub|bg-secondary|background-secondary|background-2|surface|card-bg|subtle-bg|muted-bg)(?:-rgb)?$/,
+          /text|fg|foreground|border|line|shadow|hover/,
+          null
+        );
+        const bgLum = lum(bg);
+        let bgSub = bgSubVar && bgSubVar !== bg ? bgSubVar : '';
+        if (!bgSub) {
+          for (let i = 0; i < dedupedBg.length; i++) {
+            const c = dedupedBg[i].hex;
+            if (c !== bg && Math.abs(lum(c) - bgLum) < 0.30 && chroma(c) < 45) {
+              bgSub = c;
+              break;
+            }
+          }
+        }
+        if (!bgSub) {
+          const rawPool = Object.keys(s.bgColors || {}).concat(Object.keys(s.allColors || {}));
+          for (let i = 0; i < rawPool.length; i++) {
+            const rc = String(rawPool[i]).toUpperCase();
+            if (hexToRgb(rc) && rc !== bg && Math.abs(lum(rc) - bgLum) < 0.25 && chroma(rc) < 40) {
+              bgSub = rc;
+              break;
+            }
+          }
+        }
+        if (!bgSub) bgSub = bgLum > 0.5 ? '#F4F4F2' : '#181818';
+        const textVar = pickVar(
+          ['color-foreground', 'color-text', 'foreground', 'text', 'ink', 'color-ink', 'text-color', 'body-color', 'color-base-text', 'color-body'],
+          /(?:^|-)(?:foreground|text|ink)(?:-primary|-main|-base|-default|-body|-rgb)?$/,
+          /sub|secondary|muted|subtle|light|button|btn|badge|disabled|inverse|on-|hover|accent|link|placeholder|bg|background/,
+          bg
+        );
+        let text = textVar || (bodyTextNorm && !isNear(bodyTextNorm, bg, 3) ? bodyTextNorm : '');
+        if (!text) {
+          for (let i = 0; i < dedupedText.length; i++) {
+            if (Math.abs(lum(dedupedText[i].hex) - bgLum) >= 0.35) {
+              text = dedupedText[i].hex;
+              break;
+            }
+          }
+        }
+        if (!text) {
+          let bestContrast = -1;
+          let bestHex = '';
+          for (let i = 0; i < dedupedAll.length; i++) {
+            const ch = dedupedAll[i].hex;
+            const diff = Math.abs(lum(ch) - bgLum);
+            if (diff >= 0.35 && diff > bestContrast) {
+              bestContrast = diff;
+              bestHex = ch;
+            }
+          }
+          text = bestHex || (bgLum > 0.5 ? '#111111' : '#F5F5F5');
+        }
+        const textSubVar = pickVar(
+          ['color-text-sub', 'text-sub', 'color-text-secondary', 'text-secondary', 'color-muted', 'muted', 'color-foreground-muted', 'color-subtle', 'subtle', 'text-muted', 'ink-muted', 'color-secondary-text'],
+          /(?:^|-)(?:text-sub|text-secondary|text-muted|text-subtle|muted-foreground|foreground-muted|ink-muted|secondary-text)(?:-rgb)?$/,
+          /bg|background|border|line|button|badge/,
+          null
+        );
+        let textSub = textSubVar || '';
+        if (!textSub) {
+          const pool = dedupedText.concat(dedupedAll);
+          for (let i = 0; i < pool.length; i++) {
+            const ph = pool[i].hex;
+            if (!isNear(ph, bg, 3) && !isNear(ph, bgSub, 3) && !isNear(ph, text, 3) && chroma(ph) < 45 && Math.abs(lum(ph) - bgLum) >= 0.16) {
+              textSub = ph;
+              break;
+            }
+          }
+        }
+        if (!textSub) textSub = bgLum > 0.5 ? '#6B6B6B' : '#A0A0A0';
+        const lineVar = pickVar(
+          ['color-line', 'line', 'color-border', 'border', 'border-color', 'color-divider', 'divider', 'hairline', 'color-hairline'],
+          /(?:^|-)(?:line|border|divider|hairline)(?:-color|-default|-subtle|-light|-rgb)?$/,
+          /hover|focus|strong|active|accent|error|danger|button|radius|width/,
+          null
+        );
+        let line = lineVar || '';
+        if (!line) {
+          for (let i = 0; i < dedupedLine.length; i++) {
+            const lh = dedupedLine[i].hex;
+            if (!isNear(lh, bg, 3) && chroma(lh) < 45) {
+              line = lh;
+              break;
+            }
+          }
+        }
+        if (!line) {
+          for (let i = 0; i < dedupedLine.length; i++) {
+            if (!isNear(dedupedLine[i].hex, bg, 3)) {
+              line = dedupedLine[i].hex;
+              break;
+            }
+          }
+        }
+        if (!line) {
+          for (let i = 0; i < dedupedAll.length; i++) {
+            const ah = dedupedAll[i].hex;
+            const dLum = Math.abs(lum(ah) - bgLum);
+            if (!isNear(ah, bg, 3) && chroma(ah) < 35 && dLum >= 0.04 && dLum <= 0.25) {
+              line = ah;
+              break;
+            }
+          }
+        }
+        if (!line) line = bgLum > 0.5 ? '#E5E5E0' : '#2A2A2A';
+        const accentVar = pickVar(
+          ['color-button', 'color-primary', 'primary', 'accent', 'brand', 'color-accent', 'color-brand', 'color-cta', 'cta', 'button-bg', 'btn-bg', 'color-button-bg', 'color-base-accent-1'],
+          /(?:^|-)(?:button|primary|accent|brand|cta)(?:-color|-bg|-rgb|-1)?$/,
+          /text|fg|foreground|on-|hover|active|disabled|secondary|muted|soft|light|shadow|outline|border|badge/,
+          bg
+        );
+        let accent = accentVar || '';
+        if (!accent) {
+          const actionEntries = Object.entries(s.actionColors || {});
+          const actionClusters = [];
+          for (let i = 0; i < actionEntries.length; i++) {
+            const rawHex = actionEntries[i][0].toUpperCase();
+            if (!hexToRgb(rawHex)) continue;
+            const rec = actionEntries[i][1];
+            const btnW = rec && typeof rec === 'object' ? (Number(rec.btn) || 0) : (Number(rec) || 0);
+            const linkW = rec && typeof rec === 'object' ? (Number(rec.link) || 0) : 0;
+            let hit = false;
+            for (let j = 0; j < actionClusters.length; j++) {
+              if (isNear(rawHex, actionClusters[j].hex, 3)) {
+                actionClusters[j].btn += btnW;
+                actionClusters[j].link += linkW;
+                if (btnW + linkW > actionClusters[j].peak) {
+                  actionClusters[j].hex = rawHex;
+                  actionClusters[j].peak = btnW + linkW;
+                }
+                hit = true;
+                break;
+              }
+            }
+            if (!hit) actionClusters.push({ hex: rawHex, btn: btnW, link: linkW, peak: btnW + linkW });
+          }
+          let bestScore = -1;
+          let bestActionHex = '';
+          for (let i = 0; i < actionClusters.length; i++) {
+            const ac = actionClusters[i];
+            if (isNear(ac.hex, bg, 3) || isNear(ac.hex, bgSub, 3)) continue;
+            const totalCount = Math.max(mergedTotalCount(ac.hex, dedupedAll, 3), ac.btn + ac.link);
+            if (chroma(ac.hex) >= 40 && totalCount <= 2) continue;
+            const score = ac.btn * 3 + ac.link * 1.5 + Math.min(totalCount, 20) * 0.25 + (!isNear(ac.hex, text, 3) ? 0.5 : 0);
+            if (score > bestScore) {
+              bestScore = score;
+              bestActionHex = ac.hex;
+            }
+          }
+          if (bestActionHex) accent = bestActionHex;
+        }
+        if (!accent) {
+          for (let i = 0; i < dedupedAll.length; i++) {
+            const cand = dedupedAll[i];
+            if (chroma(cand.hex) >= 40 && cand.count >= 3 && !isNear(cand.hex, bg, 3) && !isNear(cand.hex, bgSub, 3) && !isNear(cand.hex, text, 3) && !isNear(cand.hex, textSub, 3) && !isNear(cand.hex, line, 3)) {
+              accent = cand.hex;
+              break;
+            }
+          }
+        }
+        if (!accent) {
+          accent = hasAnySignal && !isNear(text, bg, 3) ? text : '#FF4D00';
+        }
+        const disabledVar = pickVar(
+          ['color-disabled', 'disabled', 'color-inactive', 'inactive', 'disabled-color', 'text-disabled'],
+          /(?:^|-)(?:disabled|inactive)(?:-color|-text|-bg|-rgb)?$/,
+          /shadow|hover/,
+          null
+        );
+        const disabled = disabledVar || midHex(textSub, bgSub);
+        return {
+          colors: {
+            bg: bg,
+            'bg-sub': bgSub,
+            text: text,
+            'text-sub': textSub,
+            line: line,
+            accent: accent,
+            disabled: disabled,
+          },
+          title: cleanTitle(s.rawTitle, s.fallbackTitle),
+          detectedCount: dedupedAll.length + resolvedEntries.length,
+          dedupedPalette: dedupedAll,
+        };
+      }
+
+      function cleanExtractedTitle(raw, fallback) {
+        return extractPaletteAndTitle({ rawTitle: raw, fallbackTitle: fallback }).title;
+      }
+
       // ---------- HTML / CSS Paste Parser ----------
 
       function rgbToHex(r, g, b) {
@@ -5641,54 +6110,268 @@
         return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
       }
 
-      function hexLuminance(hex) {
-        const norm = normalizeHex(hex, true);
-        if (!norm) return 0;
-        const r = parseInt(norm.slice(1, 3), 16) / 255;
-        const g = parseInt(norm.slice(3, 5), 16) / 255;
-        const b = parseInt(norm.slice(5, 7), 16) / 255;
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      function parseCssColorToken(raw, varLookup, allowTriplet = false, depth = 0) {
+        if (raw === undefined || raw === null) return null;
+        let str = String(raw).replace(/!important/gi, '').trim();
+        if (!str) return null;
+        if (depth < 3 && /var\(/i.test(str)) {
+          const replaced = str.replace(/var\(\s*--([a-zA-Z0-9_-]+)(?:\s*,\s*([^)]+))?\)/gi, (_, name, fb) => {
+            const key = name.toLowerCase();
+            if (varLookup && Object.prototype.hasOwnProperty.call(varLookup, key) && varLookup[key]) {
+              return varLookup[key];
+            }
+            return fb ? fb.trim() : '';
+          });
+          if (replaced !== str) return parseCssColorToken(replaced, varLookup, allowTriplet, depth + 1);
+        }
+        const hex8 = str.match(/^#([0-9a-fA-F]{8})$/);
+        if (hex8) return parseInt(hex8[1].slice(6, 8), 16) < 20 ? null : `#${hex8[1].slice(0, 6)}`.toUpperCase();
+        const hex6 = str.match(/^#([0-9a-fA-F]{6})$/);
+        if (hex6) return `#${hex6[1]}`.toUpperCase();
+        const hex3 = str.match(/^#([0-9a-fA-F]{3})$/);
+        if (hex3) {
+          const c = hex3[1];
+          return `#${c[0]}${c[0]}${c[1]}${c[1]}${c[2]}${c[2]}`.toUpperCase();
+        }
+        const hex4 = str.match(/^#([0-9a-fA-F]{4})$/);
+        if (hex4) {
+          const c = hex4[1];
+          if (parseInt(c[3] + c[3], 16) < 20) return null;
+          return `#${c[0]}${c[0]}${c[1]}${c[1]}${c[2]}${c[2]}`.toUpperCase();
+        }
+        const parseAlpha = (a) => {
+          if (a === undefined || a === null || a === '') return 1;
+          const t = String(a).trim();
+          const n = t.endsWith('%') ? parseFloat(t.slice(0, -1)) / 100 : parseFloat(t);
+          return Number.isFinite(n) ? n : 1;
+        };
+        const rgbComma = str.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+%?))?\s*\)$/i);
+        if (rgbComma) return parseAlpha(rgbComma[4]) < 0.08 ? null : rgbToHex(rgbComma[1], rgbComma[2], rgbComma[3]);
+        const rgbSpace = str.match(/^rgba?\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/i);
+        if (rgbSpace) return parseAlpha(rgbSpace[4]) < 0.08 ? null : rgbToHex(rgbSpace[1], rgbSpace[2], rgbSpace[3]);
+        if (allowTriplet) {
+          const tri = str.match(/^(\d{1,3})\s*(?:,\s*|\s+)(\d{1,3})\s*(?:,\s*|\s+)(\d{1,3})$/);
+          if (tri) {
+            const r = parseInt(tri[1], 10);
+            const g = parseInt(tri[2], 10);
+            const b = parseInt(tri[3], 10);
+            if (r >= 0 && r <= 255 && g >= 0 && g <= 255 && b >= 0 && b <= 255) return rgbToHex(r, g, b);
+          }
+        }
+        return null;
       }
 
-      function hexChroma(hex) {
-        const norm = normalizeHex(hex, true);
-        if (!norm) return 0;
-        const r = parseInt(norm.slice(1, 3), 16);
-        const g = parseInt(norm.slice(3, 5), 16);
-        const b = parseInt(norm.slice(5, 7), 16);
-        return Math.max(r, g, b) - Math.min(r, g, b);
+      function splitCssDeclarations(block) {
+        const decls = [];
+        let buf = '';
+        let paren = 0;
+        let quote = '';
+        for (let i = 0; i < block.length; i++) {
+          const ch = block[i];
+          if (quote) {
+            buf += ch;
+            if (ch === quote && block[i - 1] !== '\\') quote = '';
+            continue;
+          }
+          if (ch === '"' || ch === "'") {
+            quote = ch;
+            buf += ch;
+            continue;
+          }
+          if (ch === '(') paren++;
+          else if (ch === ')' && paren > 0) paren--;
+          if (ch === ';' && paren === 0) {
+            if (buf.trim()) decls.push(buf.trim());
+            buf = '';
+            continue;
+          }
+          buf += ch;
+        }
+        if (buf.trim()) decls.push(buf.trim());
+        return decls;
+      }
+
+      function scanCssRules(cssText) {
+        const rules = [];
+        const stack = []; // { kind: 'at'|'rule', selector, isDarkMedia, isKeyframes }
+        let header = '';
+        let i = 0;
+        let quote = '';
+
+        const flushDecls = (rawBody, ctx) => {
+          const decls = splitCssDeclarations(rawBody);
+          const parsed = [];
+          for (const d of decls) {
+            const idx = d.indexOf(':');
+            if (idx <= 0) continue;
+            const prop = d.slice(0, idx).trim().toLowerCase();
+            const val = d.slice(idx + 1).trim();
+            if (prop && val && !prop.startsWith('@')) {
+              parsed.push({ prop, val });
+            }
+          }
+          if (parsed.length > 0) {
+            rules.push({
+              selector: ctx.selector || '',
+              isDarkMedia: Boolean(ctx.isDarkMedia),
+              decls: parsed,
+            });
+          }
+        };
+
+        while (i < cssText.length) {
+          const ch = cssText[i];
+          if (quote) {
+            header += ch;
+            if (ch === quote && cssText[i - 1] !== '\\') quote = '';
+            i++;
+            continue;
+          }
+          if (ch === '"' || ch === "'") {
+            quote = ch;
+            header += ch;
+            i++;
+            continue;
+          }
+          if (ch === '{') {
+            const sel = header.trim();
+            header = '';
+            const parentDark = stack.some((f) => f.isDarkMedia);
+            const parentKf = stack.some((f) => f.isKeyframes);
+            if (/^@(?:media|supports|layer|container|scope)\b/i.test(sel)) {
+              const isDark = /prefers-color-scheme\s*:\s*dark/i.test(sel);
+              stack.push({ kind: 'at', selector: '', isDarkMedia: parentDark || isDark, isKeyframes: parentKf });
+            } else if (/^@(?:-webkit-)?keyframes\b/i.test(sel)) {
+              stack.push({ kind: 'at', selector: '', isDarkMedia: parentDark, isKeyframes: true });
+            } else {
+              stack.push({ kind: 'rule', selector: sel, isDarkMedia: parentDark, isKeyframes: parentKf });
+            }
+            i++;
+            continue;
+          }
+          if (ch === '}') {
+            const body = header.trim();
+            header = '';
+            const frame = stack.pop();
+            if (frame && frame.kind === 'rule' && !frame.isKeyframes && body) {
+              flushDecls(body, frame);
+            } else if (!frame && body && body.includes(':')) {
+              flushDecls(body, { selector: ':root', isDarkMedia: false });
+            }
+            i++;
+            continue;
+          }
+          header += ch;
+          i++;
+        }
+        const tail = header.trim();
+        if (tail && tail.includes(':') && !/[<>]/.test(tail)) {
+          flushDecls(tail, { selector: ':root', isDarkMedia: false });
+        }
+        return rules;
+      }
+
+      function extractColorsFromValue(rawVal, varLookup) {
+        let resolved = String(rawVal || '');
+        for (let pass = 0; pass < 3 && /var\(/i.test(resolved); pass++) {
+          const next = resolved.replace(/var\(\s*--([a-zA-Z0-9_-]+)(?:\s*,\s*([^)]+))?\)/gi, (_, name, fb) => {
+            const key = name.toLowerCase();
+            if (Object.prototype.hasOwnProperty.call(varLookup, key) && varLookup[key]) {
+              return varLookup[key];
+            }
+            return fb ? fb.trim() : '';
+          });
+          if (next === resolved) break;
+          resolved = next;
+        }
+        const out = [];
+        const colorRe = /rgba?\([^)]+\)|#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{4}\b|#[0-9a-fA-F]{3}\b/gi;
+        const matches = resolved.match(colorRe) || [];
+        for (const tok of matches) {
+          const hex = parseCssColorToken(tok, varLookup, false, 0);
+          if (hex) out.push(hex);
+        }
+        return out;
       }
 
       function parseHtmlCss(rawText) {
         const source = String(rawText || '').trim();
         if (!source) throw new Error('内容为空。');
 
-        const cleaned = source
+        const titleMatch = source.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+        const rawTitle = titleMatch ? titleMatch[1] : '';
+
+        const withoutNoise = source
           .replace(/<script[\s\S]*?<\/script>/gi, '')
           .replace(/\/\*[\s\S]*?\*\//g, '')
-          .replace(/<!--[\s\S]*?-->/g, '')
-          .replace(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/gi, (_, r, g, b, a) => {
-            if (a !== undefined && parseFloat(a) < 0.08) return 'transparent';
-            return rgbToHex(r, g, b);
-          });
+          .replace(/<!--[\s\S]*?-->/g, '');
 
-        const namedColors = new Map();
-        const unnamedColors = new Map(); // hex -> count
+        const rules = [];
+        const isHtml = /<(?:!doctype|html|head|body|style|div|section|header|main|button|a|span)\b/i.test(withoutNoise);
+
+        if (isHtml) {
+          const styleTagRe = /<style[^>]*>([\s\S]*?)<\/style>/gi;
+          let sm;
+          let foundStyleTag = false;
+          while ((sm = styleTagRe.exec(withoutNoise)) !== null) {
+            foundStyleTag = true;
+            rules.push(...scanCssRules(sm[1]));
+          }
+          const inlineRe = /<([a-zA-Z0-9-]+)\b([^>]*?)\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')([^>]*)>/gi;
+          let im;
+          let foundInlineStyle = false;
+          while ((im = inlineRe.exec(withoutNoise)) !== null) {
+            const tag = im[1].toLowerCase();
+            const attrs = `${im[2] || ''} ${im[5] || ''}`;
+            const clsMatch = attrs.match(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+            const cls = clsMatch ? (clsMatch[1] || clsMatch[2] || '').trim().split(/\s+/).filter(Boolean).map((c) => `.${c}`).join('') : '';
+            const styleVal = im[3] !== undefined ? im[3] : im[4];
+            if (styleVal && styleVal.trim()) {
+              foundInlineStyle = true;
+              rules.push(...scanCssRules(`${tag}${cls} { ${styleVal} }`));
+            }
+          }
+          if (!foundStyleTag && !foundInlineStyle) {
+            const strippedTags = withoutNoise.replace(/<[^>]+>/g, '\n');
+            if (/--[a-z0-9-]+\s*:|\b(?:background-color|background|color|border-radius|font-family|font-size)\s*:/i.test(strippedTags)) {
+              rules.push(...scanCssRules(strippedTags));
+            }
+          }
+        } else {
+          rules.push(...scanCssRules(withoutNoise));
+        }
+
+        const cssVars = {};
+        const cssVarPriority = {}; // key -> 2 (root), 1 (normal)
+        const allColors = {};
+        const bgColors = {};
+        const textColors = {};
+        const lineColors = {};
+        const actionColors = {};
+        let bodyBg = '';
+        let bodyText = '';
         const fonts = [];
         const radii = [];
         const spacings = [];
         const sizes = [];
 
+        const incMap = (map, hex, n = 1) => {
+          if (!hex) return;
+          const k = hex.toUpperCase();
+          map[k] = (map[k] || 0) + n;
+        };
+
+        const incAction = (hex, kind) => {
+          if (!hex) return;
+          const k = hex.toUpperCase();
+          if (!actionColors[k]) actionColors[k] = { btn: 0, link: 0 };
+          actionColors[k][kind] += 1;
+        };
+
         const pushFont = (val) => {
           const first = sanitizeFontFamily(String(val || '').replace(/!important/gi, ''));
           if (!first || /^(inherit|initial|unset|sans-serif|serif|monospace|system-ui|-apple-system)$/i.test(first)) return;
           if (!fonts.some((f) => f.toLowerCase() === first.toLowerCase())) fonts.push(first);
-        };
-
-        const addColorCount = (hex) => {
-          const norm = normalizeHex(hex, true);
-          if (!norm) return;
-          unnamedColors.set(norm, (unnamedColors.get(norm) || 0) + 1);
         };
 
         const parsePxVal = (raw) => {
@@ -5699,94 +6382,122 @@
           return m[2].toLowerCase() === 'rem' ? Math.round(n * 16) : Math.round(n);
         };
 
-        // Extract CSS custom properties & standard declarations
-        const declRe = /(--[a-zA-Z0-9_-]+|background-color|background|color|border-color|border|font-family|font-size|border-radius|padding|gap|column-gap|row-gap|margin)\s*:\s*([^;}{"'\n]+(?:["'][^"']+["'][^;}{]*)?)/gi;
-        let m;
-        while ((m = declRe.exec(cleaned)) !== null) {
-          const prop = m[1].toLowerCase();
-          const val = m[2].trim();
+        const classifyRule = (rule) => {
+          const sel = rule.selector || '';
+          const isDarkOrAltScheme = rule.isDarkMedia || /\.dark\b|data-theme\s*=\s*["']?dark|color-scheme-(?:[2-9]|1[0-9])\b/i.test(sel);
+          const isRootScope = !isDarkOrAltScheme && /:root\b|\bhtml\b|\bbody\b|color-scheme-1\b|theme-light|data-theme\s*=\s*["']?light/i.test(sel);
+          const isBadgeSel = /badge|cart-count|bubble|pill|dot|alert|toast|notice|ribbon|flag|tag-new|notification/i.test(sel);
+          const isButtonSel = !isBadgeSel && (/(?:^|[\s,>+~.(])(?:button|btn|cta|submit|shopify-payment-button|add-to-cart)\b/i.test(sel) || /input\[type=["']?submit/i.test(sel));
+          const isLinkSel = !isBadgeSel && /(?:^|[\s,>+~])a(?:[:.\s\[,#>+~]|$)/i.test(sel);
+          const isBodySel = !isDarkOrAltScheme && /(?:^|[\s,])(?:body|html)(?:[:.\s\[,#]|$)/i.test(sel);
+          return { isDarkOrAltScheme, isRootScope, isBadgeSel, isButtonSel, isLinkSel, isBodySel };
+        };
 
-          const hexMatches = val.match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g) || [];
-          if (prop.startsWith('--')) {
-            const key = prop.slice(2);
-            if (hexMatches.length > 0 && !namedColors.has(key)) {
-              const norm = normalizeHex(hexMatches[0], true);
-              if (norm) namedColors.set(key, norm);
+        // Pass 1: collect custom properties & token dimensions from custom vars
+        for (const rule of rules) {
+          const cls = classifyRule(rule);
+          for (const { prop, val } of rule.decls) {
+            if (!prop.startsWith('--')) continue;
+            const key = prop.slice(2).toLowerCase();
+            if (cls.isDarkOrAltScheme) {
+              if (/(?:background|bg|surface)(?:-color|-2|-secondary)?$/i.test(key)) {
+                const altBg = parseCssColorToken(val, cssVars, true, 0);
+                if (altBg) {
+                  incMap(bgColors, altBg, 1);
+                  incMap(allColors, altBg, 1);
+                }
+              }
+              continue;
+            }
+            const pri = cls.isRootScope ? 2 : 1;
+            const prevPri = cssVarPriority[key] || 0;
+            if (!Object.prototype.hasOwnProperty.call(cssVars, key) || pri > prevPri) {
+              cssVars[key] = val;
+              cssVarPriority[key] = pri;
             }
             if (/font/.test(key) && !/size|weight|height/.test(key)) pushFont(val);
-            if (/radius|round/.test(key)) {
+            if (/(?:^|[-_])(?:radius|round|rounded)(?:$|[-_])/i.test(key)) {
               const px = parsePxVal(val);
               if (px !== null && px >= 0 && px <= 999) radii.push(px);
             }
-            if (/space|spacing|gap|pad/.test(key)) {
+            if (/(?:^|[-_])(?:space|spacing|gap|pad|padding)(?:$|[-_])/i.test(key)) {
               const px = parsePxVal(val);
               if (px !== null && px >= 2 && px <= 160) spacings.push(px);
-            }
-            continue;
-          }
-
-          if (prop === 'font-family') {
-            pushFont(val);
-          } else if (prop === 'font-size') {
-            const px = parsePxVal(val);
-            if (px !== null && px >= 10 && px <= 96) sizes.push(px);
-          } else if (prop === 'border-radius') {
-            const pxMatches = val.match(/\d+(?:\.\d+)?\s*(?:px|rem)/gi) || [];
-            for (const tok of pxMatches) {
-              const px = parsePxVal(tok);
-              if (px !== null && px >= 0 && px <= 999) radii.push(px);
-            }
-          } else if (/padding|gap|margin/.test(prop)) {
-            const pxMatches = val.match(/\d+(?:\.\d+)?\s*(?:px|rem)/gi) || [];
-            for (const tok of pxMatches) {
-              const px = parsePxVal(tok);
-              if (px !== null && px >= 2 && px <= 120) spacings.push(px);
-            }
-          }
-
-          for (const h of hexMatches) {
-            addColorCount(h);
-            if (prop === 'background-color' && !namedColors.has('bg-candidate')) {
-              namedColors.set('bg-candidate', normalizeHex(h, true));
-            } else if (prop === 'color' && !namedColors.has('text-candidate')) {
-              namedColors.set('text-candidate', normalizeHex(h, true));
-            } else if (prop === 'border-color' && !namedColors.has('line')) {
-              namedColors.set('line', normalizeHex(h, true));
             }
           }
         }
 
-        // Sweep any remaining hex colors
-        const allHex = cleaned.match(/#[0-9a-fA-F]{6}\b/g) || [];
-        for (const h of allHex) addColorCount(h);
-
-        // Build canonical color slots
-        const colorsObj = {};
-        const pickNamed = (re) => {
-          for (const [k, v] of namedColors.entries()) {
-            if (re.test(k)) return v;
+        // Pass 2: evaluate standard CSS declarations with var() resolution
+        for (const rule of rules) {
+          const cls = classifyRule(rule);
+          for (const { prop, val } of rule.decls) {
+            if (prop.startsWith('--')) continue;
+            if (prop === 'font-family') {
+              pushFont(val);
+              continue;
+            }
+            if (prop === 'font-size') {
+              const px = parsePxVal(val);
+              if (px !== null && px >= 10 && px <= 96) sizes.push(px);
+              continue;
+            }
+            if (prop === 'border-radius') {
+              const pxMatches = val.match(/\d+(?:\.\d+)?\s*(?:px|rem)/gi) || [];
+              for (const tok of pxMatches) {
+                const px = parsePxVal(tok);
+                if (px !== null && px >= 0 && px <= 999) radii.push(px);
+              }
+              continue;
+            }
+            if (/^(?:padding|gap|column-gap|row-gap|margin)$/.test(prop)) {
+              const pxMatches = val.match(/\d+(?:\.\d+)?\s*(?:px|rem)/gi) || [];
+              for (const tok of pxMatches) {
+                const px = parsePxVal(tok);
+                if (px !== null && px >= 2 && px <= 120) spacings.push(px);
+              }
+              continue;
+            }
+            if (/^(?:background-color|background|color|border-color|border)$/.test(prop)) {
+              const hexList = extractColorsFromValue(val, cssVars);
+              for (const h of hexList) {
+                incMap(allColors, h, 1);
+                if (prop === 'background-color' || prop === 'background') {
+                  if (cls.isBodySel && !bodyBg) bodyBg = h;
+                  if (!cls.isButtonSel && !cls.isBadgeSel) incMap(bgColors, h, 1);
+                  if (cls.isButtonSel) incAction(h, 'btn');
+                  else if (cls.isLinkSel) incAction(h, 'link');
+                } else if (prop === 'color') {
+                  if (cls.isBodySel && !bodyText) bodyText = h;
+                  if (!cls.isBadgeSel) incMap(textColors, h, cls.isBodySel ? 3 : 1);
+                  if (cls.isLinkSel) incAction(h, 'link');
+                } else if (prop === 'border-color' || prop === 'border') {
+                  incMap(lineColors, h, 1);
+                }
+              }
+            }
           }
-          return null;
-        };
+        }
 
-        const sortedHex = [...unnamedColors.entries()].sort((a, b) => b[1] - a[1]).map(([h]) => h);
-        const byLumDesc = [...sortedHex].sort((a, b) => hexLuminance(b) - hexLuminance(a));
-        const byChromaDesc = [...sortedHex].sort((a, b) => hexChroma(b) - hexChroma(a));
+        const hasColors = Object.keys(allColors).length > 0 || Object.keys(cssVars).some((k) => Boolean(parseCssColorToken(cssVars[k], cssVars, true, 0)));
+        if (!hasColors && fonts.length === 0 && radii.length === 0 && spacings.length === 0 && sizes.length === 0) {
+          throw new Error('未在 HTML/CSS 中检测到颜色、字体、圆角或间距声明。');
+        }
 
-        colorsObj.bg = pickNamed(/^(bg|canvas|background|page-bg)$/) || namedColors.get('bg-candidate') || byLumDesc[0] || '';
-        const altSurface = byLumDesc.find((h) => h !== colorsObj.bg && Math.abs(hexLuminance(h) - hexLuminance(colorsObj.bg || '#FFFFFF')) < 0.28);
-        colorsObj['bg-sub'] = pickNamed(/^(bg-sub|surface|card-bg|bg-secondary|muted-bg)$/) || altSurface || '';
-        colorsObj.text = pickNamed(/^(text|ink|foreground|body)$/) || namedColors.get('text-candidate') || byLumDesc[byLumDesc.length - 1] || '';
-        const midGray = sortedHex.find((h) => hexChroma(h) < 35 && h !== colorsObj.bg && h !== colorsObj['bg-sub'] && h !== colorsObj.text);
-        colorsObj['text-sub'] = pickNamed(/^(text-sub|muted|secondary|text-secondary|subtle)$/) || midGray || '';
-        colorsObj.line = pickNamed(/^(line|border|divider|hairline)$/) || '';
-        const vivid = byChromaDesc.find((h) => hexChroma(h) >= 40 && h !== colorsObj.bg && h !== colorsObj.text);
-        colorsObj.accent = pickNamed(/^(accent|primary|brand|cta)$/) || vivid || '';
-        colorsObj.disabled = pickNamed(/^(disabled|inactive)$/) || '';
+        const extracted = extractPaletteAndTitle({
+          rawTitle,
+          fallbackTitle: '',
+          cssVars,
+          allColors,
+          bgColors,
+          textColors,
+          lineColors,
+          actionColors,
+          bodyBg,
+          bodyText,
+        });
 
-        // Convert to YAML frontmatter & reuse parseDesignMd for consistent fallback accounting
+        const colorsObj = extracted.colors;
         const mdLines = ['---'];
-        const hasColors = Object.values(colorsObj).some(Boolean);
         if (hasColors) {
           mdLines.push('colors:');
           for (const [k, v] of Object.entries(colorsObj)) {
@@ -5832,16 +6543,17 @@
         }
         mdLines.push('---');
 
-        if (!hasColors && fonts.length === 0 && uniqRadii.length === 0 && uniqSpacings.length === 0 && uniqSizes.length === 0) {
-          throw new Error('未在 HTML/CSS 中检测到颜色、字体、圆角或间距声明。');
-        }
-        return parseDesignMd(mdLines.join('\n'));
+        const parsed = parseDesignMd(mdLines.join('\n'));
+        return {
+          ...parsed,
+          title: extracted.title || '',
+        };
       }
 
       // ---------- Web Extraction (API + Bookmarklet + Hash Loader) ----------
 
       function sanitizeSourceLabel(raw) {
-        return String(raw || '').replace(/[\r\n<>]/g, '').trim().slice(0, 48);
+        return cleanExtractedTitle(raw, '');
       }
 
       function normalizeApiTokens(data) {
@@ -6043,7 +6755,13 @@
 
       function buildBookmarkletBody() {
         const toolUrl = JSON.stringify(getToolBaseUrl());
-        return `(()=>{const T=${toolUrl};const p=c=>{const m=(c||'').match(/rgba?\\((\\d+(?:\\.\\d+)?),\\s*(\\d+(?:\\.\\d+)?),\\s*(\\d+(?:\\.\\d+)?)(?:,\\s*(\\d+(?:\\.\\d+)?))?/);if(!m||(+m[4]===0||(m[4]!==undefined&&+m[4]<.08)))return null;return'#'+[m[1],m[2],m[3]].map(v=>Math.max(0,Math.min(255,Math.round(+v))).toString(16).padStart(2,'0')).join('').toUpperCase()};const L=h=>{const r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255;return .2126*r+.7152*g+.0722*b};const C=h=>{const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return Math.max(r,g,b)-Math.min(r,g,b)};const inc=(m,k,w=1)=>{if(k)m.set(k,(m.get(k)||0)+w)};const top=(m,f)=>([...m.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0])||f;const bgs=new Map,tks=new Map,lns=new Map,acs=new Map,rDef=new Map,rImg=new Map,sps=new Map,fEn=new Map,fBd=new Map,szH=new Map,szB=new Map;let sh=0;const bcs=getComputedStyle(document.body),hcs=getComputedStyle(document.documentElement);const bg=p(bcs.backgroundColor)||p(hcs.backgroundColor)||'#FFFFFF';const bff=(bcs.fontFamily||'').split(',')[0].replace(/["']/g,'').trim();if(bff)inc(fBd,bff,2);const bfs=Math.round(parseFloat(bcs.fontSize)||0);if(bfs>=10&&bfs<=28)inc(szB,bfs,2);const els=[...document.querySelectorAll('header,nav,main,section,article,h1,h2,h3,p,a,button,input,select,[role=button]')].slice(0,160);for(const e of els){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')continue;const tg=e.tagName,bgc=p(cs.backgroundColor),txc=p(cs.color),bdc=parseFloat(cs.borderTopWidth)>0?p(cs.borderTopColor):null;if(bgc&&bgc!==bg&&C(bgc)<45)inc(bgs,bgc);if(txc)inc(tks,txc,tg==='P'||tg==='H1'?3:1);if(bdc)inc(lns,bdc);for(const x of [bgc,txc,bdc])if(x&&C(x)>=45)inc(acs,x,tg==='BUTTON'||tg==='A'||e.getAttribute('role')==='button'?4:1);const ff=(cs.fontFamily||'').split(',')[0].replace(/["']/g,'').trim();if(ff){if(tg==='BUTTON'||tg==='H1'||tg==='NAV')inc(fEn,ff);else inc(fBd,ff)}const fs=Math.round(parseFloat(cs.fontSize)||0);if(fs>=10&&fs<=64){if(tg==='H1'||tg==='H2')inc(szH,fs);else if(tg==='P'||tg==='BODY')inc(szB,fs)}const br=Math.round(parseFloat(cs.borderRadius)||0);if(br>=0&&br<100){if(tg==='BUTTON'||tg==='INPUT'||tg==='SELECT')inc(rDef,br);else if(tg==='ARTICLE'||tg==='SECTION')inc(rImg,br)}for(const v of [cs.paddingTop,cs.paddingLeft,cs.gap]){const n=Math.round(parseFloat(v)||0);if(n>=4&&n<=80)inc(sps,n)}if(cs.boxShadow&&cs.boxShadow!=='none')sh=1}const bgSub=top(bgs,L(bg)>.5?'#F4F4F2':'#181818'),text=top(tks,L(bg)>.5?'#111111':'#F5F5F5'),textSub=[...tks.keys()].find(x=>x!==text&&C(x)<45&&Math.abs(L(x)-L(bg))>.18)||(L(bg)>.5?'#6B6B6B':'#A0A0A0'),line=top(lns,L(bg)>.5?'#E5E5E0':'#2A2A2A'),accent=top(acs,text),mid=(a,b)=>'#'+[1,3,5].map(i=>Math.round((parseInt(a.slice(i,i+2),16)+parseInt(b.slice(i,i+2),16))/2).toString(16).padStart(2,'0')).join('').toUpperCase(),disabled=mid(textSub,bgSub),fe=top(fEn,top(fBd,'Inter')),fb=top(fBd,fe),rd=top(rDef,4),ri=top(rImg,rd),sp=[...sps.entries()].sort((a,b)=>b[1]-a[1]).slice(0,7).map(x=>x[0]).sort((a,b)=>a-b);const h1=top(szH,28),bd=top(szB,14),d={v:1,src:location.hostname||'page',c:{bg,'bg-sub':bgSub,text,'text-sub':textSub,line,accent,disabled},r:[rd,ri],s:sp.length?sp:[4,8,12,16,24,32],f:[fe,fb],sz:[Math.max(16,Math.round(h1*.72)),h1,Math.max(16,Math.round(h1*.82)),bd,Math.max(11,bd-2),Math.max(13,bd)],sh};const md='---\\ntitle: "'+d.src+'"\\ncolors:\\n  bg: "'+bg+'"\\n  bg-sub: "'+bgSub+'"\\n  text: "'+text+'"\\n  text-sub: "'+textSub+'"\\n  line: "'+line+'"\\n  accent: "'+accent+'"\\n  disabled: "'+disabled+'"\\nrounded:\\n  default: '+rd+'px\\n  image: '+ri+'px\\nspacing:\\n'+d.s.map(v=>'  '+v+': '+v+'px').join('\\n')+'\\ntypography:\\n  en:\\n    fontFamily: "'+fe+'"\\n  jp:\\n    fontFamily: "'+fb+'"\\n---\\n';try{navigator.clipboard&&navigator.clipboard.writeText(md)}catch(e){}const bytes=new TextEncoder().encode(JSON.stringify(d));let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));const b64=btoa(bin).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');const u=T+'#extract='+b64;const w=window.open(u,'_blank','noopener');if(!w)location.href=u})()`;
+        const algoSrc = extractPaletteAndTitle
+          .toString()
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/\r?\n\s*/g, ' ')
+          .trim();
+        const sampler = `(()=>{${algoSrc};const T=${toolUrl};const normC=c=>{const m=(c||'').match(/rgba?\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)(?:\\s*[,/]\\s*([\\d.]+%?))?/i);if(!m)return null;if(m[4]!==undefined){const a=m[4].endsWith('%')?parseFloat(m[4])/100:+m[4];if(a<.08)return null}return'#'+[m[1],m[2],m[3]].map(v=>Math.max(0,Math.min(255,Math.round(+v))).toString(16).padStart(2,'0')).join('').toUpperCase()};const inc=(o,k,w=1)=>{if(k)o[k]=(o[k]||0)+w};const incM=(m,k,w=1)=>{if(k)m.set(k,(m.get(k)||0)+w)};const incA=(o,k,kind)=>{if(!k)return;if(!o[k])o[k]={btn:0,link:0};o[k][kind]+=1};const top=(m,f)=>([...m.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0])||f;const cssVars={},varPri={};const walkRules=(list,inDark)=>{if(!list)return;for(const r of list){if(r.style&&r.selectorText){const sel=r.selectorText;const alt=inDark||/\\.dark\\b|data-theme\\s*=\\s*["']?dark|color-scheme-(?:[2-9]|1[0-9])\\b/i.test(sel);if(alt)continue;const root=/:root\\b|\\bhtml\\b|\\bbody\\b|color-scheme-1\\b|theme-light/i.test(sel);const pri=root?2:1;for(let i=0;i<r.style.length;i++){const pr=r.style[i];if(pr&&pr.startsWith('--')){const k=pr.slice(2).toLowerCase();const v=r.style.getPropertyValue(pr).trim();if(v&&(!Object.prototype.hasOwnProperty.call(varPri,k)||pri>varPri[k])){cssVars[k]=v;varPri[k]=pri}}}}else if(r.cssRules){const dk=inDark||(/prefers-color-scheme\\s*:\\s*dark/i.test(r.conditionText||r.media?.mediaText||''));if(!/^@(-webkit-)?keyframes/i.test(r.cssText||''))walkRules(r.cssRules,dk)}}};for(const ss of document.styleSheets){try{walkRules(ss.cssRules,false)}catch(e){}}const probeVars=['--color-button','--color-primary','--primary','--accent','--brand','--color-accent','--color-brand','--color-cta','--cta','--color-base-accent-1','--color-background','--color-bg','--background','--bg','--color-base-background-1','--color-bg-sub','--bg-sub','--color-surface','--surface','--color-base-background-2','--color-foreground','--color-text','--foreground','--text','--ink','--color-text-sub','--text-sub','--color-muted','--muted','--color-line','--line','--color-border','--border','--color-disabled','--disabled'];const probeEls=[document.body,document.querySelector('[class*="color-scheme"]'),document.documentElement].filter(Boolean);for(const pe of probeEls){const pcs=getComputedStyle(pe);for(const pv of probeVars){const k=pv.slice(2).toLowerCase();if(!cssVars[k]){const val=pcs.getPropertyValue(pv).trim();if(val)cssVars[k]=val}}}const allColors={},bgColors={},textColors={},lineColors={},actionColors={},rDef=new Map,rImg=new Map,sps=new Map,fEn=new Map,fBd=new Map,szH=new Map,szB=new Map;let sh=0;const bcs=getComputedStyle(document.body),hcs=getComputedStyle(document.documentElement);const bodyBg=normC(bcs.backgroundColor)||normC(hcs.backgroundColor)||'';const bodyText=normC(bcs.color)||normC(hcs.color)||'';if(bodyBg){inc(allColors,bodyBg,2);inc(bgColors,bodyBg,2)}if(bodyText){inc(allColors,bodyText,2);inc(textColors,bodyText,3)}const bff=(bcs.fontFamily||'').split(',')[0].replace(/["']/g,'').trim();if(bff)incM(fBd,bff,2);const bfs=Math.round(parseFloat(bcs.fontSize)||0);if(bfs>=10&&bfs<=28)incM(szB,bfs,2);const nodes=[...document.querySelectorAll('header,nav,main,section,article,footer,h1,h2,h3,p,a,button,input,select,[role=button],.btn,.button,[class*="badge"],[class*="bubble"],[class*="cart-count"]')].slice(0,200);for(const e of nodes){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')continue;const tg=e.tagName,cls=String(e.className||''),rc=e.getBoundingClientRect();const isBadge=/badge|cart-count|bubble|pill|dot|alert|toast|notice|ribbon|flag|tag-new|notification/i.test(cls);const isTiny=rc.width>0&&rc.height>0&&rc.width<28&&rc.height<28;const isBtn=!isBadge&&!isTiny&&(tg==='BUTTON'||e.getAttribute('role')==='button'||/(?:^|\\s)(?:btn|button|cta)(?:\\s|$)/i.test(cls)||(tg==='INPUT'&&e.type==='submit'));const isLink=!isBadge&&!isTiny&&tg==='A';const bgc=normC(cs.backgroundColor),txc=normC(cs.color),bdc=parseFloat(cs.borderTopWidth)>0?normC(cs.borderTopColor):null;if(bgc){inc(allColors,bgc,1);if(!isBtn&&!isBadge)inc(bgColors,bgc,1);if(isBtn)incA(actionColors,bgc,'btn');else if(isLink)incA(actionColors,bgc,'link')}if(txc){inc(allColors,txc,1);if(!isBadge)inc(textColors,txc,tg==='P'||tg==='H1'?3:1);if(isLink)incA(actionColors,txc,'link')}if(bdc){inc(allColors,bdc,1);inc(lineColors,bdc,1)}const ff=(cs.fontFamily||'').split(',')[0].replace(/["']/g,'').trim();if(ff){if(tg==='BUTTON'||tg==='H1'||tg==='NAV')incM(fEn,ff);else incM(fBd,ff)}const fs=Math.round(parseFloat(cs.fontSize)||0);if(fs>=10&&fs<=64){if(tg==='H1'||tg==='H2')incM(szH,fs);else if(tg==='P'||tg==='BODY')incM(szB,fs)}const br=Math.round(parseFloat(cs.borderRadius)||0);if(br>=0&&br<100){if(tg==='BUTTON'||tg==='INPUT'||tg==='SELECT')incM(rDef,br);else if(tg==='ARTICLE'||tg==='SECTION')incM(rImg,br)}for(const v of [cs.paddingTop,cs.paddingLeft,cs.gap]){const n=Math.round(parseFloat(v)||0);if(n>=4&&n<=80)incM(sps,n)}if(cs.boxShadow&&cs.boxShadow!=='none')sh=1}const fbTitle=location.hostname||'page';const res=extractPaletteAndTitle({rawTitle:document.title||'',fallbackTitle:fbTitle,cssVars,allColors,bgColors,textColors,lineColors,actionColors,bodyBg,bodyText});const cc=res.colors,fe=top(fEn,top(fBd,'Inter')),fb=top(fBd,fe),rd=top(rDef,4),ri=top(rImg,rd),sp=[...sps.entries()].sort((a,b)=>b[1]-a[1]).slice(0,7).map(x=>x[0]).sort((a,b)=>a-b);const h1=top(szH,28),bd=top(szB,14),src=res.title||fbTitle,d={v:1,src,c:cc,r:[rd,ri],s:sp.length?sp:[4,8,12,16,24,32],f:[fe,fb],sz:[Math.max(16,Math.round(h1*.72)),h1,Math.max(16,Math.round(h1*.82)),bd,Math.max(11,bd-2),Math.max(13,bd)],sh};const md='---\\ntitle: "'+src.replace(/"/g,'\\"')+'"\\ncolors:\\n  bg: "'+cc.bg+'"\\n  bg-sub: "'+cc['bg-sub']+'"\\n  text: "'+cc.text+'"\\n  text-sub: "'+cc['text-sub']+'"\\n  line: "'+cc.line+'"\\n  accent: "'+cc.accent+'"\\n  disabled: "'+cc.disabled+'"\\nrounded:\\n  default: '+rd+'px\\n  image: '+ri+'px\\nspacing:\\n'+d.s.map(v=>'  '+v+': '+v+'px').join('\\n')+'\\ntypography:\\n  en:\\n    fontFamily: "'+fe+'"\\n  jp:\\n    fontFamily: "'+fb+'"\\n---\\n';try{navigator.clipboard&&navigator.clipboard.writeText(md)}catch(e){}const bytes=new TextEncoder().encode(JSON.stringify(d));let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));const b64=btoa(bin).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');const u=T+'#extract='+b64;const w=window.open(u,'_blank','noopener');if(!w)location.href=u})()`;
+        return sampler;
       }
 
       function buildBookmarkletCode() {
@@ -6203,7 +6921,8 @@
 
         try {
           if (state.importFormat === 'css') {
-            const { tokens, summary } = parseHtmlCss(text);
+            const { tokens, summary, title } = parseHtmlCss(text);
+            state.pendingImportTitle = title || null;
             const parts = [
               `色 ${summary.colors}`,
               `字 ${summary.fonts}`,
@@ -6222,6 +6941,7 @@
           }
 
           if (state.importFormat === 'md') {
+            state.pendingImportTitle = null;
             const { tokens, summary } = parseDesignMd(text);
             const parts = [
               `色 ${summary.colors}`,
@@ -6240,6 +6960,7 @@
             return tokens;
           }
 
+          state.pendingImportTitle = null;
           const parsed = parseDtcgJson(text);
           const groups = new Set(parsed.map((t) => t.group));
           els.importStatus.textContent = `解析成功：${parsed.length} 项令牌 · ${groups.size} 个分组`;
@@ -6437,10 +7158,11 @@
           state.tokens = [...state.tokens, ...imported];
         } else {
           state.tokens = imported;
+          state.extractedSource = state.pendingImportTitle ? sanitizeSourceLabel(state.pendingImportTitle) : null;
         }
         state.activePreset = null;
-        state.extractedSource = null;
         state.extractedUrl = null;
+        state.pendingImportTitle = null;
         state.activeGroup = 'ALL';
         state.search = '';
         els.searchInput.value = '';
