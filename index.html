@@ -1,0 +1,2605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Figma Tokens 生成器 · W3C DTCG 设计令牌编辑器</title>
+  <meta name="description" content="纯前端无依赖的 Figma Tokens (W3C DTCG) 设计令牌 JSON 生成器，支持颜色、尺寸、字体编辑、实时 JSON 预览、一键复制、下载与导入继续编辑。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Crect x='6' y='6' width='8' height='8' rx='1.5' fill='%23FFFFFF'/%3E%3Crect x='18' y='6' width='8' height='8' rx='1.5' fill='%23FFFFFF' fill-opacity='0.45'/%3E%3Crect x='6' y='18' width='8' height='8' rx='1.5' fill='%23FFFFFF' fill-opacity='0.45'/%3E%3Crect x='18' y='18' width='8' height='8' rx='1.5' fill='%23FF4D00'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --color-bg: #FFFFFF;
+      --color-bg-sub: #F4F4F2;
+      --color-bg-hover: #FAFAF8;
+      --color-text: #111111;
+      --color-text-sub: #6B6B6B;
+      --color-line: #E5E5E0;
+      --color-line-strong: #C9C9C4;
+      --color-accent: #FF4D00;
+      --color-accent-hover: #E04300;
+      --color-accent-ink: #CC3B00;
+      --color-accent-soft: #FFF1EB;
+      --color-disabled: #C9C9C4;
+      --color-danger: #C62828;
+      --color-danger-soft: #FDECEC;
+      --color-warn-bg: #FFF7EB;
+      --color-warn-border: #F3C68F;
+      --color-warn-ink: #8A4B00;
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+
+      --font-sans: "Inter", "Noto Sans JP", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+
+      --header-h: 64px;
+      --shadow-sm: 0 1px 2px rgba(17, 17, 17, 0.04);
+      --shadow-lg: 0 20px 48px rgba(17, 17, 17, 0.14), 0 2px 8px rgba(17, 17, 17, 0.06);
+
+      color-scheme: light;
+      accent-color: var(--color-accent);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scrollbar-color: #B5B5AE #F4F4F2;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    ::selection {
+      background-color: #FFD9C7;
+      color: var(--color-text);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      clip-path: inset(50%);
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      white-space: nowrap;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      min-height: var(--header-h);
+      background-color: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--color-line);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background-color: var(--color-text);
+      color: var(--color-bg);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background-color: var(--color-accent);
+    }
+
+    .brand-text {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--color-text);
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      background-color: var(--color-bg-sub);
+      border: 1px solid var(--color-line);
+      color: var(--color-text-sub);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-line-strong);
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 80ms ease;
+    }
+
+    .btn:hover {
+      background-color: var(--color-bg-sub);
+      border-color: #9E9E97;
+    }
+
+    .btn:active {
+      transform: translateY(0.5px);
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background-color: transparent;
+      color: var(--color-text-sub);
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--color-bg-sub);
+      border-color: transparent;
+      color: var(--color-text);
+    }
+
+    .btn-dark {
+      background-color: var(--color-text);
+      border-color: var(--color-text);
+      color: var(--color-bg);
+    }
+
+    .btn-dark:hover {
+      background-color: #2B2B2B;
+      border-color: #2B2B2B;
+    }
+
+    .btn-accent {
+      background-color: var(--color-accent);
+      border-color: var(--color-accent);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-accent:hover {
+      background-color: var(--color-accent-hover);
+      border-color: var(--color-accent-hover);
+    }
+
+    .btn-sm {
+      min-height: 30px;
+      padding: 0 10px;
+      font-size: 0.8125rem;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--color-text-sub);
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--color-bg-sub);
+      color: var(--color-text);
+      border-color: var(--color-line);
+    }
+
+    .icon-btn.danger:hover {
+      background-color: var(--color-danger-soft);
+      color: var(--color-danger);
+      border-color: #F5C2C2;
+    }
+
+    /* Main Layout */
+    .workspace {
+      flex: 1;
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(380px, 0.92fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Left Pane: Editor */
+    .editor-pane {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-line);
+      background-color: var(--color-bg);
+      color: var(--color-text-sub);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .filter-tab:hover {
+      background-color: var(--color-bg-sub);
+      color: var(--color-text);
+    }
+
+    .filter-tab[aria-pressed="true"] {
+      background-color: var(--color-text);
+      border-color: var(--color-text);
+      color: var(--color-bg);
+    }
+
+    .filter-count {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.72;
+    }
+
+    .filter-tab[aria-pressed="true"] .filter-count {
+      color: #FF8855;
+      opacity: 1;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      max-width: 360px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--color-text-sub);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 12px 6px 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-line-strong);
+      background-color: var(--color-bg);
+      font-size: 0.875rem;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .search-input:hover {
+      border-color: #9E9E97;
+    }
+
+    .search-input:focus {
+      border-color: var(--color-text);
+      outline: 2px solid var(--color-accent);
+      outline-offset: 0;
+    }
+
+    .search-input::placeholder {
+      color: #8A8A83;
+    }
+
+    /* Token Table Card */
+    .table-shell {
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-md);
+      background-color: var(--color-bg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .token-grid-header {
+      display: grid;
+      grid-template-columns: minmax(86px, 0.72fr) minmax(124px, 1.1fr) 144px minmax(175px, 1.3fr) 74px;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 14px;
+      background-color: var(--color-bg-sub);
+      border-bottom: 1px solid var(--color-line);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--color-text-sub);
+      user-select: none;
+    }
+
+    .token-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .token-row {
+      display: grid;
+      grid-template-columns: minmax(86px, 0.72fr) minmax(124px, 1.1fr) 144px minmax(175px, 1.3fr) 74px;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--color-line);
+      background-color: var(--color-bg);
+      transition: background-color 120ms ease;
+    }
+
+    .token-row:last-child {
+      border-bottom: none;
+    }
+
+    .token-row:hover {
+      background-color: var(--color-bg-hover);
+    }
+
+    .token-row.has-warning {
+      background-color: var(--color-warn-bg);
+    }
+
+    .token-row.is-new {
+      animation: rowFlash 650ms ease;
+    }
+
+    @keyframes rowFlash {
+      0% { background-color: var(--color-accent-soft); }
+      100% { background-color: var(--color-bg); }
+    }
+
+    .cell-input,
+    .cell-select {
+      width: 100%;
+      min-height: 34px;
+      padding: 5px 9px;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-bg);
+      font-size: 0.875rem;
+      line-height: 1.3;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .cell-input:hover,
+    .cell-select:hover {
+      border-color: #B3B3AC;
+    }
+
+    .cell-input:focus,
+    .cell-select:focus {
+      border-color: var(--color-text);
+      outline: 2px solid var(--color-accent);
+      outline-offset: -1px;
+    }
+
+    .cell-input.is-invalid {
+      border-color: var(--color-danger);
+      background-color: var(--color-danger-soft);
+    }
+
+    .cell-input.mono {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cell-select {
+      appearance: none;
+      padding-right: 26px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6B6B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      font-size: 0.8125rem;
+    }
+
+    /* Value Controls */
+    .value-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .color-picker-wrap {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(17, 17, 17, 0.18);
+      overflow: hidden;
+      flex-shrink: 0;
+      background:
+        linear-gradient(45deg, #E5E5E0 25%, transparent 25%),
+        linear-gradient(-45deg, #E5E5E0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #E5E5E0 75%),
+        linear-gradient(-45deg, transparent 75%, #E5E5E0 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+      transition: transform 100ms ease, border-color 120ms ease;
+    }
+
+    .color-picker-wrap:hover {
+      border-color: var(--color-text);
+    }
+
+    .color-picker-wrap:focus-within {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    .color-picker-input {
+      position: absolute;
+      inset: -6px;
+      width: calc(100% + 12px);
+      height: calc(100% + 12px);
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .color-picker-input:focus-visible {
+      outline: none;
+    }
+
+    .dim-control {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-bg);
+      transition: border-color 120ms ease;
+    }
+
+    .dim-control:hover {
+      border-color: #B3B3AC;
+    }
+
+    .dim-control:focus-within {
+      border-color: var(--color-text);
+      outline: 2px solid var(--color-accent);
+      outline-offset: -1px;
+    }
+
+    .dim-number {
+      flex: 1;
+      min-width: 0;
+      min-height: 32px;
+      padding: 4px 8px;
+      border: 0;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dim-number:focus-visible {
+      outline: none;
+    }
+
+    .dim-unit {
+      min-height: 32px;
+      padding: 0 22px 0 8px;
+      border: 0;
+      border-left: 1px solid var(--color-line);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      background-color: var(--color-bg-sub);
+      color: var(--color-text-sub);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236B6B6B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+    }
+
+    .dim-unit:focus-visible {
+      outline: none;
+      color: var(--color-text);
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .row-mobile-label {
+      display: none;
+      font-size: 0.75rem;
+      color: var(--color-text-sub);
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+
+    .table-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--color-line);
+      background-color: var(--color-bg-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .footer-hint {
+      font-size: 0.75rem;
+      color: var(--color-text-sub);
+    }
+
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--color-text-sub);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--color-text);
+      font-weight: 500;
+    }
+
+    /* Right Pane: Live JSON Preview */
+    .preview-pane {
+      position: sticky;
+      top: calc(var(--header-h) + 16px);
+      height: calc(100dvh - var(--header-h) - 36px);
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-md);
+      background-color: var(--color-bg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .preview-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--color-line);
+      background-color: var(--color-bg-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .preview-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .preview-title {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--color-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--color-accent);
+      display: inline-block;
+    }
+
+    .preview-meta {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--color-text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preview-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: var(--radius-sm);
+      background-color: #E9E9E4;
+      border: 1px solid var(--color-line);
+    }
+
+    .seg-btn {
+      min-height: 26px;
+      padding: 0 9px;
+      border: 0;
+      border-radius: 3px;
+      background: transparent;
+      color: var(--color-text-sub);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      box-shadow: 0 1px 2px rgba(17, 17, 17, 0.08);
+    }
+
+    .preview-warning {
+      padding: 9px 16px;
+      background-color: var(--color-warn-bg);
+      border-bottom: 1px solid var(--color-warn-border);
+      color: var(--color-warn-ink);
+      font-size: 0.8125rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .preview-warning[hidden] {
+      display: none;
+    }
+
+    .json-scroll {
+      flex: 1;
+      overflow: auto;
+      background-color: #FAFAF8;
+      padding: 14px 0;
+    }
+
+    .json-code {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      tab-size: 2;
+      color: var(--color-text);
+    }
+
+    .json-line {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      padding-right: 16px;
+    }
+
+    .json-line:hover {
+      background-color: rgba(17, 17, 17, 0.03);
+    }
+
+    .json-ln {
+      padding-right: 12px;
+      text-align: right;
+      color: #9E9E96;
+      user-select: none;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.75rem;
+    }
+
+    .json-text {
+      white-space: pre;
+    }
+
+    .json-code.is-minified .json-text {
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .tok-key { color: #111111; }
+    .tok-dtcg { color: var(--color-accent-ink); font-weight: 600; }
+    .tok-str { color: #1F5C42; }
+    .tok-num { color: #C2410C; }
+    .tok-bool { color: #1D4ED8; }
+    .tok-punc { color: #787870; }
+
+    .inline-swatch {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      border: 1px solid rgba(17, 17, 17, 0.25);
+      vertical-align: -1px;
+      margin-right: 5px;
+    }
+
+    /* Native Modal Dialog */
+    dialog {
+      padding: 0;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-md);
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      width: min(640px, calc(100vw - 32px));
+      max-height: calc(100dvh - 48px);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background-color: rgba(17, 17, 17, 0.45);
+      backdrop-filter: blur(2px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--color-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .dialog-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--color-line-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--color-bg-sub);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .dropzone.is-dragover {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent-soft);
+    }
+
+    .dropzone-hint {
+      font-size: 0.8125rem;
+      color: var(--color-text-sub);
+    }
+
+    .file-input {
+      font-size: 0.8125rem;
+      max-width: 100%;
+    }
+
+    .file-input::file-selector-button {
+      margin-right: 10px;
+      padding: 6px 12px;
+      border: 1px solid var(--color-line-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .file-input::file-selector-button:hover {
+      background-color: var(--color-bg-hover);
+      border-color: var(--color-text);
+    }
+
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .import-textarea {
+      width: 100%;
+      min-height: 210px;
+      padding: 12px;
+      border: 1px solid var(--color-line-strong);
+      border-radius: var(--radius-sm);
+      background-color: #FAFAF8;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    .import-textarea:focus {
+      border-color: var(--color-text);
+      outline: 2px solid var(--color-accent);
+      outline-offset: -1px;
+    }
+
+    .import-status {
+      min-height: 22px;
+      font-size: 0.8125rem;
+      color: var(--color-text-sub);
+    }
+
+    .import-status.is-error {
+      color: var(--color-danger);
+      font-weight: 500;
+    }
+
+    .import-status.is-ok {
+      color: #1F5C42;
+      font-weight: 500;
+    }
+
+    .radio-fieldset {
+      margin: 0;
+      padding: 10px 12px;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .radio-fieldset legend {
+      padding: 0 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-text-sub);
+    }
+
+    .radio-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    .dialog-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--color-line);
+      background-color: var(--color-bg-sub);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast-region {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--color-text);
+      color: #FFFFFF;
+      font-size: 0.875rem;
+      box-shadow: var(--shadow-lg);
+      border-left: 3px solid var(--color-accent);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast-undo {
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: #FF8855;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toast-undo:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+
+      .preview-pane {
+        position: static;
+        height: 520px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-header {
+        padding: 12px 16px;
+      }
+
+      .token-grid-header {
+        display: none;
+      }
+
+      .token-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 14px;
+      }
+
+      .token-row .cell-value {
+        grid-column: 1 / -1;
+      }
+
+      .token-row .row-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+        padding-top: 4px;
+        border-top: 1px dashed var(--color-line);
+      }
+
+      .row-mobile-label {
+        display: block;
+      }
+
+      .cell-input,
+      .cell-select,
+      .search-input {
+        font-size: max(1rem, 1em);
+      }
+    }
+
+    @media (pointer: coarse) {
+      .btn,
+      .icon-btn,
+      .cell-input,
+      .cell-select {
+        min-height: 44px;
+      }
+      .icon-btn {
+        width: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor"/>
+          <rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor" opacity="0.45"/>
+          <rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor" opacity="0.45"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">Figma Tokens 生成器</h1>
+        <span class="brand-tag">W3C DTCG</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" id="btn-import" class="btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        导入 JSON
+      </button>
+      <button type="button" id="btn-reset" class="btn btn-ghost">
+        重置示例
+      </button>
+      <button type="button" id="btn-download" class="btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        下载 .json
+      </button>
+      <button type="button" id="btn-copy" class="btn btn-accent">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span id="btn-copy-label">一键复制</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Token Editor -->
+    <section class="editor-pane" aria-label="设计令牌编辑区">
+      <div class="toolbar">
+        <div class="toolbar-top">
+          <div id="filter-tabs" class="filter-tabs" role="group" aria-label="按分组筛选"></div>
+        </div>
+
+        <div class="search-row">
+          <search class="search-box">
+            <label for="token-search" class="visually-hidden">搜索令牌</label>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              type="search"
+              id="token-search"
+              class="search-input"
+              placeholder="搜索分组、名称或值…"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+            >
+          </search>
+
+          <button type="button" id="btn-add-top" class="btn btn-dark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            新增令牌
+          </button>
+        </div>
+      </div>
+
+      <div class="table-shell">
+        <div class="token-grid-header" aria-hidden="true">
+          <span>分组</span>
+          <span>名称</span>
+          <span>类型</span>
+          <span>值</span>
+          <span style="text-align:right;">操作</span>
+        </div>
+
+        <ul id="token-list" class="token-list" aria-label="设计令牌列表"></ul>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <p id="empty-message">没有匹配的令牌</p>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="btn-clear-filter" class="btn btn-sm">显示全部令牌</button>
+            <button type="button" id="btn-add-empty" class="btn btn-sm btn-dark">新增令牌</button>
+          </div>
+        </div>
+
+        <div class="table-footer">
+          <button type="button" id="btn-add-bottom" class="btn btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            添加一行
+          </button>
+          <span class="footer-hint">支持用 <code>.</code> 分隔嵌套分组（如 <code>color.brand</code>），所有更改实时同步至右侧 JSON</span>
+        </div>
+      </div>
+
+      <datalist id="group-suggestions"></datalist>
+    </section>
+
+    <!-- Right Column: Live DTCG JSON Preview -->
+    <aside class="preview-pane" aria-label="DTCG JSON 实时预览">
+      <div class="preview-header">
+        <div class="preview-title-group">
+          <h2 class="preview-title">
+            <span class="live-dot" aria-hidden="true"></span>
+            DTCG JSON 实时预览
+          </h2>
+          <span id="preview-meta" class="preview-meta">0 项令牌</span>
+        </div>
+
+        <div class="preview-tools">
+          <div class="segmented" role="group" aria-label="JSON 格式">
+            <button type="button" id="fmt-pretty" class="seg-btn" aria-pressed="true">格式化</button>
+            <button type="button" id="fmt-minify" class="seg-btn" aria-pressed="false">压缩</button>
+          </div>
+          <button type="button" id="btn-copy-mini" class="icon-btn" title="复制 JSON" aria-label="复制 JSON">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <button type="button" id="btn-download-mini" class="icon-btn" title="下载 .json" aria-label="下载 .json">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="preview-warning" class="preview-warning" hidden role="alert">
+        <span aria-hidden="true">⚠</span>
+        <span id="preview-warning-text"></span>
+      </div>
+
+      <div class="json-scroll" tabindex="0" aria-label="生成的 DTCG JSON 代码">
+        <pre id="json-preview" class="json-code"></pre>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Import JSON Modal Dialog (native <dialog> with light-dismiss) -->
+  <dialog id="import-dialog" closedby="any" aria-labelledby="import-dialog-title">
+    <div class="dialog-header">
+      <h1 id="import-dialog-title" class="dialog-title">导入已有 JSON 继续编辑</h1>
+      <button type="button" id="btn-close-dialog" class="icon-btn" aria-label="关闭弹窗">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <form id="import-form" method="dialog">
+      <div class="dialog-body">
+        <div id="import-dropzone" class="dropzone">
+          <div>
+            <div style="font-weight:600; margin-bottom:2px;">选择或拖拽 .json 文件</div>
+            <div class="dropzone-hint">兼容 W3C DTCG 格式与 Figma Variables 导出的 JSON</div>
+          </div>
+          <label for="import-file" class="visually-hidden">选择 JSON 文件</label>
+          <input type="file" id="import-file" class="file-input" accept=".json,application/json">
+        </div>
+
+        <div class="field-block">
+          <label for="import-textarea" class="field-label">或直接粘贴 JSON 内容</label>
+          <textarea
+            id="import-textarea"
+            class="import-textarea"
+            spellcheck="false"
+            placeholder='{
+  "color": {
+    "accent": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1, 0.302, 0],
+        "alpha": 1,
+        "hex": "#FF4D00"
+      }
+    }
+  }
+}'
+            autofocus
+          ></textarea>
+          <div id="import-status" class="import-status" aria-live="polite"></div>
+        </div>
+
+        <fieldset class="radio-fieldset">
+          <legend>导入方式</legend>
+          <label class="radio-option">
+            <input type="radio" name="import-mode" value="replace" checked>
+            替换当前全部令牌
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="import-mode" value="append">
+            追加合并到当前列表
+          </label>
+        </fieldset>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" id="btn-cancel-import" class="btn">取消</button>
+        <button type="submit" id="btn-confirm-import" class="btn btn-accent">确认导入</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast Status Region -->
+  <div class="toast-region" role="status" aria-live="polite" aria-atomic="true">
+    <div id="toast" class="toast" hidden>
+      <span id="toast-message"></span>
+      <button type="button" id="toast-undo" class="toast-undo" hidden>撤销</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'figma-tokens-generator:v1';
+
+      const DEFAULT_TOKENS = [
+        // color
+        { group: 'color', name: 'bg', type: 'color', value: '#FFFFFF' },
+        { group: 'color', name: 'bg-sub', type: 'color', value: '#F4F4F2' },
+        { group: 'color', name: 'text', type: 'color', value: '#111111' },
+        { group: 'color', name: 'text-sub', type: 'color', value: '#6B6B6B' },
+        { group: 'color', name: 'line', type: 'color', value: '#E5E5E0' },
+        { group: 'color', name: 'accent', type: 'color', value: '#FF4D00' },
+        { group: 'color', name: 'disabled', type: 'color', value: '#C9C9C4' },
+        // radius
+        { group: 'radius', name: 'default', type: 'dimension', value: '4', unit: 'px' },
+        { group: 'radius', name: 'image', type: 'dimension', value: '8', unit: 'px' },
+        // spacing
+        { group: 'spacing', name: '4', type: 'dimension', value: '4', unit: 'px' },
+        { group: 'spacing', name: '8', type: 'dimension', value: '8', unit: 'px' },
+        { group: 'spacing', name: '12', type: 'dimension', value: '12', unit: 'px' },
+        { group: 'spacing', name: '16', type: 'dimension', value: '16', unit: 'px' },
+        { group: 'spacing', name: '24', type: 'dimension', value: '24', unit: 'px' },
+        { group: 'spacing', name: '32', type: 'dimension', value: '32', unit: 'px' },
+        { group: 'spacing', name: '40', type: 'dimension', value: '40', unit: 'px' },
+        { group: 'spacing', name: '56', type: 'dimension', value: '56', unit: 'px' },
+        { group: 'spacing', name: '80', type: 'dimension', value: '80', unit: 'px' },
+        // font
+        { group: 'font', name: 'family-jp', type: 'fontFamily', value: 'Noto Sans JP' },
+        { group: 'font', name: 'family-en', type: 'fontFamily', value: 'Inter' },
+        { group: 'font', name: 'size-logo', type: 'dimension', value: '20', unit: 'px' },
+        { group: 'font', name: 'size-product-name', type: 'dimension', value: '28', unit: 'px' },
+        { group: 'font', name: 'size-price', type: 'dimension', value: '24', unit: 'px' },
+        { group: 'font', name: 'size-body', type: 'dimension', value: '14', unit: 'px' },
+        { group: 'font', name: 'size-small', type: 'dimension', value: '12', unit: 'px' },
+        { group: 'font', name: 'size-button', type: 'dimension', value: '15', unit: 'px' },
+      ];
+
+      const TYPE_OPTIONS = [
+        { value: 'color', label: '颜色 color' },
+        { value: 'dimension', label: '尺寸 dimension' },
+        { value: 'fontFamily', label: '字体 fontFamily' },
+        { value: 'number', label: '数值 number' },
+        { value: 'string', label: '文本 string' },
+      ];
+
+      const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+      let nextId = 1;
+      const state = {
+        tokens: [],
+        activeGroup: 'ALL',
+        search: '',
+        minified: false,
+        undoSnapshot: null,
+      };
+
+      // DOM refs
+      const els = {
+        filterTabs: document.getElementById('filter-tabs'),
+        searchInput: document.getElementById('token-search'),
+        tokenList: document.getElementById('token-list'),
+        emptyState: document.getElementById('empty-state'),
+        emptyMessage: document.getElementById('empty-message'),
+        groupSuggestions: document.getElementById('group-suggestions'),
+        jsonPreview: document.getElementById('json-preview'),
+        previewMeta: document.getElementById('preview-meta'),
+        previewWarning: document.getElementById('preview-warning'),
+        previewWarningText: document.getElementById('preview-warning-text'),
+        btnAddTop: document.getElementById('btn-add-top'),
+        btnAddBottom: document.getElementById('btn-add-bottom'),
+        btnAddEmpty: document.getElementById('btn-add-empty'),
+        btnClearFilter: document.getElementById('btn-clear-filter'),
+        btnCopy: document.getElementById('btn-copy'),
+        btnCopyLabel: document.getElementById('btn-copy-label'),
+        btnCopyMini: document.getElementById('btn-copy-mini'),
+        btnDownload: document.getElementById('btn-download'),
+        btnDownloadMini: document.getElementById('btn-download-mini'),
+        btnReset: document.getElementById('btn-reset'),
+        btnImport: document.getElementById('btn-import'),
+        fmtPretty: document.getElementById('fmt-pretty'),
+        fmtMinify: document.getElementById('fmt-minify'),
+        importDialog: document.getElementById('import-dialog'),
+        importForm: document.getElementById('import-form'),
+        importDropzone: document.getElementById('import-dropzone'),
+        importFile: document.getElementById('import-file'),
+        importTextarea: document.getElementById('import-textarea'),
+        importStatus: document.getElementById('import-status'),
+        btnCloseDialog: document.getElementById('btn-close-dialog'),
+        btnCancelImport: document.getElementById('btn-cancel-import'),
+        toast: document.getElementById('toast'),
+        toastMessage: document.getElementById('toast-message'),
+        toastUndo: document.getElementById('toast-undo'),
+      };
+
+      // ---------- Helpers ----------
+
+      function createToken(partial = {}) {
+        const type = TYPE_OPTIONS.some((t) => t.value === partial.type) ? partial.type : 'color';
+        let value = partial.value;
+        if (value === undefined || value === null) {
+          if (type === 'color') value = '#FF4D00';
+          else if (type === 'dimension') value = '16';
+          else if (type === 'fontFamily') value = 'Inter';
+          else if (type === 'number') value = '0';
+          else value = '';
+        }
+        return {
+          id: `tok_${nextId++}`,
+          group: String(partial.group ?? 'color').trim(),
+          name: String(partial.name ?? '').trim(),
+          type,
+          value: String(value),
+          unit: type === 'dimension' ? (partial.unit === 'rem' ? 'rem' : 'px') : 'px',
+        };
+      }
+
+      function cloneDefaults() {
+        return DEFAULT_TOKENS.map((t) => createToken(t));
+      }
+
+      function loadInitialTokens() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed.map((t) => createToken(t));
+            }
+          }
+        } catch {
+          // Ignore storage errors
+        }
+        return cloneDefaults();
+      }
+
+      function saveTokens() {
+        try {
+          const compact = state.tokens.map(({ group, name, type, value, unit }) => ({
+            group,
+            name,
+            type,
+            value,
+            ...(type === 'dimension' ? { unit } : {}),
+          }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
+        } catch {
+          // Ignore storage quota/privacy errors
+        }
+      }
+
+      function normalizeHex(raw, allowThree = true) {
+        if (typeof raw !== 'string') return null;
+        let s = raw.trim();
+        if (!s) return null;
+        if (!s.startsWith('#')) s = '#' + s;
+        if (allowThree && /^#[0-9a-fA-F]{3}$/.test(s)) {
+          s = '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+        }
+        if (/^#[0-9a-fA-F]{6}$/.test(s)) {
+          return s.toUpperCase();
+        }
+        return null;
+      }
+
+      function roundChannel(n) {
+        const clamped = Math.max(0, Math.min(1, n));
+        return Number(clamped.toFixed(4));
+      }
+
+      function hexToDtcgColor(rawHex) {
+        const hex = normalizeHex(rawHex, true) || '#000000';
+        const r = parseInt(hex.slice(1, 3), 16) / 255;
+        const g = parseInt(hex.slice(3, 5), 16) / 255;
+        const b = parseInt(hex.slice(5, 7), 16) / 255;
+        return {
+          colorSpace: 'srgb',
+          components: [roundChannel(r), roundChannel(g), roundChannel(b)],
+          alpha: 1,
+          hex,
+        };
+      }
+
+      function componentsToHex(components) {
+        if (!Array.isArray(components) || components.length < 3) return '#000000';
+        const toByte = (v) => {
+          const n = Number(v);
+          if (!Number.isFinite(n)) return 0;
+          return Math.max(0, Math.min(255, Math.round(n * 255)));
+        };
+        const hex = components
+          .slice(0, 3)
+          .map((c) => toByte(c).toString(16).padStart(2, '0'))
+          .join('')
+          .toUpperCase();
+        return `#${hex}`;
+      }
+
+      function parsePathSegments(group, name) {
+        const groupSegs = String(group || '')
+          .split(/[./]+/)
+          .map((s) => s.trim())
+          .filter((s) => s && !FORBIDDEN_KEYS.has(s) && !s.startsWith('$'));
+        const cleanName = String(name || '').trim();
+        const nameSegs = cleanName
+          .split(/[./]+/)
+          .map((s) => s.trim())
+          .filter((s) => s && !FORBIDDEN_KEYS.has(s) && !s.startsWith('$'));
+        return { groupSegs, nameSegs, full: [...groupSegs, ...nameSegs] };
+      }
+
+      // ---------- DTCG Serialization ----------
+
+      function buildDtcgOutput() {
+        const root = Object.create(null);
+        const keyCounts = new Map();
+        const duplicateIds = new Set();
+        const invalidNameIds = new Set();
+        const pathConflicts = [];
+
+        // First pass: check duplicate paths and empty names
+        for (const tok of state.tokens) {
+          const { nameSegs, full } = parsePathSegments(tok.group, tok.name);
+          if (nameSegs.length === 0) {
+            invalidNameIds.add(tok.id);
+            continue;
+          }
+          const key = full.join('.');
+          if (!keyCounts.has(key)) keyCounts.set(key, []);
+          keyCounts.get(key).push(tok.id);
+        }
+
+        for (const [key, ids] of keyCounts.entries()) {
+          if (ids.length > 1) {
+            ids.forEach((id) => duplicateIds.add(id));
+            pathConflicts.push(`重复路径 "${key}"（${ids.length} 处）`);
+          }
+        }
+        if (invalidNameIds.size > 0) {
+          pathConflicts.push(`有 ${invalidNameIds.size} 项令牌名称为空（已跳过导出）`);
+        }
+
+        let exportedCount = 0;
+
+        for (const tok of state.tokens) {
+          const { nameSegs, full } = parsePathSegments(tok.group, tok.name);
+          if (nameSegs.length === 0) continue;
+
+          let cursor = root;
+          let blocked = false;
+          for (let i = 0; i < full.length - 1; i++) {
+            const seg = full[i];
+            if (cursor[seg] === undefined) {
+              cursor[seg] = Object.create(null);
+            } else if (cursor[seg] === null || typeof cursor[seg] !== 'object' || '$value' in cursor[seg]) {
+              pathConflicts.push(`路径冲突："${full.slice(0, i + 1).join('.')}" 既是令牌又是分组`);
+              blocked = true;
+              break;
+            }
+            cursor = cursor[seg];
+          }
+          if (blocked) continue;
+
+          const leafKey = full[full.length - 1];
+          let dtcgToken;
+          if (tok.type === 'color') {
+            dtcgToken = {
+              $type: 'color',
+              $value: hexToDtcgColor(tok.value),
+            };
+          } else if (tok.type === 'dimension') {
+            const num = parseFloat(tok.value);
+            dtcgToken = {
+              $type: 'dimension',
+              $value: {
+                value: Number.isFinite(num) ? num : 0,
+                unit: tok.unit === 'rem' ? 'rem' : 'px',
+              },
+            };
+          } else if (tok.type === 'fontFamily') {
+            dtcgToken = {
+              $type: 'fontFamily',
+              $value: String(tok.value ?? ''),
+            };
+          } else if (tok.type === 'number') {
+            const num = parseFloat(tok.value);
+            dtcgToken = {
+              $type: 'number',
+              $value: Number.isFinite(num) ? num : 0,
+            };
+          } else {
+            dtcgToken = {
+              $type: 'string',
+              $value: String(tok.value ?? ''),
+            };
+          }
+
+          cursor[leafKey] = dtcgToken;
+          exportedCount++;
+        }
+
+        const jsonText = JSON.stringify(root, null, state.minified ? 0 : 2);
+        return {
+          jsonText,
+          exportedCount,
+          duplicateIds,
+          invalidNameIds,
+          warnings: pathConflicts,
+        };
+      }
+
+      // ---------- DTCG Import Parser ----------
+
+      function parseDtcgJson(rawText) {
+        const parsed = JSON.parse(rawText);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new Error('JSON 根节点必须是一个对象（{ ... }）。');
+        }
+
+        const imported = [];
+
+        function walk(node, path, inheritedType) {
+          if (!node || typeof node !== 'object' || Array.isArray(node)) return;
+
+          const localType = typeof node.$type === 'string'
+            ? node.$type
+            : (typeof node.type === 'string' && !('$value' in node) ? node.type : inheritedType);
+
+          const hasDtcgValue = Object.prototype.hasOwnProperty.call(node, '$value');
+          const hasLegacyValue = !hasDtcgValue &&
+            Object.prototype.hasOwnProperty.call(node, 'value') &&
+            (typeof node.type === 'string' || typeof localType === 'string');
+
+          if (hasDtcgValue || hasLegacyValue) {
+            if (path.length === 0) return;
+            const rawVal = hasDtcgValue ? node.$value : node.value;
+            const explicitType = typeof node.$type === 'string'
+              ? node.$type
+              : (typeof node.type === 'string' ? node.type : inheritedType);
+
+            const group = path.slice(0, -1).join('.') || 'tokens';
+            const name = path[path.length - 1];
+            const converted = convertImportedToken(group, name, explicitType, rawVal);
+            if (converted) imported.push(converted);
+            return;
+          }
+
+          for (const [k, v] of Object.entries(node)) {
+            if (k.startsWith('$') || FORBIDDEN_KEYS.has(k)) continue;
+            if (v && typeof v === 'object' && !Array.isArray(v)) {
+              walk(v, [...path, k], localType);
+            }
+          }
+        }
+
+        walk(parsed, [], null);
+
+        if (imported.length === 0) {
+          throw new Error('未检测到有效的 DTCG 令牌（需要包含 $value 字段）。');
+        }
+        return imported;
+      }
+
+      function convertImportedToken(group, name, rawType, rawVal) {
+        const lowerType = String(rawType || '').toLowerCase();
+
+        // Color
+        if (
+          lowerType === 'color' ||
+          (rawVal && typeof rawVal === 'object' && ('colorSpace' in rawVal || 'components' in rawVal || 'hex' in rawVal))
+        ) {
+          let hex = '#000000';
+          if (typeof rawVal === 'string') {
+            hex = normalizeHex(rawVal, true) || '#000000';
+          } else if (rawVal && typeof rawVal === 'object') {
+            if (typeof rawVal.hex === 'string') {
+              hex = normalizeHex(rawVal.hex, true) || componentsToHex(rawVal.components);
+            } else if (Array.isArray(rawVal.components)) {
+              hex = componentsToHex(rawVal.components);
+            }
+          }
+          return createToken({ group, name, type: 'color', value: hex });
+        }
+
+        // Dimension
+        if (
+          lowerType === 'dimension' ||
+          lowerType === 'borderradius' ||
+          lowerType === 'spacing' ||
+          lowerType === 'fontsize' ||
+          (rawVal && typeof rawVal === 'object' && 'value' in rawVal && 'unit' in rawVal)
+        ) {
+          let num = 0;
+          let unit = 'px';
+          if (rawVal && typeof rawVal === 'object') {
+            num = parseFloat(rawVal.value);
+            unit = rawVal.unit === 'rem' ? 'rem' : 'px';
+          } else if (typeof rawVal === 'number') {
+            num = rawVal;
+          } else if (typeof rawVal === 'string') {
+            const m = rawVal.trim().match(/^(-?\d*\.?\d+)\s*(px|rem)?$/i);
+            if (m) {
+              num = parseFloat(m[1]);
+              if (m[2] && m[2].toLowerCase() === 'rem') unit = 'rem';
+            } else {
+              num = parseFloat(rawVal);
+            }
+          }
+          return createToken({
+            group,
+            name,
+            type: 'dimension',
+            value: String(Number.isFinite(num) ? num : 0),
+            unit,
+          });
+        }
+
+        // FontFamily
+        if (lowerType === 'fontfamily' || lowerType === 'fontfamilies') {
+          const val = Array.isArray(rawVal) ? rawVal.join(', ') : String(rawVal ?? '');
+          return createToken({ group, name, type: 'fontFamily', value: val });
+        }
+
+        // Number
+        if (lowerType === 'number' || lowerType === 'fontweight' || typeof rawVal === 'number') {
+          const num = parseFloat(rawVal);
+          return createToken({
+            group,
+            name,
+            type: 'number',
+            value: String(Number.isFinite(num) ? num : 0),
+          });
+        }
+
+        // String fallback
+        if (typeof rawVal === 'string') {
+          const maybeHex = normalizeHex(rawVal, false);
+          if (maybeHex) {
+            return createToken({ group, name, type: 'color', value: maybeHex });
+          }
+          return createToken({ group, name, type: 'string', value: rawVal });
+        }
+
+        return createToken({ group, name, type: 'string', value: JSON.stringify(rawVal) });
+      }
+
+      // ---------- JSON Syntax Highlighting (Safe Escaped HTML) ----------
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function highlightJsonLine(line) {
+        const tokenRe = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|[{}[\],:]/g;
+        let out = '';
+        let lastIdx = 0;
+        let match;
+
+        while ((match = tokenRe.exec(line)) !== null) {
+          if (match.index > lastIdx) {
+            out += escapeHtml(line.slice(lastIdx, match.index));
+          }
+
+          const [full, strLit, colonPart, boolLit] = match;
+          if (strLit !== undefined) {
+            if (colonPart) {
+              const isDtcgKey = strLit === '"$type"' || strLit === '"$value"';
+              out += `<span class="${isDtcgKey ? 'tok-dtcg' : 'tok-key'}">${escapeHtml(strLit)}</span><span class="tok-punc">${escapeHtml(colonPart)}</span>`;
+            } else {
+              const hexMatch = /^"(#[0-9a-fA-F]{6})"$/.exec(strLit);
+              if (hexMatch) {
+                out += `<span class="tok-str"><span class="inline-swatch" style="background-color:${hexMatch[1]}" aria-hidden="true"></span>${escapeHtml(strLit)}</span>`;
+              } else {
+                out += `<span class="tok-str">${escapeHtml(strLit)}</span>`;
+              }
+            }
+          } else if (boolLit !== undefined) {
+            out += `<span class="tok-bool">${escapeHtml(boolLit)}</span>`;
+          } else if (/^[{}[\],:]$/.test(full)) {
+            out += `<span class="tok-punc">${escapeHtml(full)}</span>`;
+          } else {
+            out += `<span class="tok-num">${escapeHtml(full)}</span>`;
+          }
+
+          lastIdx = tokenRe.lastIndex;
+        }
+
+        if (lastIdx < line.length) {
+          out += escapeHtml(line.slice(lastIdx));
+        }
+        return out;
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        return `${(bytes / 1024).toFixed(1)} KB`;
+      }
+
+      // ---------- UI Rendering ----------
+
+      function getGroupStats() {
+        const counts = new Map();
+        for (const tok of state.tokens) {
+          const top = (tok.group || '未分组').split(/[./]+/)[0] || '未分组';
+          counts.set(top, (counts.get(top) || 0) + 1);
+        }
+        return counts;
+      }
+
+      function getFilteredTokens() {
+        const q = state.search.trim().toLowerCase();
+        return state.tokens.filter((tok) => {
+          const top = (tok.group || '未分组').split(/[./]+/)[0] || '未分组';
+          if (state.activeGroup !== 'ALL' && top !== state.activeGroup) return false;
+          if (!q) return true;
+          return (
+            tok.group.toLowerCase().includes(q) ||
+            tok.name.toLowerCase().includes(q) ||
+            tok.type.toLowerCase().includes(q) ||
+            tok.value.toLowerCase().includes(q)
+          );
+        });
+      }
+
+      function renderFilterTabs() {
+        const counts = getGroupStats();
+        if (state.activeGroup !== 'ALL' && !counts.has(state.activeGroup)) {
+          state.activeGroup = 'ALL';
+        }
+
+        const frag = document.createDocumentFragment();
+        const makeTab = (key, label, count) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'filter-tab';
+          btn.setAttribute('aria-pressed', String(state.activeGroup === key));
+          btn.dataset.group = key;
+          btn.innerHTML = `<span>${escapeHtml(label)}</span><span class="filter-count">${count}</span>`;
+          btn.addEventListener('click', () => {
+            state.activeGroup = key;
+            renderFilterTabs();
+            renderTokenList();
+          });
+          return btn;
+        };
+
+        frag.appendChild(makeTab('ALL', '全部', state.tokens.length));
+        for (const [grp, cnt] of counts.entries()) {
+          frag.appendChild(makeTab(grp, grp, cnt));
+        }
+
+        els.filterTabs.replaceChildren(frag);
+        renderGroupSuggestions();
+      }
+
+      function renderGroupSuggestions() {
+        const uniqueGroups = new Set(['color', 'radius', 'spacing', 'font']);
+        for (const tok of state.tokens) {
+          if (tok.group) uniqueGroups.add(tok.group);
+        }
+        const frag = document.createDocumentFragment();
+        for (const g of uniqueGroups) {
+          const opt = document.createElement('option');
+          opt.value = g;
+          frag.appendChild(opt);
+        }
+        els.groupSuggestions.replaceChildren(frag);
+      }
+
+      function buildValueControl(tok) {
+        const wrap = document.createElement('div');
+        wrap.className = 'value-control';
+
+        if (tok.type === 'color') {
+          const validHex = normalizeHex(tok.value, true) || '#000000';
+
+          const pickerWrap = document.createElement('div');
+          pickerWrap.className = 'color-picker-wrap';
+
+          const picker = document.createElement('input');
+          picker.type = 'color';
+          picker.className = 'color-picker-input';
+          picker.value = validHex;
+          picker.setAttribute('aria-label', `${tok.name || '颜色'} 取色器`);
+
+          const hexInput = document.createElement('input');
+          hexInput.type = 'text';
+          hexInput.className = 'cell-input mono';
+          hexInput.value = tok.value;
+          hexInput.maxLength = 7;
+          hexInput.placeholder = '#RRGGBB';
+          hexInput.setAttribute('aria-label', `${tok.name || '颜色'} Hex 色值`);
+          hexInput.setAttribute('autocorrect', 'off');
+          hexInput.setAttribute('autocapitalize', 'characters');
+          hexInput.setAttribute('spellcheck', 'false');
+
+          picker.addEventListener('input', () => {
+            const upper = picker.value.toUpperCase();
+            tok.value = upper;
+            hexInput.value = upper;
+            hexInput.classList.remove('is-invalid');
+            hexInput.removeAttribute('aria-invalid');
+            onTokensMutated();
+          });
+
+          hexInput.addEventListener('input', () => {
+            const raw = hexInput.value;
+            tok.value = raw;
+            const exactSix = normalizeHex(raw, false);
+            if (exactSix) {
+              picker.value = exactSix;
+              hexInput.classList.remove('is-invalid');
+              hexInput.removeAttribute('aria-invalid');
+            }
+            onTokensMutated();
+          });
+
+          hexInput.addEventListener('blur', () => {
+            const norm = normalizeHex(hexInput.value, true);
+            if (norm) {
+              tok.value = norm;
+              hexInput.value = norm;
+              picker.value = norm;
+              hexInput.classList.remove('is-invalid');
+              hexInput.removeAttribute('aria-invalid');
+              onTokensMutated();
+            } else {
+              hexInput.classList.add('is-invalid');
+              hexInput.setAttribute('aria-invalid', 'true');
+            }
+          });
+
+          pickerWrap.appendChild(picker);
+          wrap.append(pickerWrap, hexInput);
+        } else if (tok.type === 'dimension') {
+          const dimBox = document.createElement('div');
+          dimBox.className = 'dim-control';
+
+          const numInput = document.createElement('input');
+          numInput.type = 'number';
+          numInput.step = 'any';
+          numInput.className = 'dim-number';
+          numInput.value = tok.value;
+          numInput.placeholder = '0';
+          numInput.setAttribute('aria-label', `${tok.name || '尺寸'} 数值`);
+
+          const unitSelect = document.createElement('select');
+          unitSelect.className = 'dim-unit';
+          unitSelect.setAttribute('aria-label', `${tok.name || '尺寸'} 单位`);
+          for (const u of ['px', 'rem']) {
+            const opt = document.createElement('option');
+            opt.value = u;
+            opt.textContent = u;
+            if (tok.unit === u) opt.selected = true;
+            unitSelect.appendChild(opt);
+          }
+
+          numInput.addEventListener('input', () => {
+            tok.value = numInput.value;
+            onTokensMutated();
+          });
+
+          numInput.addEventListener('blur', () => {
+            if (numInput.value.trim() === '' || !Number.isFinite(parseFloat(numInput.value))) {
+              tok.value = '0';
+              numInput.value = '0';
+              onTokensMutated();
+            }
+          });
+
+          unitSelect.addEventListener('change', () => {
+            tok.unit = unitSelect.value;
+            onTokensMutated();
+          });
+
+          dimBox.append(numInput, unitSelect);
+          wrap.appendChild(dimBox);
+        } else if (tok.type === 'number') {
+          const numInput = document.createElement('input');
+          numInput.type = 'number';
+          numInput.step = 'any';
+          numInput.className = 'cell-input mono';
+          numInput.value = tok.value;
+          numInput.placeholder = '0';
+          numInput.setAttribute('aria-label', `${tok.name || '数值'} 值`);
+          numInput.addEventListener('input', () => {
+            tok.value = numInput.value;
+            onTokensMutated();
+          });
+          wrap.appendChild(numInput);
+        } else {
+          const textInput = document.createElement('input');
+          textInput.type = 'text';
+          textInput.className = 'cell-input';
+          textInput.value = tok.value;
+          textInput.placeholder = tok.type === 'fontFamily' ? '例如 Inter / Noto Sans JP' : '输入文本值';
+          textInput.setAttribute('aria-label', `${tok.name || '令牌'} 值`);
+          textInput.setAttribute('spellcheck', 'false');
+          textInput.addEventListener('input', () => {
+            tok.value = textInput.value;
+            onTokensMutated();
+          });
+          wrap.appendChild(textInput);
+        }
+
+        return wrap;
+      }
+
+      function createTokenRow(tok, isNew = false) {
+        const li = document.createElement('li');
+        li.className = 'token-row' + (isNew ? ' is-new' : '');
+        li.dataset.id = tok.id;
+
+        // Group cell
+        const groupCell = document.createElement('div');
+        groupCell.innerHTML = '<span class="row-mobile-label">分组</span>';
+        const groupInput = document.createElement('input');
+        groupInput.type = 'text';
+        groupInput.className = 'cell-input mono';
+        groupInput.value = tok.group;
+        groupInput.setAttribute('list', 'group-suggestions');
+        groupInput.setAttribute('aria-label', '分组');
+        groupInput.setAttribute('autocorrect', 'off');
+        groupInput.setAttribute('autocapitalize', 'none');
+        groupInput.setAttribute('spellcheck', 'false');
+        groupInput.placeholder = 'color';
+        groupInput.addEventListener('input', () => {
+          tok.group = groupInput.value.trim();
+          onTokensMutated();
+        });
+        groupInput.addEventListener('blur', () => {
+          renderFilterTabs();
+        });
+        groupCell.appendChild(groupInput);
+
+        // Name cell
+        const nameCell = document.createElement('div');
+        nameCell.innerHTML = '<span class="row-mobile-label">名称</span>';
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'cell-input mono';
+        nameInput.value = tok.name;
+        nameInput.setAttribute('aria-label', '名称');
+        nameInput.setAttribute('autocorrect', 'off');
+        nameInput.setAttribute('autocapitalize', 'none');
+        nameInput.setAttribute('spellcheck', 'false');
+        nameInput.placeholder = 'token-name';
+        nameInput.addEventListener('input', () => {
+          tok.name = nameInput.value.trim();
+          onTokensMutated();
+        });
+        nameCell.appendChild(nameInput);
+
+        // Type cell
+        const typeCell = document.createElement('div');
+        typeCell.innerHTML = '<span class="row-mobile-label">类型</span>';
+        const typeSelect = document.createElement('select');
+        typeSelect.className = 'cell-select';
+        typeSelect.setAttribute('aria-label', '类型');
+        for (const optDef of TYPE_OPTIONS) {
+          const opt = document.createElement('option');
+          opt.value = optDef.value;
+          opt.textContent = optDef.label;
+          if (tok.type === optDef.value) opt.selected = true;
+          typeSelect.appendChild(opt);
+        }
+        typeCell.appendChild(typeSelect);
+
+        // Value cell
+        const valueCell = document.createElement('div');
+        valueCell.className = 'cell-value';
+        const valueMobileLabel = document.createElement('span');
+        valueMobileLabel.className = 'row-mobile-label';
+        valueMobileLabel.textContent = '值';
+        valueCell.append(valueMobileLabel, buildValueControl(tok));
+
+        typeSelect.addEventListener('change', () => {
+          const nextType = typeSelect.value;
+          tok.type = nextType;
+          if (nextType === 'color') {
+            tok.value = normalizeHex(tok.value, true) || '#FF4D00';
+          } else if (nextType === 'dimension') {
+            const parsed = parseFloat(tok.value);
+            tok.value = Number.isFinite(parsed) ? String(parsed) : '16';
+            tok.unit = tok.unit || 'px';
+          } else if (nextType === 'fontFamily') {
+            if (!tok.value || /^#[0-9a-fA-F]{6}$/.test(tok.value) || /^\d+$/.test(tok.value)) {
+              tok.value = 'Inter';
+            }
+          } else if (nextType === 'number') {
+            const parsed = parseFloat(tok.value);
+            tok.value = Number.isFinite(parsed) ? String(parsed) : '0';
+          }
+          valueCell.replaceChildren(valueMobileLabel, buildValueControl(tok));
+          onTokensMutated();
+        });
+
+        // Actions cell
+        const actionsCell = document.createElement('div');
+        actionsCell.className = 'row-actions';
+
+        const dupBtn = document.createElement('button');
+        dupBtn.type = 'button';
+        dupBtn.className = 'icon-btn';
+        dupBtn.title = '复制此令牌';
+        dupBtn.setAttribute('aria-label', `复制令牌 ${tok.name || ''}`);
+        dupBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        dupBtn.addEventListener('click', () => duplicateToken(tok.id));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'icon-btn danger';
+        delBtn.title = '删除此令牌';
+        delBtn.setAttribute('aria-label', `删除令牌 ${tok.name || ''}`);
+        delBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+        delBtn.addEventListener('click', () => deleteToken(tok.id));
+
+        actionsCell.append(dupBtn, delBtn);
+
+        li.append(groupCell, nameCell, typeCell, valueCell, actionsCell);
+        return li;
+      }
+
+      function renderTokenList(highlightId = null) {
+        const filtered = getFilteredTokens();
+        const frag = document.createDocumentFragment();
+        for (const tok of filtered) {
+          frag.appendChild(createTokenRow(tok, tok.id === highlightId));
+        }
+        els.tokenList.replaceChildren(frag);
+
+        if (filtered.length === 0) {
+          els.emptyState.hidden = false;
+          els.emptyMessage.textContent = state.tokens.length === 0
+            ? '当前还没有任何设计令牌'
+            : '没有符合筛选条件的令牌';
+          els.btnClearFilter.hidden = state.tokens.length === 0;
+        } else {
+          els.emptyState.hidden = true;
+        }
+
+        renderPreview();
+      }
+
+      function renderPreview() {
+        const { jsonText, exportedCount, duplicateIds, invalidNameIds, warnings } = buildDtcgOutput();
+
+        // Update row warning highlights without disturbing inputs
+        for (const row of els.tokenList.children) {
+          const id = row.dataset.id;
+          const warn = duplicateIds.has(id) || invalidNameIds.has(id);
+          row.classList.toggle('has-warning', warn);
+        }
+
+        // Update warning banner
+        if (warnings.length > 0) {
+          els.previewWarning.hidden = false;
+          els.previewWarningText.textContent = warnings.slice(0, 3).join('；') + (warnings.length > 3 ? ` 等 ${warnings.length} 项提示` : '');
+        } else {
+          els.previewWarning.hidden = true;
+        }
+
+        // Update meta
+        const groupCount = getGroupStats().size;
+        const byteSize = new Blob([jsonText]).size;
+        els.previewMeta.textContent = `${exportedCount} 项令牌 · ${groupCount} 个分组 · ${formatBytes(byteSize)}`;
+
+        // Render highlighted JSON
+        els.jsonPreview.classList.toggle('is-minified', state.minified);
+        const lines = jsonText.split('\n');
+        const html = lines
+          .map((line, i) => `<span class="json-line"><span class="json-ln">${i + 1}</span><span class="json-text">${highlightJsonLine(line)}</span></span>`)
+          .join('');
+        els.jsonPreview.innerHTML = html;
+
+        return jsonText;
+      }
+
+      function onTokensMutated() {
+        saveTokens();
+        renderPreview();
+      }
+
+      // ---------- Token CRUD ----------
+
+      function addToken() {
+        const group = state.activeGroup === 'ALL' ? 'color' : state.activeGroup;
+        let type = 'color';
+        let value = '#FF4D00';
+        if (group === 'radius' || group === 'spacing') {
+          type = 'dimension';
+          value = '16';
+        } else if (group === 'font') {
+          type = 'dimension';
+          value = '16';
+        }
+
+        // Generate a unique name inside group
+        const existingNames = new Set(
+          state.tokens.filter((t) => t.group === group).map((t) => t.name)
+        );
+        let idx = 1;
+        let candidate = 'new-token';
+        while (existingNames.has(candidate)) {
+          idx++;
+          candidate = `new-token-${idx}`;
+        }
+
+        const newTok = createToken({ group, name: candidate, type, value, unit: 'px' });
+        state.tokens.push(newTok);
+        if (state.search.trim()) {
+          state.search = '';
+          els.searchInput.value = '';
+        }
+        saveTokens();
+        renderFilterTabs();
+        renderTokenList(newTok.id);
+
+        // Focus name input of the new row
+        const row = els.tokenList.querySelector(`[data-id="${newTok.id}"]`);
+        if (row) {
+          row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          const inputs = row.querySelectorAll('input');
+          if (inputs[1]) {
+            inputs[1].focus();
+            inputs[1].select();
+          }
+        }
+        showToast(`已新增令牌「${group}.${candidate}」`);
+      }
+
+      function duplicateToken(id) {
+        const index = state.tokens.findIndex((t) => t.id === id);
+        if (index === -1) return;
+        const src = state.tokens[index];
+
+        const existingNames = new Set(
+          state.tokens.filter((t) => t.group === src.group).map((t) => t.name)
+        );
+        let copyName = `${src.name || 'token'}-copy`;
+        let counter = 2;
+        while (existingNames.has(copyName)) {
+          copyName = `${src.name || 'token'}-copy-${counter++}`;
+        }
+
+        const copy = createToken({
+          group: src.group,
+          name: copyName,
+          type: src.type,
+          value: src.value,
+          unit: src.unit,
+        });
+        state.tokens.splice(index + 1, 0, copy);
+        saveTokens();
+        renderFilterTabs();
+        renderTokenList(copy.id);
+
+        const row = els.tokenList.querySelector(`[data-id="${copy.id}"]`);
+        if (row) {
+          const inputs = row.querySelectorAll('input');
+          if (inputs[1]) {
+            inputs[1].focus();
+            inputs[1].select();
+          }
+        }
+        showToast(`已复制令牌「${copy.name}」`);
+      }
+
+      function deleteToken(id) {
+        const index = state.tokens.findIndex((t) => t.id === id);
+        if (index === -1) return;
+        const removed = state.tokens[index];
+        state.undoSnapshot = state.tokens.map((t) => ({ ...t }));
+        state.tokens.splice(index, 1);
+        saveTokens();
+        renderFilterTabs();
+        renderTokenList();
+        showToast(`已删除「${removed.group ? removed.group + '.' : ''}${removed.name || '未命名'}」`, true);
+      }
+
+      function resetDefaults() {
+        state.undoSnapshot = state.tokens.map((t) => ({ ...t }));
+        state.tokens = cloneDefaults();
+        state.activeGroup = 'ALL';
+        state.search = '';
+        els.searchInput.value = '';
+        saveTokens();
+        renderFilterTabs();
+        renderTokenList();
+        showToast('已恢复默认示例设计令牌（26 项）', true);
+      }
+
+      function undoLastAction() {
+        if (!state.undoSnapshot) return;
+        state.tokens = state.undoSnapshot.map((t) => ({ ...t }));
+        state.undoSnapshot = null;
+        saveTokens();
+        renderFilterTabs();
+        renderTokenList();
+        showToast('已撤销上一步操作');
+      }
+
+      // ---------- Copy & Download ----------
+
+      let copyResetTimer = null;
+
+      async function copyJson() {
+        const { jsonText } = buildDtcgOutput();
+        let copied = false;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(jsonText);
+            copied = true;
+          }
+        } catch {
+          copied = false;
+        }
+
+        if (!copied) {
+          const ta = document.createElement('textarea');
+          ta.value = jsonText;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand('copy');
+          } catch {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+
+        if (copied) {
+          els.btnCopyLabel.textContent = '已复制 ✓';
+          clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(() => {
+            els.btnCopyLabel.textContent = '一键复制';
+          }, 1800);
+          showToast('已复制 DTCG JSON 到剪贴板');
+        } else {
+          showToast('复制失败，请手动选中右侧 JSON 复制');
+        }
+      }
+
+      function downloadJson() {
+        const { jsonText } = buildDtcgOutput();
+        const blob = new Blob([jsonText + '\n'], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'figma-tokens.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('已下载 figma-tokens.json');
+      }
+
+      // ---------- Toast ----------
+
+      let toastTimer = null;
+
+      function showToast(message, allowUndo = false) {
+        els.toastMessage.textContent = message;
+        els.toastUndo.hidden = !allowUndo;
+        els.toast.hidden = false;
+        requestAnimationFrame(() => {
+          els.toast.classList.add('is-visible');
+        });
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove('is-visible');
+          setTimeout(() => {
+            if (!els.toast.classList.contains('is-visible')) {
+              els.toast.hidden = true;
+            }
+          }, 180);
+        }, allowUndo ? 4500 : 2400);
+      }
+
+      // ---------- Import Modal ----------
+
+      function validateImportInput() {
+        const text = els.importTextarea.value.trim();
+        if (!text) {
+          els.importStatus.textContent = '';
+          els.importStatus.className = 'import-status';
+          return null;
+        }
+        try {
+          const parsed = parseDtcgJson(text);
+          const groups = new Set(parsed.map((t) => t.group));
+          els.importStatus.textContent = `解析成功：检测到 ${parsed.length} 项令牌，涵盖 ${groups.size} 个分组`;
+          els.importStatus.className = 'import-status is-ok';
+          return parsed;
+        } catch (err) {
+          els.importStatus.textContent = `解析失败：${err.message}`;
+          els.importStatus.className = 'import-status is-error';
+          return null;
+        }
+      }
+
+      function readJsonFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          els.importTextarea.value = String(reader.result || '');
+          validateImportInput();
+        };
+        reader.onerror = () => {
+          els.importStatus.textContent = '读取文件失败，请重试。';
+          els.importStatus.className = 'import-status is-error';
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      function openImportModal() {
+        els.importFile.value = '';
+        els.importTextarea.value = '';
+        els.importStatus.textContent = '';
+        els.importStatus.className = 'import-status';
+        els.importDialog.showModal();
+      }
+
+      // Light-dismiss fallback for browsers without native dialog closedby support
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const isOutside = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        els.importDialog.addEventListener('pointerdown', (e) => {
+          pressedOutside = isOutside(e, els.importDialog);
+        });
+        els.importDialog.addEventListener('pointerup', (e) => {
+          if (pressedOutside && isOutside(e, els.importDialog)) {
+            els.importDialog.close();
+          }
+        });
+      }
+
+      // ---------- Event Listeners ----------
+
+      els.searchInput.addEventListener('input', () => {
+        state.search = els.searchInput.value;
+        renderTokenList();
+      });
+
+      els.btnAddTop.addEventListener('click', addToken);
+      els.btnAddBottom.addEventListener('click', addToken);
+      els.btnAddEmpty.addEventListener('click', addToken);
+      els.btnClearFilter.addEventListener('click', () => {
+        state.activeGroup = 'ALL';
+        state.search = '';
+        els.searchInput.value = '';
+        renderFilterTabs();
+        renderTokenList();
+      });
+
+      els.btnCopy.addEventListener('click', copyJson);
+      els.btnCopyMini.addEventListener('click', copyJson);
+      els.btnDownload.addEventListener('click', downloadJson);
+      els.btnDownloadMini.addEventListener('click', downloadJson);
+      els.btnReset.addEventListener('click', resetDefaults);
+      els.toastUndo.addEventListener('click', undoLastAction);
+
+      els.fmtPretty.addEventListener('click', () => {
+        state.minified = false;
+        els.fmtPretty.setAttribute('aria-pressed', 'true');
+        els.fmtMinify.setAttribute('aria-pressed', 'false');
+        renderPreview();
+      });
+
+      els.fmtMinify.addEventListener('click', () => {
+        state.minified = true;
+        els.fmtPretty.setAttribute('aria-pressed', 'false');
+        els.fmtMinify.setAttribute('aria-pressed', 'true');
+        renderPreview();
+      });
+
+      els.btnImport.addEventListener('click', openImportModal);
+      els.btnCloseDialog.addEventListener('click', () => els.importDialog.close());
+      els.btnCancelImport.addEventListener('click', () => els.importDialog.close());
+
+      els.importDialog.addEventListener('close', () => {
+        els.importDialog.returnValue = '';
+      });
+
+      els.importTextarea.addEventListener('input', validateImportInput);
+
+      els.importFile.addEventListener('change', () => {
+        const file = els.importFile.files && els.importFile.files[0];
+        if (file) readJsonFile(file);
+      });
+
+      els.importDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        els.importDropzone.classList.add('is-dragover');
+      });
+
+      els.importDropzone.addEventListener('dragleave', () => {
+        els.importDropzone.classList.remove('is-dragover');
+      });
+
+      els.importDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        els.importDropzone.classList.remove('is-dragover');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) readJsonFile(file);
+      });
+
+      els.importForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const imported = validateImportInput();
+        if (!imported) {
+          if (!els.importTextarea.value.trim()) {
+            els.importStatus.textContent = '请先选择 JSON 文件或粘贴 JSON 内容。';
+            els.importStatus.className = 'import-status is-error';
+          }
+          els.importTextarea.focus();
+          return;
+        }
+
+        const modeInput = els.importForm.querySelector('input[name="import-mode"]:checked');
+        const mode = modeInput ? modeInput.value : 'replace';
+
+        state.undoSnapshot = state.tokens.map((t) => ({ ...t }));
+        if (mode === 'append') {
+          state.tokens = [...state.tokens, ...imported];
+        } else {
+          state.tokens = imported;
+        }
+        state.activeGroup = 'ALL';
+        state.search = '';
+        els.searchInput.value = '';
+        saveTokens();
+        renderFilterTabs();
+        renderTokenList();
+        els.importDialog.close();
+        showToast(
+          mode === 'append'
+            ? `已追加导入 ${imported.length} 项设计令牌`
+            : `已导入 ${imported.length} 项设计令牌`,
+          true
+        );
+      });
+
+      // ---------- Init ----------
+      state.tokens = loadInitialTokens();
+      renderFilterTabs();
+      renderTokenList();
+    })();
+  </script>
+</body>
+</html>
