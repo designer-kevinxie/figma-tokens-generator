@@ -152,10 +152,13 @@
 
 ---
 
-## 8. Component Preview & Token Mapping
+## 8. Mini Webpage Specimen, Brand Presets & Token Mapping
 
 - **面板结构**：右侧 `.preview-pane` 采用 WAI-ARIA `tablist` 双标签切换（`组件预览` 默认激活 / `DTCG JSON`），支持方向键（`←` / `→` / `Home` / `End`）切换。`格式化 / 压缩` 开关仅在 `DTCG JSON` 标签激活时显示；`<= 1120px` 时显示折叠按钮。
-- **作用域隔离**：所有实时预览令牌均写入 `.pv-stage`（`#component-preview`）的 `--pv-*` 自定义属性，**绝不污染工具外壳的 `--color-*` / `--radius-*` 变量**。用户改色/改圆角时，顶部栏 `复制 JSON` 与工具边框保持克制不变。
+- **Mini 页面 Specimen（`.pv-site`）**：完整模拟一个随令牌实时换装的微型页面，自上而下涵盖：顶部导航条（品牌名 / 导航项 / CTA）、Hero（徽标 / 主标题 / 副标题 / 主次禁用按钮）、徽标组与商品/内容卡片（含 `--pv-radius-image` 媒体区与价格行）、表单（默认/聚焦/禁用输入框、自适应下拉框、复选框与可交互开关）及页脚条；下方紧随主题自适应背景的**字阶卡片**、全量**色板**（点击复制 Hex）、**间距标尺**与**圆角示例**。
+- **品牌预设栏（`.preset-bar`）**：位于主工作区顶部全宽单行栏，内置 `默认` + 12 个开源品牌预设（Nike、Apple、Linear、Vercel、Stripe、Notion、Airbnb、Spotify、Figma、Shopify、Starbucks、Saint Laurent），数据预置自 [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md)（MIT），**不在运行时抓取外部网站**，仅作设计参考，品牌视觉归原品牌所有。支持一键切换与一键下载当前预设 DTCG JSON（`figma-tokens-<id>.json`）。
+- **导入解析（`DTCG JSON` / `DESIGN.md`）**：导入弹窗支持切换或自动识别粘贴/拖拽的 `DESIGN.md`（兼容 YAML frontmatter 与 Markdown 表格/正文），尽力提取 Hex 色值、字体名、圆角、间距阶梯与字号，未检测到的核心槽位自动使用安全回退值并在状态行明确提示。
+- **作用域隔离**：所有实时预览令牌均写入 `.pv-stage`（`#component-preview`）的 `--pv-*` 自定义属性，**绝不污染工具外壳的 `--color-*` / `--radius-*` 变量**。深色预设（如 Linear、Spotify）下仅 `.pv-site` 与 `.pv-type-card` 切换为深色，工具外壳保持白底黑墨克制风格。
 - **语义映射与回退规则**（按完整路径 → 叶子名称别名 → 分组首项/默认值顺序容错）：
 
 | 预览变量 | 优先匹配路径 | 叶子别名 | 约束范围 | 回退值 |
@@ -171,7 +174,9 @@
 | `--pv-radius-image` | `radius.image`, `radius.lg`, `radius.card` | `image`, `card` | `0–48px` | `--pv-radius` / `8px` |
 | `--pv-space-sm/md/lg` | `spacing.8/16/24`, `spacing.sm/md/lg` | `8/16/24`, `sm/md/lg` | `2–32` / `4–48` / `8–64px` | `8px` / `16px` / `24px` |
 | `--pv-font-family` | `font.family-en`, `font.family-jp` | `family-en`, `family-jp`, `sans`, `cjk` | 去除引号/分号等字符 | `Inter`, `Noto Sans JP` |
+| `--pv-font-logo` | `font.size-logo`, `font.size-brand`, `font.size-heading-md` | `size-logo`, `size-brand` | `12–32px` | `20px` |
 | `--pv-font-title` | `font.size-product-name`, `font.size-title`, `font.size-heading`, `font.size-h1`, `font.size-logo` | `size-product-name`, `size-title`, `size-heading` | `12–56px` | `28px` |
+| `--pv-font-price` | `font.size-price`, `font.size-subtitle`, `font.size-logo`, `font.size-h2` | `size-price`, `size-subtitle` | `12–40px` | `24px` |
 | `--pv-font-subtitle` | `font.size-price`, `font.size-logo`, `font.size-subtitle`, `font.size-h2` | `size-price`, `size-logo`, `size-subtitle` | `12–40px` | `20px` |
 | `--pv-font-body` | `font.size-body`, `font.size-base`, `font.size-text` | `size-body`, `size-base` | `10–28px` | `14px` |
 | `--pv-font-small` | `font.size-small`, `font.size-caption`, `font.size-xs` | `size-small`, `size-caption` | `9–22px` | `12px` |

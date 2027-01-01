@@ -341,8 +341,131 @@
       padding: var(--space-16) var(--space-24) var(--space-32);
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(380px, 0.95fr);
-      gap: var(--space-24);
+      column-gap: var(--space-24);
+      row-gap: var(--space-16);
       align-items: start;
+    }
+
+    /* Brand Presets Bar */
+    .preset-bar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-12);
+      padding: var(--space-8) var(--space-12);
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-default);
+      background-color: var(--color-bg-sub);
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .preset-bar-main {
+      display: flex;
+      align-items: center;
+      gap: var(--space-8);
+      min-width: 0;
+      max-width: 100%;
+      flex: 1 1 320px;
+      overflow: hidden;
+    }
+
+    .preset-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--color-text-sub);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .preset-list {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+      min-width: 0;
+      max-width: 100%;
+      padding: 2px 0;
+    }
+
+    .preset-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .preset-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-4);
+      flex: none;
+      min-height: 26px;
+      padding: 0 var(--space-8);
+      border-radius: var(--radius-default);
+      border: 1px solid var(--color-line);
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font-size: 0.75rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--color-line-strong);
+      background-color: var(--color-bg-hover);
+    }
+
+    .preset-chip[aria-pressed="true"] {
+      background-color: var(--color-text);
+      border-color: var(--color-text);
+      color: var(--color-bg);
+    }
+
+    .preset-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-inset);
+      box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.18);
+      flex-shrink: 0;
+    }
+
+    .preset-chip[aria-pressed="true"] .preset-dot {
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
+    }
+
+    .preset-bar-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-12);
+      flex-wrap: wrap;
+      min-width: 0;
+      max-width: 100%;
+      flex-shrink: 0;
+    }
+
+    .preset-attribution {
+      font-size: 0.6875rem;
+      color: var(--color-text-sub);
+      line-height: 1.35;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .preset-attribution a {
+      color: var(--color-text);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .preset-attribution a:hover {
+      color: var(--color-accent-ink);
     }
 
     /* Left Pane: Editor */
@@ -1105,7 +1228,9 @@
       --pv-space-md: 16px;
       --pv-space-lg: 24px;
       --pv-font-family: var(--font-sans);
+      --pv-font-logo: 20px;
       --pv-font-title: 28px;
+      --pv-font-price: 24px;
       --pv-font-subtitle: 20px;
       --pv-font-body: 14px;
       --pv-font-small: 12px;
@@ -1114,6 +1239,111 @@
       display: flex;
       flex-direction: column;
       gap: var(--space-24);
+    }
+
+    /* Mini Webpage Specimen */
+    .pv-site {
+      background-color: var(--pv-bg);
+      color: var(--pv-text);
+      border: 1px solid var(--pv-line);
+      border-radius: var(--pv-radius);
+      overflow: hidden;
+      font-family: var(--pv-font-family);
+    }
+
+    .pv-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--pv-space-sm);
+      padding: var(--space-8) var(--pv-space-md);
+      background-color: var(--pv-bg);
+      border-bottom: 1px solid var(--pv-line);
+    }
+
+    .pv-nav-brand {
+      font-family: var(--pv-font-family);
+      font-size: var(--pv-font-logo);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--pv-text);
+    }
+
+    .pv-nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--pv-space-md);
+      font-size: var(--pv-font-small);
+      color: var(--pv-text-sub);
+    }
+
+    .pv-nav-cta {
+      min-height: 28px;
+      padding: 0 var(--space-12);
+      font-size: var(--pv-font-small);
+    }
+
+    .pv-hero {
+      padding: var(--pv-space-lg) var(--pv-space-md);
+      background-color: var(--pv-bg-sub);
+      border-bottom: 1px solid var(--pv-line);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--pv-space-sm);
+    }
+
+    .pv-hero-title {
+      margin: 0;
+      font-family: var(--pv-font-family);
+      font-size: var(--pv-font-title);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--pv-text);
+      overflow-wrap: anywhere;
+    }
+
+    .pv-hero-sub {
+      margin: 0;
+      font-family: var(--pv-font-family);
+      font-size: var(--pv-font-body);
+      line-height: 1.5;
+      color: var(--pv-text-sub);
+    }
+
+    .pv-catalog {
+      padding: var(--pv-space-md);
+      border-bottom: 1px solid var(--pv-line);
+      display: flex;
+      flex-direction: column;
+      gap: var(--pv-space-sm);
+    }
+
+    .pv-form-block {
+      padding: var(--pv-space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-12);
+    }
+
+    .pv-footer {
+      padding: var(--space-12) var(--pv-space-md);
+      background-color: var(--pv-bg-sub);
+      border-top: 1px solid var(--pv-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-8);
+      flex-wrap: wrap;
+      font-size: var(--pv-font-small);
+      color: var(--pv-text-sub);
+    }
+
+    .pv-footer-brand {
+      font-weight: 500;
+      color: var(--pv-text);
     }
 
     .pv-section {
@@ -1181,10 +1411,10 @@
       cursor: not-allowed;
     }
 
-    /* Preview Inputs */
+    /* Preview Inputs, Select, Checkbox & Switch */
     .pv-input-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--pv-space-sm);
     }
 
@@ -1196,11 +1426,12 @@
     }
 
     .pv-field-label {
-      font-size: 0.75rem;
-      color: var(--color-text-sub);
+      font-size: var(--pv-font-small);
+      color: var(--pv-text-sub);
     }
 
-    .pv-input {
+    .pv-input,
+    .pv-select {
       width: 100%;
       min-height: 36px;
       padding: 0 var(--space-12);
@@ -1219,19 +1450,113 @@
     }
 
     .pv-input:focus,
-    .pv-input.is-focus-sample {
+    .pv-input.is-focus-sample,
+    .pv-select:focus {
       border-color: var(--pv-text);
       box-shadow: 0 0 0 2px var(--pv-accent);
     }
 
-    .pv-input:disabled {
+    .pv-input:disabled,
+    .pv-select:disabled {
       background-color: var(--pv-bg-sub);
       border-color: var(--pv-line);
       color: var(--pv-disabled);
       cursor: not-allowed;
     }
 
-    /* Preview Badges & Card */
+    .pv-select-wrap {
+      position: relative;
+      display: block;
+    }
+
+    .pv-select {
+      appearance: none;
+      padding-right: 30px;
+      cursor: pointer;
+    }
+
+    .pv-select-icon {
+      position: absolute;
+      right: var(--space-8);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--pv-text-sub);
+      pointer-events: none;
+    }
+
+    .pv-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-12);
+      flex-wrap: wrap;
+      padding-top: var(--space-4);
+    }
+
+    .pv-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-8);
+      font-size: var(--pv-font-body);
+      color: var(--pv-text);
+      cursor: pointer;
+    }
+
+    .pv-checkbox {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--pv-accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .pv-switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-8);
+    }
+
+    .pv-switch-text {
+      font-size: var(--pv-font-body);
+      color: var(--pv-text);
+    }
+
+    .pv-switch {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      padding: 2px;
+      border: 1px solid var(--pv-line);
+      border-radius: 999px;
+      background-color: var(--pv-bg-sub);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .pv-switch[aria-checked="true"] {
+      background-color: var(--pv-accent);
+      border-color: var(--pv-accent);
+    }
+
+    .pv-switch-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: var(--pv-bg);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+      transition: transform 140ms ease;
+    }
+
+    .pv-switch[aria-checked="true"] .pv-switch-thumb {
+      background-color: var(--pv-accent-fg);
+      transform: translateX(16px);
+    }
+
+    /* Preview Badges, Card & Price Row */
     .pv-badges {
       display: flex;
       flex-wrap: wrap;
@@ -1279,7 +1604,7 @@
     }
 
     .pv-card-media {
-      height: 68px;
+      height: 64px;
       border-radius: var(--pv-radius-image);
       background: linear-gradient(135deg, var(--pv-bg-sub) 0%, var(--pv-line) 100%);
       display: flex;
@@ -1306,7 +1631,7 @@
       color: var(--pv-text-sub);
     }
 
-    .pv-card-foot {
+    .pv-price-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1316,12 +1641,23 @@
       flex-wrap: wrap;
     }
 
+    .pv-price-group {
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--space-4);
+    }
+
     .pv-card-price {
       font-family: var(--pv-font-family);
-      font-size: var(--pv-font-subtitle);
+      font-size: var(--pv-font-price);
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--pv-text);
+    }
+
+    .pv-price-unit {
+      font-size: var(--pv-font-small);
+      color: var(--pv-text-sub);
     }
 
     .pv-card-btn {
@@ -1330,7 +1666,14 @@
       font-size: var(--pv-font-small);
     }
 
-    /* Preview Typography Scale */
+    /* Preview Typography Scale (theme-aware background for dark presets) */
+    .pv-type-card {
+      background-color: var(--pv-bg);
+      border: 1px solid var(--pv-line);
+      border-radius: var(--radius-default);
+      padding: var(--space-12) var(--space-16);
+    }
+
     .pv-type-list {
       display: flex;
       flex-direction: column;
@@ -1343,7 +1686,7 @@
       justify-content: space-between;
       gap: var(--space-12);
       padding-bottom: var(--space-8);
-      border-bottom: 1px dashed var(--color-line);
+      border-bottom: 1px dashed var(--pv-line);
     }
 
     .pv-type-row:last-child {
@@ -1388,7 +1731,7 @@
     .pv-type-meta {
       font-family: var(--font-mono);
       font-size: 0.75rem;
-      color: var(--color-text-sub);
+      color: var(--pv-text-sub);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       flex-shrink: 0;
@@ -1646,6 +1989,13 @@
       gap: var(--space-12);
     }
 
+    .dialog-header-tools {
+      display: flex;
+      align-items: center;
+      gap: var(--space-8);
+      flex-shrink: 0;
+    }
+
     .dialog-title {
       margin: 0;
       font-size: 1rem;
@@ -1855,7 +2205,7 @@
     /* Responsive */
     @media (max-width: 1120px) {
       .workspace {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         padding: var(--space-16);
       }
 
@@ -1876,6 +2226,28 @@
     }
 
     @media (max-width: 720px) {
+      .preset-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-8);
+      }
+
+      .preset-bar-main {
+        flex: none;
+        width: 100%;
+      }
+
+      .preset-bar-right {
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-4);
+      }
+
+      .pv-nav-links {
+        display: none;
+      }
+
       .pv-input-grid {
         grid-template-columns: 1fr;
       }
@@ -2019,7 +2391,7 @@
     <div class="header-actions">
       <button type="button" id="btn-import" class="btn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        导入 JSON
+        导入 JSON / MD
       </button>
       <button type="button" id="btn-reset" class="btn btn-ghost">重置示例</button>
       <span class="header-divider" aria-hidden="true"></span>
@@ -2035,6 +2407,20 @@
   </header>
 
   <main class="workspace">
+    <!-- Brand Presets Bar -->
+    <section class="preset-bar" aria-label="品牌令牌预设">
+      <div class="preset-bar-main">
+        <span class="preset-label">品牌预设</span>
+        <div id="preset-list" class="preset-list" role="group" aria-label="切换品牌预设"></div>
+      </div>
+      <div class="preset-bar-right">
+        <button type="button" id="btn-download-preset" class="btn btn-sm">下载预设 JSON</button>
+        <span class="preset-attribution">
+          数据源自 <a href="https://github.com/VoltAgent/awesome-design-md" target="_blank" rel="noopener noreferrer">VoltAgent/awesome-design-md</a> (MIT) · 仅作设计参考，品牌视觉归原品牌所有
+        </span>
+      </div>
+    </section>
+
     <!-- Left Column: Token Editor -->
     <section class="editor-pane" aria-labelledby="editor-heading">
       <h2 id="editor-heading" class="visually-hidden">设计令牌列表</h2>
@@ -2134,71 +2520,122 @@
         <div id="panel-components" role="tabpanel" aria-labelledby="tab-components">
           <div class="pv-scroll">
             <div id="component-preview" class="pv-stage">
-              <section class="pv-section" aria-label="按钮预览">
-                <h3 class="pv-section-title">按钮</h3>
-                <div class="pv-btn-row">
-                  <button type="button" id="pv-btn-primary" class="pv-btn pv-btn-primary">主按钮</button>
-                  <button type="button" id="pv-btn-secondary" class="pv-btn pv-btn-secondary">次按钮</button>
-                  <button type="button" id="pv-btn-disabled" class="pv-btn" disabled>禁用按钮</button>
-                </div>
-              </section>
-
-              <section class="pv-section" aria-label="输入框预览">
-                <h3 class="pv-section-title">输入框</h3>
-                <div class="pv-input-grid">
-                  <label class="pv-field">
-                    <span class="pv-field-label">默认</span>
-                    <input type="text" class="pv-input" placeholder="输入内容" aria-label="默认输入框示例">
-                  </label>
-                  <label class="pv-field">
-                    <span class="pv-field-label">聚焦</span>
-                    <input type="text" class="pv-input is-focus-sample" value="示例文本" aria-label="聚焦输入框示例">
-                  </label>
-                  <label class="pv-field">
-                    <span class="pv-field-label">禁用</span>
-                    <input type="text" class="pv-input" value="不可编辑" disabled aria-label="禁用输入框示例">
-                  </label>
-                </div>
-              </section>
-
-              <section class="pv-section" aria-label="徽标与卡片预览">
-                <h3 class="pv-section-title">徽标与卡片</h3>
-                <div class="pv-badges">
-                  <span class="pv-badge pv-badge-neutral">默认标签</span>
-                  <span class="pv-badge pv-badge-accent">强调徽标</span>
-                  <span class="pv-badge pv-badge-dark">反色标签</span>
-                </div>
-                <article id="pv-card" class="pv-card">
-                  <div class="pv-card-media">
-                    <span class="pv-badge pv-badge-accent">NEW</span>
+              <div id="pv-site" class="pv-site" aria-label="实时令牌示例页面">
+                <!-- 1. Navbar -->
+                <div class="pv-nav">
+                  <span id="pv-brand-name" class="pv-nav-brand">Studio</span>
+                  <div class="pv-nav-links" aria-hidden="true">
+                    <span>产品</span>
+                    <span>规范</span>
+                    <span>定价</span>
                   </div>
-                  <h4 class="pv-card-title">基础卡片组件</h4>
-                  <p class="pv-card-desc">实时绑定背景、边框、圆角、间距与字号令牌。</p>
-                  <div class="pv-card-foot">
-                    <span class="pv-card-price">¥12,800</span>
-                    <button type="button" class="pv-btn pv-btn-primary pv-card-btn">操作</button>
-                  </div>
-                </article>
-              </section>
+                  <button type="button" class="pv-btn pv-btn-primary pv-nav-cta">开始</button>
+                </div>
 
+                <!-- 2. Hero -->
+                <div class="pv-hero">
+                  <span class="pv-badge pv-badge-neutral">W3C DTCG 2025.10</span>
+                  <h3 id="pv-type-title" class="pv-hero-title">设计令牌实时预览</h3>
+                  <p id="pv-type-body" class="pv-hero-sub">编辑左侧任意颜色、圆角、间距或字号，整页组件即时同步切换。</p>
+                  <div class="pv-btn-row">
+                    <button type="button" id="pv-btn-primary" class="pv-btn pv-btn-primary">主按钮</button>
+                    <button type="button" id="pv-btn-secondary" class="pv-btn pv-btn-secondary">次按钮</button>
+                    <button type="button" id="pv-btn-disabled" class="pv-btn" disabled>禁用按钮</button>
+                  </div>
+                </div>
+
+                <!-- 3. Product / Content Card + Badges + Price Row -->
+                <div class="pv-catalog">
+                  <div class="pv-badges">
+                    <span class="pv-badge pv-badge-neutral">默认标签</span>
+                    <span class="pv-badge pv-badge-accent">强调徽标</span>
+                    <span class="pv-badge pv-badge-dark">反色标签</span>
+                  </div>
+                  <article id="pv-card" class="pv-card">
+                    <div class="pv-card-media">
+                      <span class="pv-badge pv-badge-accent">NEW</span>
+                    </div>
+                    <h4 class="pv-card-title">模块化设计套件</h4>
+                    <p class="pv-card-desc">实时绑定背景、边框、圆角、间距与字号令牌。</p>
+                    <div class="pv-price-row">
+                      <div class="pv-price-group">
+                        <span class="pv-card-price">¥12,800</span>
+                        <span class="pv-price-unit">/ 席位</span>
+                      </div>
+                      <button type="button" class="pv-btn pv-btn-primary pv-card-btn">加入清单</button>
+                    </div>
+                  </article>
+                </div>
+
+                <!-- 4. Form -->
+                <div class="pv-form-block">
+                  <div class="pv-input-grid">
+                    <label class="pv-field">
+                      <span class="pv-field-label">默认</span>
+                      <input type="text" class="pv-input" placeholder="输入内容" aria-label="默认输入框示例">
+                    </label>
+                    <label class="pv-field">
+                      <span class="pv-field-label">聚焦</span>
+                      <input type="text" class="pv-input is-focus-sample" value="示例文本" aria-label="聚焦输入框示例">
+                    </label>
+                    <label class="pv-field">
+                      <span class="pv-field-label">禁用</span>
+                      <input type="text" class="pv-input" value="不可编辑" disabled aria-label="禁用输入框示例">
+                    </label>
+                    <label class="pv-field">
+                      <span class="pv-field-label">下拉</span>
+                      <span class="pv-select-wrap">
+                        <select class="pv-select" aria-label="下拉选择示例">
+                          <option value="standard">标准方案</option>
+                          <option value="team">团队方案</option>
+                          <option value="enterprise">企业方案</option>
+                        </select>
+                        <svg class="pv-select-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                      </span>
+                    </label>
+                  </div>
+                  <div class="pv-toggle-row">
+                    <label class="pv-check-label">
+                      <input type="checkbox" class="pv-checkbox" checked>
+                      <span>订阅更新通知</span>
+                    </label>
+                    <div class="pv-switch-wrap">
+                      <span class="pv-switch-text">自动同步</span>
+                      <button type="button" id="pv-switch" class="pv-switch" role="switch" aria-checked="true" aria-label="自动同步开关">
+                        <span class="pv-switch-thumb" aria-hidden="true"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 5. Footer -->
+                <div class="pv-footer">
+                  <span class="pv-footer-brand"><span id="pv-footer-brand">Studio</span> · © 2027</span>
+                  <span class="pv-footer-links" aria-hidden="true">文档 · 条款 · 隐私</span>
+                </div>
+              </div>
+
+              <!-- Token Reference Strips -->
               <section class="pv-section" aria-label="字阶预览">
                 <h3 class="pv-section-title">字阶</h3>
-                <div class="pv-type-list">
-                  <div class="pv-type-row">
-                    <span id="pv-type-title" class="pv-type-sample is-title">标题 Aa</span>
-                    <span id="pv-val-title" class="pv-type-meta">28px</span>
-                  </div>
-                  <div class="pv-type-row">
-                    <span id="pv-type-subtitle" class="pv-type-sample is-subtitle">次标题 Aa</span>
-                    <span id="pv-val-subtitle" class="pv-type-meta">20px</span>
-                  </div>
-                  <div class="pv-type-row">
-                    <span id="pv-type-body" class="pv-type-sample is-body">正文 Design Tokens</span>
-                    <span id="pv-val-body" class="pv-type-meta">14px</span>
-                  </div>
-                  <div class="pv-type-row">
-                    <span id="pv-type-small" class="pv-type-sample is-small">小字 · 辅助标注 1234</span>
-                    <span id="pv-val-small" class="pv-type-meta">12px</span>
+                <div class="pv-type-card">
+                  <div class="pv-type-list">
+                    <div class="pv-type-row">
+                      <span class="pv-type-sample is-title">标题 Aa</span>
+                      <span id="pv-val-title" class="pv-type-meta">28px</span>
+                    </div>
+                    <div class="pv-type-row">
+                      <span id="pv-type-subtitle" class="pv-type-sample is-subtitle">次标题 Aa</span>
+                      <span id="pv-val-subtitle" class="pv-type-meta">20px</span>
+                    </div>
+                    <div class="pv-type-row">
+                      <span class="pv-type-sample is-body">正文 Design Tokens</span>
+                      <span id="pv-val-body" class="pv-type-meta">14px</span>
+                    </div>
+                    <div class="pv-type-row">
+                      <span id="pv-type-small" class="pv-type-sample is-small">小字 · 辅助标注 1234</span>
+                      <span id="pv-val-small" class="pv-type-meta">12px</span>
+                    </div>
                   </div>
                 </div>
               </section>
@@ -2230,25 +2667,31 @@
     </aside>
   </main>
 
-  <!-- Import JSON Modal Dialog (native <dialog> with light-dismiss) -->
+  <!-- Import JSON / DESIGN.md Modal Dialog (native <dialog> with light-dismiss) -->
   <dialog id="import-dialog" closedby="any" aria-labelledby="import-dialog-title">
     <div class="dialog-header">
-      <h1 id="import-dialog-title" class="dialog-title">导入 JSON</h1>
-      <button type="button" id="btn-close-dialog" class="icon-btn" aria-label="关闭弹窗">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+      <h1 id="import-dialog-title" class="dialog-title">导入令牌</h1>
+      <div class="dialog-header-tools">
+        <div id="import-format-group" class="segmented" role="group" aria-label="导入格式">
+          <button type="button" id="import-fmt-json" class="seg-btn" aria-pressed="true">DTCG JSON</button>
+          <button type="button" id="import-fmt-md" class="seg-btn" aria-pressed="false">DESIGN.md</button>
+        </div>
+        <button type="button" id="btn-close-dialog" class="icon-btn" aria-label="关闭弹窗">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
     </div>
 
     <form id="import-form" method="dialog">
       <div class="dialog-body">
         <div id="import-dropzone" class="dropzone">
-          <span class="dropzone-title">选择或拖拽 .json 文件</span>
-          <label for="import-file" class="visually-hidden">选择 JSON 文件</label>
-          <input type="file" id="import-file" class="file-input" accept=".json,application/json">
+          <span class="dropzone-title">选择或拖拽 .json / .md 文件</span>
+          <label for="import-file" class="visually-hidden">选择令牌文件</label>
+          <input type="file" id="import-file" class="file-input" accept=".json,.md,.markdown,.txt,application/json,text/markdown">
         </div>
 
         <div class="field-block">
-          <label for="import-textarea" class="field-label">粘贴 JSON</label>
+          <label id="import-textarea-label" for="import-textarea" class="field-label">粘贴 JSON</label>
           <textarea
             id="import-textarea"
             class="import-textarea"
@@ -2343,6 +2786,189 @@
         { group: 'font', name: 'size-button', type: 'dimension', value: '15', unit: 'px' },
       ];
 
+      const makePresetTokens = ({ colors, radii, spacings, fontEn, fontJp, sizes }) => [
+        ...colors.map(([name, value]) => ({ group: 'color', name, type: 'color', value })),
+        ...radii.map(([name, value]) => ({ group: 'radius', name, type: 'dimension', value: String(value), unit: 'px' })),
+        ...spacings.map((v) => ({ group: 'spacing', name: String(v), type: 'dimension', value: String(v), unit: 'px' })),
+        { group: 'font', name: 'family-jp', type: 'fontFamily', value: fontJp },
+        { group: 'font', name: 'family-en', type: 'fontFamily', value: fontEn },
+        ...sizes.map(([name, value]) => ({ group: 'font', name, type: 'dimension', value: String(value), unit: 'px' })),
+      ];
+
+      // Curated from VoltAgent/awesome-design-md (MIT License) for design reference only.
+      // Brand visual identities remain the property of their respective owners.
+      const BRAND_PRESETS = [
+        { id: 'default', name: '默认', swatch: '#FF4D00', source: null, tokens: DEFAULT_TOKENS },
+        {
+          id: 'nike',
+          name: 'Nike',
+          swatch: '#111111',
+          source: 'design-md/nike/DESIGN.md',
+          tokens: makePresetTokens({
+            colors: [['bg', '#FFFFFF'], ['bg-sub', '#F5F5F5'], ['text', '#111111'], ['text-sub', '#707072'], ['line', '#E5E5E5'], ['accent', '#111111'], ['sale', '#D30005'], ['disabled', '#9E9EA0']],
+            radii: [['default', 18], ['image', 24]],
+            spacings: [4, 8, 12, 18, 24, 30, 48],
+            fontEn: 'Nike Futura ND',
+            fontJp: 'Helvetica Neue',
+            sizes: [['size-logo', 20], ['size-product-name', 32], ['size-price', 24], ['size-body', 16], ['size-small', 12], ['size-button', 16]],
+          }),
+        },
+        {
+          id: 'apple',
+          name: 'Apple',
+          swatch: '#0071E3',
+          source: 'design-md/apple/DESIGN.md',
+          tokens: makePresetTokens({
+            colors: [['bg', '#FFFFFF'], ['bg-sub', '#F5F5F7'], ['text', '#1D1D1F'], ['text-sub', '#7A7A7A'], ['line', '#E0E0E0'], ['accent', '#0071E3'], ['disabled', '#D2D2D7']],
+            radii: [['default', 8], ['image', 18]],
+            spacings: [4, 8, 12, 17, 24, 32, 48, 80],
+            fontEn: 'SF Pro Display',
+            fontJp: 'SF Pro Text',
+            sizes: [['size-logo', 21], ['size-product-name', 40], ['size-price', 24], ['size-body', 17], ['size-small', 14], ['size-button', 17]],
+          }),
+        },
+        {
+          id: 'linear',
+          name: 'Linear',
+          swatch: '#5E6AD2',
+          source: 'design-md/linear.app/DESIGN.md',
+          tokens: makePresetTokens({
+            colors: [['bg', '#010102'], ['bg-sub', '#0F1011'], ['text', '#F7F8F8'], ['text-sub', '#8A8F98'], ['line', '#23252A'], ['accent', '#5E6AD2'], ['disabled', '#62666D']],
+            radii: [['default', 6], ['image', 12]],
+            spacings: [4, 8, 12, 16, 24, 32, 48, 96],
+            fontEn: 'Linear Display',
+            fontJp: 'Inter',
+            sizes: [['size-logo', 20], ['size-product-name', 40], ['size-price', 22], ['size-body', 16], ['size-small', 12], ['size-button', 14]],
+          }),
+        },
+        {
+          id: 'vercel',
+          name: 'Vercel',
+          swatch: '#171717',
+          source: 'design-md/vercel/DESIGN.md',
+          tokens: makePresetTokens({
+            colors: [['bg', '#FFFFFF'], ['bg-sub', '#FAFAFA'], ['text', '#171717'], ['text-sub', '#4D4D4D'], ['line', '#EBEBEB'], ['accent', '#171717'], ['link', '#0070F3'], ['disabled', '#A1A1A1']],
+            radii: [['default', 6], ['image', 12]],
+            spacings: [4, 8, 12, 16, 24, 32, 48, 64],
+            fontEn: 'Geist',
+            fontJp: 'Inter',
+            sizes: [['size-logo', 20], ['size-product-name', 32], ['size-price', 24], ['size-body', 16], ['size-small', 12], ['size-button', 14]],
+          }),
+        },
+        {
+          id: 'stripe',
+          name: 'Stripe',
+          swatch: '#533AFD',
+          source: 'design-md/stripe/DESIGN.md',
+          tokens: makePresetTokens({
+            colors: [['bg', '#FFFFFF'], ['bg-sub', '#F6F9FC'], ['text', '#0D253D'], ['text-sub', '#64748D'], ['line', '#E3E8EE'], ['accent', '#533AFD'], ['disabled', '#A8C3DE']],
+            radii: [['default', 6], ['image', 12]],
+            spacings: [4, 8, 12, 16, 24, 32, 64],
+            fontEn: 'sohne-var',
+            fontJp: 'SF Pro Display',
+            sizes: [['size-logo', 20], ['size-product-name', 32], ['size-price', 22], ['size-body', 15], ['size-small', 14], ['size-button', 15]],
+          }),
+        },
+        {
+          id: 'notion',
+          name: 'Notion',
+          swatch: '#5645D4',
+          source: 'design-md/notion/DESIGN.md',
+          tokens: makePresetTokens({
+            colors: [['bg', '#FFFFFF'], ['bg-sub', '#F6F5F4'], ['text', '#1A1A1A'], ['text-sub', '#5D5B54'], ['line', '#E5E3DF'], ['accent', '#5645D4'], ['link', '#0075DE'], ['disabled', '#BBB8B1']],
+            radii: [['default', 8], ['image', 12]],
+            spacings: [4, 8, 12, 16, 24, 32, 48, 64],
+            fontEn: 'Notion Sans',
+            fontJp: 'Inter',
+            sizes: [['size-logo', 22], ['size-product-name', 36], ['size-price', 22], ['size-body', 16], ['size-small', 12], ['size-button', 15]],
+          }),
+        },
+        {
+          id: 'airbnb',
+          name: 'Airbnb',
+          swatch: '#FF385C',
+          source: 'design-md/airbnb/DESIGN.md',
+          tokens: makePresetTokens({
+            colors: [['bg', '#FFFFFF'], ['bg-sub', '#F7F7F7'], ['text', '#222222'], ['text-sub', '#6A6A6A'], ['line', '#DDDDDD'], ['accent', '#FF385C'], ['disabled', '#C1C1C1']],
+            radii: [['default', 8], ['image', 14]],
+            spacings: [4, 8, 12, 16, 24, 32, 48, 64],
+            fontEn: 'Airbnb Cereal VF',
+            fontJp: 'Circular',
+            sizes: [['size-logo', 20], ['size-product-name', 28], ['size-price', 22], ['size-body', 16], ['size-small', 14], ['size-button', 16]],
+          }),
+        },
+        {
+          id: 'spotify',
+          name: 'Spotify',
+          swatch: '#1ED760',
+          source: 'design-md/spotify/DESIGN.md',
+          tokens: makePresetTokens({
+            colors: [['bg', '#121212'], ['bg-sub', '#181818'], ['text', '#FFFFFF'], ['text-sub', '#B3B3B3'], ['line', '#272727'], ['accent', '#1ED760'], ['disabled', '#4D4D4D']],
+            radii: [['default', 24], ['image', 8]],
+            spacings: [4, 8, 12, 16, 20, 24, 32],
+            fontEn: 'SpotifyMixUI',
+            fontJp: 'CircularSp',
+            sizes: [['size-logo', 18], ['size-product-name', 24], ['size-price', 18], ['size-body', 14], ['size-small', 12], ['size-button', 14]],
+          }),
+        },
+        {
+          id: 'figma',
+          name: 'Figma',
+          swatch: '#FF3D8B',
+          source: 'design-md/figma/DESIGN.md',
+          tokens: makePresetTokens({
+            colors: [['bg', '#FFFFFF'], ['bg-sub', '#F7F7F5'], ['text', '#000000'], ['text-sub', '#6B6B6B'], ['line', '#E6E6E6'], ['accent', '#FF3D8B'], ['lilac', '#C5B0F4'], ['disabled', '#C9C9C4']],
+            radii: [['default', 8], ['image', 24]],
+            spacings: [4, 8, 12, 16, 24, 32, 48, 96],
+            fontEn: 'figmaSans',
+            fontJp: 'Inter',
+            sizes: [['size-logo', 20], ['size-product-name', 32], ['size-price', 24], ['size-body', 18], ['size-small', 14], ['size-button', 16]],
+          }),
+        },
+        {
+          id: 'shopify',
+          name: 'Shopify',
+          swatch: '#000000',
+          source: 'design-md/shopify/DESIGN.md',
+          tokens: makePresetTokens({
+            colors: [['bg', '#FFFFFF'], ['bg-sub', '#FBFBF5'], ['text', '#000000'], ['text-sub', '#52525B'], ['line', '#E4E4E7'], ['accent', '#000000'], ['aloe', '#C1FBD4'], ['disabled', '#A1A1AA']],
+            radii: [['default', 8], ['image', 12]],
+            spacings: [4, 8, 12, 16, 24, 32, 64],
+            fontEn: 'NeueHaasGrotesk Display',
+            fontJp: 'Inter',
+            sizes: [['size-logo', 20], ['size-product-name', 36], ['size-price', 24], ['size-body', 16], ['size-small', 14], ['size-button', 16]],
+          }),
+        },
+        {
+          id: 'starbucks',
+          name: 'Starbucks',
+          swatch: '#00754A',
+          source: 'design-md/starbucks/DESIGN.md',
+          tokens: makePresetTokens({
+            colors: [['bg', '#F2F0EB'], ['bg-sub', '#EDEBE9'], ['text', '#1E3932'], ['text-sub', '#33433D'], ['line', '#D4E9E2'], ['accent', '#00754A'], ['brand-green', '#006241'], ['disabled', '#A8B3AE']],
+            radii: [['default', 24], ['image', 12]],
+            spacings: [4, 8, 16, 24, 32, 40, 48, 56],
+            fontEn: 'SoDoSans',
+            fontJp: 'Helvetica Neue',
+            sizes: [['size-logo', 20], ['size-product-name', 28], ['size-price', 20], ['size-body', 16], ['size-small', 13], ['size-button', 15]],
+          }),
+        },
+        {
+          id: 'ysl',
+          name: 'Saint Laurent',
+          swatch: '#000000',
+          source: 'design-md/ysl/DESIGN.md',
+          tokens: makePresetTokens({
+            colors: [['bg', '#FFFFFF'], ['bg-sub', '#F8F7F5'], ['text', '#000000'], ['text-sub', '#999999'], ['line', '#000000'], ['accent', '#000000'], ['disabled', '#999999']],
+            radii: [['default', 0], ['image', 0]],
+            spacings: [4, 8, 12, 16, 24, 32, 40, 80],
+            fontEn: 'Helvetica_Reg',
+            fontJp: 'Helvetica Neue',
+            sizes: [['size-logo', 12], ['size-product-name', 12], ['size-price', 12], ['size-body', 12], ['size-small', 12], ['size-button', 12]],
+          }),
+        },
+      ];
+
       const TYPE_OPTIONS = [
         { value: 'color', label: 'color' },
         { value: 'dimension', label: 'dimension' },
@@ -2365,15 +2991,19 @@
       let nextId = 1;
       const state = {
         tokens: [],
+        activePreset: null,
         activeGroup: 'ALL',
         search: '',
         minified: false,
         activePreviewTab: 'components',
+        importFormat: 'json',
         undoSnapshot: null,
       };
 
       // DOM refs
       const els = {
+        presetList: document.getElementById('preset-list'),
+        btnDownloadPreset: document.getElementById('btn-download-preset'),
         filterTabs: document.getElementById('filter-tabs'),
         searchInput: document.getElementById('token-search'),
         btnClearSearch: document.getElementById('btn-clear-search'),
@@ -2390,6 +3020,9 @@
         jsonFormatGroup: document.getElementById('json-format-group'),
         btnTogglePreview: document.getElementById('btn-toggle-preview'),
         componentPreview: document.getElementById('component-preview'),
+        pvBrandName: document.getElementById('pv-brand-name'),
+        pvFooterBrand: document.getElementById('pv-footer-brand'),
+        pvSwitch: document.getElementById('pv-switch'),
         pvValTitle: document.getElementById('pv-val-title'),
         pvValSubtitle: document.getElementById('pv-val-subtitle'),
         pvValBody: document.getElementById('pv-val-body'),
@@ -2399,6 +3032,9 @@
         pvRadii: document.getElementById('pv-radii'),
         jsonPreview: document.getElementById('json-preview'),
         previewMeta: document.getElementById('preview-meta'),
+        importFmtJson: document.getElementById('import-fmt-json'),
+        importFmtMd: document.getElementById('import-fmt-md'),
+        importTextareaLabel: document.getElementById('import-textarea-label'),
         previewWarning: document.getElementById('preview-warning'),
         previewWarningText: document.getElementById('preview-warning-text'),
         btnAddTop: document.getElementById('btn-add-top'),
@@ -3284,6 +3920,7 @@
         els.btnReset.disabled = isAtDefaultTokens();
         els.btnCopy.disabled = exportedCount === 0;
         els.btnDownload.disabled = exportedCount === 0;
+        if (els.btnDownloadPreset) els.btnDownloadPreset.disabled = exportedCount === 0;
         els.btnClearSearch.hidden = state.search.length === 0;
       }
 
@@ -3518,7 +4155,9 @@
         const fontJp = pickFont(['font.family-jp', 'font.cjk', 'font.family-cjk'], ['family-jp', 'cjk'], 'Noto Sans JP');
         const fontStack = `"${fontEn}", "${fontJp}", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
 
+        const fontLogo = pickDim(['font.size-logo', 'font.size-brand', 'font.size-heading-md'], ['size-logo', 'size-brand'], 12, 32, '20px');
         const fontTitle = pickDim(['font.size-product-name', 'font.size-title', 'font.size-heading', 'font.size-h1', 'font.size-logo'], ['size-product-name', 'size-title', 'size-heading'], 12, 56, '28px');
+        const fontPrice = pickDim(['font.size-price', 'font.size-subtitle', 'font.size-logo', 'font.size-h2'], ['size-price', 'size-subtitle'], 12, 40, '24px');
         const fontSubtitle = pickDim(['font.size-price', 'font.size-logo', 'font.size-subtitle', 'font.size-h2'], ['size-price', 'size-logo', 'size-subtitle'], 12, 40, '20px');
         const fontBody = pickDim(['font.size-body', 'font.size-base', 'font.size-text'], ['size-body', 'size-base'], 10, 28, '14px');
         const fontSmall = pickDim(['font.size-small', 'font.size-caption', 'font.size-xs'], ['size-small', 'size-caption'], 9, 22, '12px');
@@ -3539,7 +4178,9 @@
           spaceMd,
           spaceLg,
           fontStack,
+          fontLogo,
           fontTitle,
+          fontPrice,
           fontSubtitle,
           fontBody,
           fontSmall,
@@ -3567,11 +4208,18 @@
         s.setProperty('--pv-space-md', t.spaceMd.css);
         s.setProperty('--pv-space-lg', t.spaceLg.css);
         s.setProperty('--pv-font-family', t.fontStack);
+        s.setProperty('--pv-font-logo', t.fontLogo.css);
         s.setProperty('--pv-font-title', t.fontTitle.css);
+        s.setProperty('--pv-font-price', t.fontPrice.css);
         s.setProperty('--pv-font-subtitle', t.fontSubtitle.css);
         s.setProperty('--pv-font-body', t.fontBody.css);
         s.setProperty('--pv-font-small', t.fontSmall.css);
         s.setProperty('--pv-font-button', t.fontButton.css);
+
+        const activeBrandObj = BRAND_PRESETS.find((p) => p.id === state.activePreset);
+        const displayBrand = activeBrandObj && activeBrandObj.id !== 'default' ? activeBrandObj.name : 'Studio';
+        els.pvBrandName.textContent = displayBrand;
+        els.pvFooterBrand.textContent = displayBrand;
 
         els.pvValTitle.textContent = t.fontTitle.label;
         els.pvValSubtitle.textContent = t.fontSubtitle.label;
@@ -3709,8 +4357,55 @@
       }
 
       function onTokensMutated() {
+        if (state.activePreset !== null) {
+          state.activePreset = null;
+          renderPresetBar();
+        }
         saveTokens();
         renderPreview();
+      }
+
+      // ---------- Brand Presets ----------
+
+      function renderPresetBar() {
+        if (!els.presetList) return;
+        const frag = document.createDocumentFragment();
+        for (const preset of BRAND_PRESETS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-chip';
+          btn.dataset.preset = preset.id;
+          btn.setAttribute('aria-pressed', String(state.activePreset === preset.id));
+
+          const dot = document.createElement('span');
+          dot.className = 'preset-dot';
+          dot.style.backgroundColor = preset.swatch;
+          dot.setAttribute('aria-hidden', 'true');
+
+          const label = document.createElement('span');
+          label.textContent = preset.name;
+
+          btn.append(dot, label);
+          btn.addEventListener('click', () => applyBrandPreset(preset.id));
+          frag.appendChild(btn);
+        }
+        els.presetList.replaceChildren(frag);
+      }
+
+      function applyBrandPreset(presetId) {
+        const preset = BRAND_PRESETS.find((p) => p.id === presetId);
+        if (!preset) return;
+        state.undoSnapshot = state.tokens.map((t) => ({ ...t }));
+        state.tokens = preset.tokens.map((t) => createToken(t));
+        state.activePreset = preset.id;
+        state.activeGroup = 'ALL';
+        state.search = '';
+        els.searchInput.value = '';
+        saveTokens();
+        renderPresetBar();
+        renderFilterTabs();
+        renderTokenList();
+        showToast(`已载入 ${preset.name} 预设`, true);
       }
 
       // ---------- Token CRUD ----------
@@ -3736,11 +4431,13 @@
 
         const newTok = createToken({ group, name: candidate, type, value, unit: 'px' });
         state.tokens.push(newTok);
+        state.activePreset = null;
         if (state.search.trim()) {
           state.search = '';
           els.searchInput.value = '';
         }
         saveTokens();
+        renderPresetBar();
         renderFilterTabs();
         renderTokenList(newTok.id);
 
@@ -3779,7 +4476,9 @@
           unit: src.unit,
         });
         state.tokens.splice(index + 1, 0, copy);
+        state.activePreset = null;
         saveTokens();
+        renderPresetBar();
         renderFilterTabs();
         renderTokenList(copy.id);
 
@@ -3800,7 +4499,9 @@
         const removed = state.tokens[index];
         state.undoSnapshot = state.tokens.map((t) => ({ ...t }));
         state.tokens.splice(index, 1);
+        state.activePreset = null;
         saveTokens();
+        renderPresetBar();
         renderFilterTabs();
         renderTokenList();
         showToast(`已删除「${removed.group ? removed.group + '.' : ''}${removed.name || '未命名'}」`, true);
@@ -3810,10 +4511,12 @@
         if (isAtDefaultTokens()) return;
         state.undoSnapshot = state.tokens.map((t) => ({ ...t }));
         state.tokens = cloneDefaults();
+        state.activePreset = 'default';
         state.activeGroup = 'ALL';
         state.search = '';
         els.searchInput.value = '';
         saveTokens();
+        renderPresetBar();
         renderFilterTabs();
         renderTokenList();
         showToast('已恢复默认示例（26 项）', true);
@@ -3823,7 +4526,9 @@
         if (!state.undoSnapshot) return;
         state.tokens = state.undoSnapshot.map((t) => ({ ...t }));
         state.undoSnapshot = null;
+        state.activePreset = isAtDefaultTokens() ? 'default' : null;
         saveTokens();
+        renderPresetBar();
         renderFilterTabs();
         renderTokenList();
         showToast('已撤销');
@@ -3881,16 +4586,18 @@
       function downloadJson() {
         const { jsonText, exportedCount } = buildDtcgOutput();
         if (exportedCount === 0) return;
+        const slug = state.activePreset && state.activePreset !== 'default' ? `-${state.activePreset}` : '';
+        const filename = `figma-tokens${slug}.json`;
         const blob = new Blob([jsonText + '\n'], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'figma-tokens.json';
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('已下载 figma-tokens.json');
+        showToast(`已下载 ${filename}`);
       }
 
       // ---------- Toast ----------
@@ -3915,7 +4622,319 @@
         }, allowUndo ? 4500 : 2400);
       }
 
+      // ---------- DESIGN.md Import Parser ----------
+
+      function parseDesignMd(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) throw new Error('内容为空。');
+
+        const colorMap = new Map(); // normalized key -> hex
+        const extraColors = [];
+        const seenExtra = new Set();
+        const radiiRaw = [];
+        const spacingRaw = [];
+        const fontFamilies = [];
+        const fontSizes = new Map(); // role -> numeric px
+
+        const pushUniqueFont = (raw) => {
+          const first = String(raw || '').split(',')[0].replace(/["'`]/g, '').trim();
+          if (!first || first.length > 48) return;
+          if (/^(sans-serif|serif|monospace|system-ui|-apple-system|blinkmacsystemfont|ui-monospace|inherit)$/i.test(first)) return;
+          if (!fontFamilies.some((f) => f.toLowerCase() === first.toLowerCase())) {
+            fontFamilies.push(first);
+          }
+        };
+
+        const assignColor = (rawKey, rawHex) => {
+          const hex = normalizeHex(rawHex, true);
+          if (!hex) return;
+          const k = String(rawKey || '').toLowerCase().trim();
+          if (!k) {
+            if (!seenExtra.has(hex)) {
+              seenExtra.add(hex);
+              extraColors.push({ name: `color-${extraColors.length + 1}`, hex });
+            }
+            return;
+          }
+          if (/^(bg|canvas|background|page-bg)$/.test(k) && !colorMap.has('bg')) colorMap.set('bg', hex);
+          else if (/^(bg-sub|surface|surface-1|surface-soft|canvas-soft|soft-cloud|packshot|card-bg|canvas-parchment|canvas-cream)$/.test(k) && !colorMap.has('bg-sub')) colorMap.set('bg-sub', hex);
+          else if (/^(text|ink|foreground|body|charcoal)$/.test(k) && !colorMap.has('text')) colorMap.set('text', hex);
+          else if (/^(text-sub|text-secondary|muted|mute|ink-muted|ink-subtle|slate|steel|ash|body-muted)$/.test(k) && !colorMap.has('text-sub')) colorMap.set('text-sub', hex);
+          else if (/^(line|hairline|border|divider|hairline-soft|hairline-light)$/.test(k) && !colorMap.has('line')) colorMap.set('line', hex);
+          else if (/^(accent|primary|brand|brand-green|accent-color)$/.test(k) && !colorMap.has('accent')) colorMap.set('accent', hex);
+          else if (/^(disabled|stone|hairline-strong|border-strong|on-dark-muted)$/.test(k) && !colorMap.has('disabled')) colorMap.set('disabled', hex);
+          else {
+            const safeName = k.replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+            if (safeName && !seenExtra.has(hex) && extraColors.length < 6) {
+              seenExtra.add(hex);
+              extraColors.push({ name: safeName, hex });
+            }
+          }
+        };
+
+        const parsePx = (raw) => {
+          const m = String(raw || '').match(/(\d+(?:\.\d+)?)\s*(px|rem)?/i);
+          if (!m) return null;
+          const n = parseFloat(m[1]);
+          if (!Number.isFinite(n)) return null;
+          return m[2] && m[2].toLowerCase() === 'rem' ? Math.round(n * 16) : n;
+        };
+
+        const assignFontSize = (roleRaw, valRaw) => {
+          const px = parsePx(valRaw);
+          if (px === null || px < 8 || px > 120) return;
+          const r = String(roleRaw || '').toLowerCase();
+          if (/(hero|display-lg|display-md|heading-1|heading-2|heading-xl|product-name|headline|title)/.test(r) && !fontSizes.has('size-product-name')) {
+            fontSizes.set('size-product-name', px);
+          } else if (/(price|heading-3|heading-lg|lead|subhead|subtitle)/.test(r) && !fontSizes.has('size-price')) {
+            fontSizes.set('size-price', px);
+          } else if (/(logo|heading-md|tagline)/.test(r) && !fontSizes.has('size-logo')) {
+            fontSizes.set('size-logo', px);
+          } else if (/(body-md|body-sm|body|paragraph|base|text)/.test(r) && !fontSizes.has('size-body')) {
+            fontSizes.set('size-body', px);
+          } else if (/(caption|small|xs|label|meta|tag)/.test(r) && !fontSizes.has('size-small')) {
+            fontSizes.set('size-small', px);
+          } else if (/(button|btn|cta)/.test(r) && !fontSizes.has('size-button')) {
+            fontSizes.set('size-button', px);
+          }
+        };
+
+        // 1. Parse YAML frontmatter if present
+        let bodyText = text;
+        if (text.startsWith('---')) {
+          const endIdx = text.indexOf('\n---', 3);
+          if (endIdx !== -1) {
+            const fm = text.slice(3, endIdx);
+            bodyText = text.slice(endIdx + 4);
+            let section = '';
+            let subKey = '';
+            for (const rawLine of fm.split(/\r?\n/)) {
+              if (/^\s*#/.test(rawLine) || !rawLine.trim()) continue;
+              const topMatch = rawLine.match(/^([a-zA-Z0-9_-]+):\s*$/);
+              if (topMatch) {
+                section = topMatch[1].toLowerCase();
+                subKey = '';
+                continue;
+              }
+              if (section === 'colors') {
+                const cm = rawLine.match(/^\s+([a-zA-Z0-9_-]+):\s*["']?(#[0-9a-fA-F]{3,6})["']?/);
+                if (cm) assignColor(cm[1], cm[2]);
+              } else if (section === 'rounded' || section === 'radius' || section === 'radii') {
+                const rm = rawLine.match(/^\s+([a-zA-Z0-9_-]+):\s*["']?([0-9.]+(?:px|rem)?)["']?/i);
+                if (rm) {
+                  const px = parsePx(rm[2]);
+                  if (px !== null && px >= 0 && px <= 9999) radiiRaw.push({ name: rm[1].toLowerCase(), px });
+                }
+              } else if (section === 'spacing' || section === 'space') {
+                const sm = rawLine.match(/^\s+([a-zA-Z0-9_-]+):\s*["']?([0-9.]+(?:px|rem)?)["']?/i);
+                if (sm) {
+                  const px = parsePx(sm[2]);
+                  if (px !== null && px > 0 && px <= 240) spacingRaw.push(px);
+                }
+              } else if (section === 'typography' || section === 'font' || section === 'fonts') {
+                const roleMatch = rawLine.match(/^  ([a-zA-Z0-9_-]+):\s*$/);
+                if (roleMatch) {
+                  subKey = roleMatch[1];
+                } else {
+                  const fmFont = rawLine.match(/fontFamily:\s*["']?([^"'\n]+)["']?/i);
+                  if (fmFont) pushUniqueFont(fmFont[1]);
+                  const fmSize = rawLine.match(/fontSize:\s*["']?([0-9.]+(?:px|rem)?)["']?/i);
+                  if (fmSize) assignFontSize(subKey, fmSize[1]);
+                }
+              }
+            }
+          }
+        }
+
+        // 2. Fallback / supplemental parsing from Markdown prose, bullets, and tables
+        for (const line of bodyText.split(/\r?\n/)) {
+          const trimmed = line.trim();
+          if (!trimmed) continue;
+
+          // Named hex color in tables / bullets / CSS vars
+          const kvHexRe = /(?:`?--?([a-zA-Z0-9_-]+)`?|\*\*([^*]+)\*\*|([a-zA-Z][a-zA-Z0-9_-]{1,20}))\s*[:|—–(-]+\s*[`'"]?(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})(?![0-9a-fA-F])/g;
+          let m;
+          let matchedNamed = false;
+          while ((m = kvHexRe.exec(trimmed)) !== null) {
+            matchedNamed = true;
+            assignColor(m[1] || m[2] || m[3], m[4]);
+          }
+          if (!matchedNamed) {
+            const plainHexes = trimmed.match(/#[0-9a-fA-F]{6}\b/g);
+            if (plainHexes) {
+              for (const h of plainHexes) assignColor('', h);
+            }
+          }
+
+          // Font names
+          const fontLine = trimmed.match(/(?:font-family|fontFamily|字体|primary\s+font|typeface)\s*[:|：]\s*`?([^|;\n`]+)/i);
+          if (fontLine) pushUniqueFont(fontLine[1]);
+          else if (/Inter|Noto Sans JP|SF Pro|Geist|Roboto|Helvetica|Circular|Notion Sans|SoDoSans|Airbnb Cereal/i.test(trimmed)) {
+            const known = trimmed.match(/\b(Inter|Noto Sans JP|SF Pro Display|SF Pro Text|Geist|Roboto|Helvetica Neue|Helvetica|CircularSp|Notion Sans|SoDoSans|Airbnb Cereal VF|Linear Display)\b/i);
+            if (known) pushUniqueFont(known[1]);
+          }
+
+          // Radii mentions
+          if (/radius|rounded|圆角/i.test(trimmed)) {
+            const rm = trimmed.match(/([0-9]+(?:\.[0-9]+)?)\s*px/gi);
+            if (rm) {
+              for (const tok of rm) {
+                const px = parsePx(tok);
+                if (px !== null && px >= 0 && px <= 9999) radiiRaw.push({ name: '', px });
+              }
+            }
+          }
+
+          // Spacing mentions
+          if (/spacing|space|gap|padding|间距/i.test(trimmed)) {
+            const sm = trimmed.match(/([0-9]+(?:\.[0-9]+)?)\s*px/gi);
+            if (sm) {
+              for (const tok of sm) {
+                const px = parsePx(tok);
+                if (px !== null && px >= 2 && px <= 160) spacingRaw.push(px);
+              }
+            }
+          }
+
+          // Font sizes inside table rows or labels
+          if (/px\b/i.test(trimmed) && /(size|font|heading|title|hero|body|small|caption|button|price|logo|标题|正文|小字|字号)/i.test(trimmed)) {
+            const sizeMatch = trimmed.match(/([0-9]+(?:\.[0-9]+)?)\s*px/i);
+            if (sizeMatch) assignFontSize(trimmed, sizeMatch[0]);
+          }
+        }
+
+        const totalDetected =
+          colorMap.size + extraColors.length + fontFamilies.length + radiiRaw.length + spacingRaw.length + fontSizes.size;
+        if (totalDetected === 0) {
+          throw new Error('未检测到可解析的颜色、字体或尺寸令牌。');
+        }
+
+        const tokens = [];
+        const fallbacksUsed = [];
+
+        // Core color slots with safe fallbacks
+        const defaultColors = [
+          ['bg', '#FFFFFF'],
+          ['bg-sub', '#F4F4F2'],
+          ['text', '#111111'],
+          ['text-sub', '#6B6B6B'],
+          ['line', '#E5E5E0'],
+          ['accent', '#FF4D00'],
+          ['disabled', '#C9C9C4'],
+        ];
+        let colorIdx = 0;
+        const missingColors = [];
+        for (const [key, fallbackHex] of defaultColors) {
+          let hex = colorMap.get(key);
+          if (!hex && colorIdx < extraColors.length) {
+            // Only fill accent from unlabeled extra colors if accent wasn't found
+            if (key === 'accent') {
+              hex = extraColors[colorIdx].hex;
+              colorIdx++;
+            }
+          }
+          if (!hex) {
+            hex = fallbackHex;
+            missingColors.push(`color.${key}`);
+          }
+          tokens.push(createToken({ group: 'color', name: key, type: 'color', value: hex }));
+        }
+        if (missingColors.length > 0 && colorMap.size + extraColors.length > 0) {
+          fallbacksUsed.push(`未匹配色槽 ${missingColors.length} 项`);
+        } else if (colorMap.size + extraColors.length === 0) {
+          fallbacksUsed.push('颜色');
+        }
+
+        const usedCoreHexes = new Set(tokens.map((t) => t.value));
+        let addedExtra = 0;
+        for (const ec of extraColors) {
+          if (usedCoreHexes.has(ec.hex) || addedExtra >= 4) continue;
+          if (!tokens.some((t) => t.group === 'color' && t.name === ec.name)) {
+            tokens.push(createToken({ group: 'color', name: ec.name, type: 'color', value: ec.hex }));
+            usedCoreHexes.add(ec.hex);
+            addedExtra++;
+          }
+        }
+
+        // Radii
+        const nonPillRadii = radiiRaw.filter((r) => r.px < 100);
+        const rList = nonPillRadii.length > 0 ? nonPillRadii : radiiRaw;
+        if (rList.length > 0) {
+          const defR = rList.find((r) => /default|sm|md|base/.test(r.name)) || rList[0];
+          const imgR = rList.find((r) => /image|lg|card|xl/.test(r.name)) || rList.find((r) => r.px !== defR.px) || defR;
+          tokens.push(createToken({ group: 'radius', name: 'default', type: 'dimension', value: String(Math.min(48, Math.round(defR.px))), unit: 'px' }));
+          tokens.push(createToken({ group: 'radius', name: 'image', type: 'dimension', value: String(Math.min(48, Math.round(imgR.px))), unit: 'px' }));
+        } else {
+          tokens.push(createToken({ group: 'radius', name: 'default', type: 'dimension', value: '4', unit: 'px' }));
+          tokens.push(createToken({ group: 'radius', name: 'image', type: 'dimension', value: '8', unit: 'px' }));
+          fallbacksUsed.push('圆角');
+        }
+
+        // Spacing
+        const uniqSpacings = [...new Set(spacingRaw.map((n) => Math.round(n)))].filter((n) => n >= 2 && n <= 160).sort((a, b) => a - b).slice(0, 9);
+        if (uniqSpacings.length > 0) {
+          for (const sp of uniqSpacings) {
+            tokens.push(createToken({ group: 'spacing', name: String(sp), type: 'dimension', value: String(sp), unit: 'px' }));
+          }
+        } else {
+          for (const sp of [4, 8, 12, 16, 24, 32, 48]) {
+            tokens.push(createToken({ group: 'spacing', name: String(sp), type: 'dimension', value: String(sp), unit: 'px' }));
+          }
+          fallbacksUsed.push('间距');
+        }
+
+        // Fonts
+        if (fontFamilies.length > 0) {
+          const enFont = fontFamilies.find((f) => !/Noto Sans JP|Hiragino|Meiryo|PingFang/i.test(f)) || fontFamilies[0];
+          const jpFont = fontFamilies.find((f) => /Noto Sans JP|Hiragino|Meiryo|PingFang/i.test(f)) || 'Noto Sans JP';
+          tokens.push(createToken({ group: 'font', name: 'family-jp', type: 'fontFamily', value: jpFont }));
+          tokens.push(createToken({ group: 'font', name: 'family-en', type: 'fontFamily', value: enFont }));
+        } else {
+          tokens.push(createToken({ group: 'font', name: 'family-jp', type: 'fontFamily', value: 'Noto Sans JP' }));
+          tokens.push(createToken({ group: 'font', name: 'family-en', type: 'fontFamily', value: 'Inter' }));
+          fallbacksUsed.push('字体');
+        }
+
+        const defaultSizes = [
+          ['size-logo', 20],
+          ['size-product-name', 28],
+          ['size-price', 24],
+          ['size-body', 14],
+          ['size-small', 12],
+          ['size-button', 15],
+        ];
+        if (fontSizes.size === 0) {
+          fallbacksUsed.push('字号');
+        }
+        for (const [k, fb] of defaultSizes) {
+          tokens.push(createToken({ group: 'font', name: k, type: 'dimension', value: String(fontSizes.get(k) || fb), unit: 'px' }));
+        }
+
+        return {
+          tokens,
+          summary: {
+            colors: colorMap.size + extraColors.length,
+            fonts: fontFamilies.length,
+            radii: radiiRaw.length,
+            spacings: uniqSpacings.length,
+            fontSizes: fontSizes.size,
+            fallbacksUsed,
+          },
+        };
+      }
+
       // ---------- Import Modal ----------
+
+      function setImportFormat(fmt) {
+        const isMd = fmt === 'md';
+        state.importFormat = isMd ? 'md' : 'json';
+        els.importFmtJson.setAttribute('aria-pressed', String(!isMd));
+        els.importFmtMd.setAttribute('aria-pressed', String(isMd));
+        els.importTextareaLabel.textContent = isMd ? '粘贴 DESIGN.md' : '粘贴 JSON';
+        els.importTextarea.placeholder = isMd
+          ? '---\ncolors:\n  primary: "#533AFD"\n  canvas: "#FFFFFF"\n  ink: "#0D253D"\nrounded:\n  sm: 6px\nspacing:\n  sm: 8px\n  md: 16px\n---'
+          : '{\n  "color": {\n    "accent": {\n      "$type": "color",\n      "$value": {\n        "colorSpace": "srgb",\n        "components": [1, 0.302, 0],\n        "alpha": 1,\n        "hex": "#FF4D00"\n      }\n    }\n  }\n}';
+      }
 
       function validateImportInput() {
         const text = els.importTextarea.value.trim();
@@ -3927,7 +4946,34 @@
           els.btnConfirmImport.disabled = true;
           return null;
         }
+
+        // Auto-detect DESIGN.md when JSON mode is selected and content is clearly Markdown/YAML
+        if (state.importFormat === 'json' && !text.startsWith('{') && !text.startsWith('[')) {
+          if (text.startsWith('---') || /^#|#[0-9a-fA-F]{3,6}\b/m.test(text)) {
+            setImportFormat('md');
+          }
+        }
+
         try {
+          if (state.importFormat === 'md') {
+            const { tokens, summary } = parseDesignMd(text);
+            const parts = [
+              `色 ${summary.colors}`,
+              `字 ${summary.fonts}`,
+              `圆角 ${summary.radii}`,
+              `间距 ${summary.spacings}`,
+            ];
+            const fbNote = summary.fallbacksUsed.length > 0
+              ? `；${summary.fallbacksUsed.join('、')}已用回退值`
+              : '';
+            els.importStatus.textContent = `解析成功（DESIGN.md）：生成 ${tokens.length} 项（${parts.join(' / ')}）${fbNote}`;
+            els.importStatus.className = 'import-status is-ok';
+            els.importTextarea.setAttribute('aria-invalid', 'false');
+            els.importTextarea.setAttribute('aria-describedby', 'import-status');
+            els.btnConfirmImport.disabled = false;
+            return tokens;
+          }
+
           const parsed = parseDtcgJson(text);
           const groups = new Set(parsed.map((t) => t.group));
           els.importStatus.textContent = `解析成功：${parsed.length} 项令牌 · ${groups.size} 个分组`;
@@ -3948,6 +4994,12 @@
 
       function readJsonFile(file) {
         if (!file) return;
+        const lowerName = String(file.name || '').toLowerCase();
+        if (lowerName.endsWith('.md') || lowerName.endsWith('.markdown')) {
+          setImportFormat('md');
+        } else if (lowerName.endsWith('.json')) {
+          setImportFormat('json');
+        }
         const reader = new FileReader();
         reader.onload = () => {
           els.importTextarea.value = String(reader.result || '');
@@ -3970,6 +5022,7 @@
         els.importTextarea.setAttribute('aria-invalid', 'false');
         els.importTextarea.removeAttribute('aria-describedby');
         els.btnConfirmImport.disabled = true;
+        setImportFormat('json');
         els.importDialog.showModal();
       }
 
@@ -4090,10 +5143,12 @@
         } else {
           state.tokens = imported;
         }
+        state.activePreset = null;
         state.activeGroup = 'ALL';
         state.search = '';
         els.searchInput.value = '';
         saveTokens();
+        renderPresetBar();
         renderFilterTabs();
         renderTokenList();
         els.importDialog.close();
@@ -4150,8 +5205,31 @@
         els.btnTogglePreview.setAttribute('aria-label', collapsed ? '展开预览' : '收起预览');
       });
 
+      // Interactive switch inside mini webpage form
+      els.pvSwitch.addEventListener('click', () => {
+        const next = els.pvSwitch.getAttribute('aria-checked') !== 'true';
+        els.pvSwitch.setAttribute('aria-checked', String(next));
+      });
+
+      // Brand preset download button
+      els.btnDownloadPreset.addEventListener('click', downloadJson);
+
+      // Import format toggle buttons
+      els.importFmtJson.addEventListener('click', () => {
+        setImportFormat('json');
+        validateImportInput();
+      });
+      els.importFmtMd.addEventListener('click', () => {
+        setImportFormat('md');
+        validateImportInput();
+      });
+
       // ---------- Init ----------
       state.tokens = loadInitialTokens();
+      if (isAtDefaultTokens()) {
+        state.activePreset = 'default';
+      }
+      renderPresetBar();
       setPreviewTab('components');
       renderFilterTabs();
       renderTokenList();
