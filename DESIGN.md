@@ -42,13 +42,13 @@
 | `--color-warn-ink` | `#9A5B00` | 空名称、重复路径、路径冲突提示文本 |
 | `--color-warn-bg` | `#FFF8EB` | 警告行与预览区顶部警告条底色 |
 | `--color-warn-border` | `#EBD0A4` | 警告条边框 |
-| `--color-ok-ink` | `#1B5E3F` | 导入 JSON 解析成功提示文本 |
+| `--color-ok-ink` | `#1B5E3F` | 导入解析成功提示文本（JSON / DESIGN.md / HTML / CSS） |
 
 ### 2.3 Accent Budget（强调色配额）
 
 活力橙 `#FF4D00` **仅允许**出现在以下 4 处：
 
-1. **主操作 CTA**：顶部栏 `复制 JSON` 与导入弹窗 `确认导入`（同一视图同时最多一个主 CTA）。
+1. **主操作 CTA**：顶部栏 `Copy JSON`（`复制 JSON`）、导入弹窗 `Confirm import`（`确认导入`）与网页提取弹窗 `Extract tokens`（`提取令牌`）（同一视图同时最多一个主 CTA）。
 2. **键盘焦点环**：`:focus-visible` 的 `2px solid var(--color-accent)` 轮廓。
 3. **品牌标识**：左上角 24×24 图形标右下角单个方块。
 4. **拖拽激活态**：导入区 `.dropzone.is-dragover` 的边框提示。
@@ -131,21 +131,21 @@
 
 | Component | Default | Hover | Focus / Focus-Visible | Active | Disabled | Invalid / Warning |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Accent Button** (`复制 JSON`, `确认导入`) | `#FF4D00` 底、`#FFFFFF` 字、4px 圆角 | `#E04300` 底 | `2px solid #FF4D00`、`outline-offset: 2px` | `translateY(0.5px)` | `#F4F4F2` 底、`#C9C9C4` 字、`#E5E5E0` 边、`not-allowed` | — |
-| **Dark Button** (`新增令牌`) | `#111111` 底、`#FFFFFF` 字 | `#2B2B2B` 底 | `2px solid #FF4D00`、`outline-offset: 2px` | `translateY(0.5px)` | `#F4F4F2` 底、`#C9C9C4` 字、`#E5E5E0` 边 | — |
-| **Secondary Button** (`导入 JSON`, `下载 .json`) | `#FFFFFF` 底、`#111111` 字、`#E5E5E0` 边 | `#F4F4F2` 底、`#C9C9C4` 边 | `2px solid #FF4D00`、`outline-offset: 2px` | `translateY(0.5px)` | `#FFFFFF` 底、`#C9C9C4` 字、`#E5E5E0` 边 | — |
-| **Ghost Button** (`重置示例`, `添加一行`) | 透明底、`#6B6B6B` 字 | `#F4F4F2` 底、`#111111` 字 | `2px solid #FF4D00`、`outline-offset: 2px` | 同 Hover | 透明底、`#C9C9C4` 字 | — |
+| **Accent Button** (`Copy JSON` / `复制 JSON`, `Confirm import` / `确认导入`, `Extract tokens` / `提取令牌`) | `#FF4D00` 底、`#FFFFFF` 字、4px 圆角 | `#E04300` 底 | `2px solid #FF4D00`、`outline-offset: 2px` | `translateY(0.5px)` | `#F4F4F2` 底、`#C9C9C4` 字、`#E5E5E0` 边、`not-allowed` | — |
+| **Dark Button** (`Add token` / `新增令牌`) | `#111111` 底、`#FFFFFF` 字 | `#2B2B2B` 底 | `2px solid #FF4D00`、`outline-offset: 2px` | `translateY(0.5px)` | `#F4F4F2` 底、`#C9C9C4` 字、`#E5E5E0` 边 | — |
+| **Secondary Button** (`Extract from URL`, `Import`, `Download .json`, `Download DESIGN.md`) | `#FFFFFF` 底、`#111111` 字、`#E5E5E0` 边 | `#F4F4F2` 底、`#C9C9C4` 边 | `2px solid #FF4D00`、`outline-offset: 2px` | `translateY(0.5px)` | `#FFFFFF` 底、`#C9C9C4` 字、`#E5E5E0` 边 | — |
+| **Ghost Button** (`Reset defaults`, `Add row`) | 透明底、`#6B6B6B` 字 | `#F4F4F2` 底、`#111111` 字 | `2px solid #FF4D00`、`outline-offset: 2px` | 同 Hover | 透明底、`#C9C9C4` 字 | — |
 | **Icon Button** (复制/删除行) | `32×32`（触控 `44×44`），行内静默 `opacity: 0.45` | 行 hover 恢复 `1`；删除 hover `#FDF2F2` 底 / `#C62828` 字 | `2px solid #FF4D00`、`outline-offset: 1px`、`opacity: 1` | 同 Hover | `#C9C9C4`、`not-allowed` | — |
-| **Filter Tabs** (`全部`, `color`…) | 无边框标签、`#6B6B6B` 字、Mono 计数 | `#F4F4F2` 极轻底、`#111111` 字 | `2px solid #FF4D00` | `aria-pressed="true"`：`#111111` 字 + 底部 `2px solid #111111` 下划线 | — | — |
-| **Segmented Control** (`格式化` / `压缩`) | `#F4F4F2` 凹槽 + `#E5E5E0` 边 | 未选文字 `#111111` | `2px solid #FF4D00` | 选中项 `#FFFFFF` 底 + `1px #E5E5E0` 描边 + `#111111` 字 | `#C9C9C4` | — |
+| **Filter Tabs** (`All`, `color`…) | 无边框标签、`#6B6B6B` 字、Mono 计数 | `#F4F4F2` 极轻底、`#111111` 字 | `2px solid #FF4D00` | `aria-pressed="true"`：`#111111` 字 + 底部 `2px solid #111111` 下划线 | — | — |
+| **Segmented Control** (`Pretty` / `Minified`, `EN / 中文`, 导入格式切换) | `#F4F4F2` 凹槽 + `#E5E5E0` 边 | 未选文字 `#111111` | `2px solid #FF4D00` | 选中项 `#FFFFFF` 底 + `1px #E5E5E0` 描边 + `#111111` 字 | `#C9C9C4` | — |
 | **Token Row Input / Select** | **Ghost-at-rest**：透明底、透明边、`32px` 高、`8px` 左右内边距 | 行悬停露 `#E5E5E0` 边框；输入框悬停 `#C9C9C4` | `:focus` 为 `#FFFFFF` 底 + `#111111` 边；`:focus-visible` 加 `2px solid #FF4D00` | — | `#F4F4F2` 底、`#C9C9C4` 字 | 错误：`#C62828` 边 + `#FDF2F2` 底；警告：行底 `#FFF8EB` |
 | **Color Swatch + Hex** | `28×28` 棋盘格底色块、`4px` 圆角、`inset 0 0 0 1px rgba(17,17,17,0.14)` 内描边确保 `#FFFFFF` 可见 | 边框 `#111111` | `:focus-within` `2px solid #FF4D00` | — | — | 非法 Hex 行内提示 + `aria-invalid="true"` |
 | **Dimension Control** | 合并 `32px` 框（数值 + `px`/`rem` 单位），与普通输入同享 Ghost-at-rest 样式 | 边框 `#C9C9C4` | `:focus-within` `#111111` 边（键盘加橙环） | — | `#F4F4F2` 底 | 非法数值行内提示 + `aria-invalid="true"` |
 | **JSON Preview Panel** | 单色克制高亮：键 `#111111`、`$type`/`$value` `#CC3B00`、字符串 `#4A4A46`、数值 `#111111`、布尔 `#6B6B6B`、标点 `#8C8C85`；左侧行号带 `1px` 竖线分隔 | 行微亮 `rgba(17,17,17,0.03)` | — | — | — | 顶部简洁警告条（SVG 图标 + 摘要） |
 | **Inline Row Feedback** | 占满整行第二行（`grid-column: 1 / -1`），平时隐藏 | — | — | — | — | 左侧 `2px` 竖条区分 `error`（`#C62828`）与 `warning`（`#9A5B00`） |
-| **Empty State** | 简洁单色图标 + 明确文案 + 恢复按钮（`清除筛选` / `新增令牌` / `导入 JSON` / `恢复示例`） | — | — | — | — | — |
-| **Import `<dialog>`** | 原生 `<dialog closedby="any">`，`4px` 圆角，无 `role="dialog"` 冗余属性 | — | `autofocus` 落入粘贴框；Esc / 背景点击关闭 | — | `确认导入` 在无有效 JSON 时 `disabled` | 实时解析状态行（成功 `#1B5E3F` / 失败 `#C62828`） |
-| **Toast** | 右下角 `#111111` 底、`#FFFFFF` 字、`4px` 圆角，支持 `撤销` | `撤销` 按钮悬停半透明白底 | `2px solid #FF4D00` | — | — | — |
+| **Empty State** | 简洁单色图标 + 明确文案 + 恢复按钮（`Clear filters` / `Add token` / `Extract from URL` / `Import tokens` / `Reset defaults`） | — | — | — | — | — |
+| **Import `<dialog>`** | 原生 `<dialog closedby="any">`，`4px` 圆角，无 `role="dialog"` 冗余属性 | — | `autofocus` 落入粘贴框；Esc / 背景点击关闭 | — | `Confirm import` 在无有效解析结果（JSON / DESIGN.md / HTML / CSS）时 `disabled` | 实时解析状态行（成功 `#1B5E3F` / 失败 `#C62828`） |
+| **Toast** | 右下角 `#111111` 底、`#FFFFFF` 字、`4px` 圆角，支持 `Undo` / `撤销` | `Undo` 按钮悬停半透明白底 | `2px solid #FF4D00` | — | — | — |
 
 ---
 
@@ -166,20 +166,20 @@
 
 ## 8. Mini Webpage Specimen, Brand Presets & Token Mapping
 
-- **面板结构**：右侧 `.preview-pane` 采用 WAI-ARIA `tablist` 双标签切换（`组件预览` 默认激活 / `DTCG JSON`），支持方向键（`←` / `→` / `Home` / `End`）切换。`格式化 / 压缩` 开关仅在 `DTCG JSON` 标签激活时显示；`<= 1120px` 时显示折叠按钮。
+- **面板结构**：右侧 `.preview-pane` 采用 WAI-ARIA `tablist` 双标签切换（`Component preview` / `组件预览` 默认激活、`DTCG JSON`），支持方向键（`←` / `→` / `Home` / `End`）切换。`Pretty / Minified`（`格式化 / 压缩`）开关仅在 `DTCG JSON` 标签激活时显示；`<= 1120px` 时显示折叠按钮。
 - **Mini 页面 Specimen（`.pv-site`）**：完整模拟一个随令牌实时换装的微型页面，自上而下涵盖：顶部导航条（品牌名 / 导航项 / CTA）、Hero（徽标 / 主标题 / 副标题 / 主次禁用按钮）、徽标组与商品/内容卡片（含 `--pv-radius-image` 媒体区与价格行）、表单（默认/聚焦/禁用输入框、自适应下拉框、复选框与可交互开关）及页脚条；下方紧随主题自适应背景的**字阶卡片**、全量**色板**（点击复制 Hex）、**间距标尺**与**圆角示例**。导航条中品牌名区域使用 `flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;` 单行省略截断，导航链接组（含每个链接项）与开始按钮固定 `flex: none; white-space: nowrap;`，品牌名再长也绝不把链接挤成竖排单字（完整品牌名保留在 DOM 与 `title` 提示中）。
-- **品牌预设栏（`.preset-bar`）**：位于主工作区顶部全宽单行栏，内置 `默认` + 12 个开源品牌预设（Nike、Apple、Linear、Vercel、Stripe、Notion、Airbnb、Spotify、Figma、Shopify、Starbucks、Saint Laurent），数据预置自 [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md)（MIT），**不在运行时抓取外部网站**，仅作设计参考，品牌视觉归原品牌所有。来源署名下沉至页面底部静默 `.app-footer`，让 1440px 桌面端完整呈现全部 13 个品牌预设按钮且无横向裁切。
+- **品牌预设栏（`.preset-bar`）**：位于主工作区顶部全宽单行栏，内置 `Default`（`默认`）+ 12 个开源品牌预设（Nike、Apple、Linear、Vercel、Stripe、Notion、Airbnb、Spotify、Figma、Shopify、Starbucks、Saint Laurent），数据预置自 [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md)（MIT），**不在运行时抓取外部网站**，仅作设计参考，品牌视觉归原品牌所有。来源署名下沉至页面底部静默 `.app-footer`，让 1440px 桌面端完整呈现全部 13 个品牌预设按钮且无横向裁切。
 - **实时字体预览（Google Fonts）**：
   - `.pv-stage` 使用双变量隔离：`--pv-font-en`（绑定 `font.family-en`，用于导航、按钮、徽标、价格、页脚品牌与数字示例），`--pv-font-jp`（绑定 `font.family-jp`，用于标题、正文、卡片与表单）。若当前仅存在 1 个有效 `fontFamily` 令牌，则自动通用于全站预览。
   - 输入防抖 `400ms`（切换预设/导入/初始化时立即加载），动态注入 `https://fonts.googleapis.com/css2?family=...:wght@400;500;700&display=swap`，并使用 `fontLoadState` 缓存已加载/加载中/失败字体，避免重复请求。
-  - 专有品牌字体（如 `sohne-var`、`SF Pro`、`Nike Futura ND`、`SpotifyMixUI`、`SoDoSans`、`Helvetica_Reg`）映射至最接近的 Google Fonts 开源替代字体，并在 `#pv-font-note` 角落诚实标注实际渲染字体名（如 `渲染字体：Plus Jakarta Sans（替代 sohne-var）`）。
-  - 字体名经过白名单清洗防止 CSS/URL 注入；字体不存在或加载失败时移除 `<link>`、回退至系统字体栈并在 `#pv-font-note` 提示，不空白、不报错。字阶区 5 行右侧统一展示 `<渲染字体名> · <字号>`。
+  - 专有品牌字体（如 `sohne-var`、`SF Pro`、`Nike Futura ND`、`SpotifyMixUI`、`SoDoSans`、`Helvetica_Reg`）映射至最接近的 Google Fonts 开源替代字体，并在 `#pv-font-note` 角落诚实标注实际渲染字体名（如 `Rendered: Plus Jakarta Sans (substitute for sohne-var)` / `渲染字体：Plus Jakarta Sans（替代 sohne-var）`）。
+  - 字体名经过白名单清洗防止 CSS/URL 注入；字体不存在或加载失败时移除 `<link>`、回退至系统字体栈并在 `#pv-font-note` 提示，不空白、不报错。字阶区 5 行右侧统一展示 `<渲染字体名> · <字号> / <行高> / <字距>`。
 - **导入与导出（`DTCG JSON` / `DESIGN.md` / `HTML / CSS`）**：
-  - 导入弹窗支持切换或自动识别 `DTCG JSON`、`DESIGN.md` 与 `HTML / CSS` 三种格式，支持将 `rgb()`/`rgba()` 转为 Hex 并尽力解析颜色、字体族、圆角、间距与字号，未匹配核心槽位回退默认值并在状态行提示。
-  - 导出栏新增 **`下载 DESIGN.md`**（`buildDesignMdOutput()`），生成含 YAML frontmatter 与 Markdown 表格的规范文件，可直接回导本工具闭环编辑。
+  - 导入弹窗支持切换或自动识别 `DTCG JSON`、`DESIGN.md` 与 `HTML / CSS` 三种格式，支持将 `rgb()`/`rgba()` 转为 Hex 并尽力解析颜色、字体族、圆角、间距、字号、行高与字距，未匹配核心槽位回退默认值并在状态行提示。
+  - 导出栏新增 **`Download DESIGN.md`**（`下载 DESIGN.md`，`buildDesignMdOutput()`），生成含 YAML frontmatter 与 Markdown 表格的规范文件，可直接回导本工具闭环编辑。
 - **从网页提取（`#extract-dialog`）**：三条路径并行，统一遵循 **§11 提取算法**：
-  1. **输入网址提取（后端 API，主推）**：调用顶层可配置常量 `EXTRACT_API = 'https://tokens.kevinx.cc/api/extract'`（`POST`，请求体 `{ url }`，15s 超时）。兼容 `{ tokens: [...], designMd: '...', source: { url, title } }` 与 `{ error: '...' }`；`tokens` 兼容扁平对象、DTCG `$type`/`$value` 与点号路径，缺失时自动回退解析 `designMd`。服务不可用/超时/报错时给出清晰中文提示，并引导改用书签或一键切换 `粘贴 HTML / CSS`。
-  2. **书签工具（本地只读采样）**：可拖入书签栏的零网络请求脚本，仅读取目标页计算样式与样式表自定义属性（背景、次背景、文字、次文字、描边、强调色、字体、字号、圆角、间距、阴影），内嵌与前端粘贴解析完全一致的 `extractPaletteAndTitle()` 算法，生成 `DESIGN.md` 复制到剪贴板，并以 UTF-8 Base64URL 经 `#extract=` hash 传入本工具自动载入预览（随后 `history.replaceState` 清理 hash）。
+  1. **输入网址提取（后端 API，主推）**：调用顶层可配置常量 `EXTRACT_API = 'https://tokens.kevinx.cc/api/extract'`（`POST`，请求体 `{ url }`，15s 超时）。兼容 `{ tokens: [...], designMd: '...', source: { url, title } }` 与 `{ error: '...' }`；`tokens` 兼容扁平对象、DTCG `$type`/`$value` 与点号路径，缺失时自动回退解析 `designMd`。服务不可用/超时/报错时按当前界面语言（EN / 中文）给出清晰提示，并引导改用书签或一键切换 `Paste HTML / CSS`（`粘贴 HTML / CSS`）。
+  2. **书签工具（本地只读采样）**：可拖入书签栏的零网络请求脚本，仅读取目标页计算样式与样式表自定义属性（背景、次背景、文字、次文字、描边、强调色、字体、字号、行高、字距、圆角、间距、阴影），内嵌与前端粘贴解析完全一致的 `extractPaletteAndTitle()` 算法，生成 `DESIGN.md` 复制到剪贴板，并以 UTF-8 Base64URL 经 `#extract=` hash 传入本工具自动载入预览（随后 `history.replaceState` 清理 hash）。
   3. **粘贴 HTML / CSS 源码**：直接复用 `#import-dialog` 的 `HTML / CSS` 模式，调用同一套 `extractPaletteAndTitle()` 解析样式与 `<title>`。
 - **作用域隔离**：所有实时预览令牌均写入 `.pv-stage`（`#component-preview`）的 `--pv-*` 自定义属性，**绝不污染工具外壳的 `--color-*` / `--radius-*` 变量**。深色预设（如 Linear、Spotify）下仅 `.pv-site` 与 `.pv-type-card` 切换为深色，工具外壳保持白底黑墨克制风格。`.pv-stage` 内全部可聚焦元素屏蔽外壳橙色 `#FF4D00` 轮廓，统一使用单层 `--pv-accent` 边框与 `0 0 0 3px color-mix(in srgb, var(--pv-accent) 25%, transparent)` 柔和焦点环（与静态「聚焦」示例保持一致）。
 - **语义映射与回退规则**（按完整路径 → 叶子名称别名 → 分组首项/默认值顺序容错）：
@@ -351,6 +351,6 @@
 - **期望输出**：
   - `color.bg = #FFFFFF`、`color.text = #323749`、`color.accent = #323749`（**绝非** `#D85A3F`）
   - `radius.default = 0px`、`radius.image = 0px`（预览按钮/卡片/输入框全部直角，不被角标 `4px` 或胶囊 `999px`/`50%` 干扰）
-  - `font.line-height-title = 1.3`、`font.line-height-body = 1.8`（1.8–2.0 区间）、`font.letter-spacing-label = 0.12em`
+  - `font.line-height-title = 1.3`、`font.line-height-body = 1.8`（1.8–2.0 区间）、`font.letter-spacing-body = 0.064em`、`font.letter-spacing-label = 0.12em`
   - 标题含 `&ndash;` 时正确解码为 `–`（如 `dimba–tokyo`，绝不残留 `&ndash;`）
 
