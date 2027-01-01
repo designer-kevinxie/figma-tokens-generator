@@ -74,6 +74,18 @@
 | Code / Token Input / JSON | `13px` (`0.8125rem`) | `400` / `500` | `1.55` | `0` | Mono；数字启用 `font-variant-numeric: tabular-nums` |
 | Table Header / Meta / Feedback / Tag | `12px` (`0.75rem`, `size-small`) | `400` / `600` | `1.4` | `0.02em` | Sans / Mono；筛选计数与行号强制 `tabular-nums` |
 
+### 3.3 Line-Height & Letter-Spacing Tokens（DTCG 与 Figma 兼容说明）
+
+| Token | DTCG `$type` | Default | Role |
+| :--- | :--- | :--- | :--- |
+| `font.line-height-title` | `number` | `1.3` | 标题、品牌名、按钮、徽标与次标题的无单位行高倍数 |
+| `font.line-height-body` | `number` | `1.8` | 正文、卡片描述、小字标注与页脚的无单位行高倍数 |
+| `font.letter-spacing-title` | `string` | `0em` | 标题、品牌名与次标题字距（`em` 字符串） |
+| `font.letter-spacing-body` | `string` | `0.02em` | 正文、卡片描述、输入框与页脚字距（`em` 字符串） |
+| `font.letter-spacing-label` | `string` | `0.12em` | 标签/eyebrow、导航项、按钮、徽标与小字标注字距（`em` 字符串） |
+
+> **为什么选择 `number` + `string`（`em`）**：W3C DTCG 2025.10 规范中 `dimension` 类型仅允许 `px` 与 `rem` 单位，不支持无单位行高倍数或 `em` 字距。将行高建模为无单位 `number` 可直接映射 Figma Float 变量与 Tokens Studio `lineHeights`；将字距建模为带 `em` 单位的 `string` 严格符合 DTCG 规范，并在 Tokens Studio / Figma 导入时可无损换算为百分比字距，同时在导入外部文件时也兼容 `$type: "lineHeight"` / `"letterSpacing"`。
+
 ---
 
 ## 4. Spacing & Layout Grid
@@ -192,8 +204,15 @@
 | `--pv-font-body` | `font.size-body`, `font.size-base`, `font.size-text` | `size-body`, `size-base` | `10–28px` | `14px` |
 | `--pv-font-small` | `font.size-small`, `font.size-caption`, `font.size-xs` | `size-small`, `size-caption` | `9–22px` | `12px` |
 | `--pv-font-button` | `font.size-button`, `font.size-btn`, `font.size-body` | `size-button`, `size-btn` | `10–24px` | `15px` |
+| `--pv-lh-title` | `font.line-height-title`, `font.line-height-heading` | `line-height-title`, `line-height-heading` | `0.8–3.0` 倍数 | `1.3` |
+| `--pv-lh-body` | `font.line-height-body`, `font.line-height-base` | `line-height-body`, `line-height-base` | `0.8–3.0` 倍数 | `1.8` |
+| `--pv-ls-title` | `font.letter-spacing-title`, `font.letter-spacing-heading` | `letter-spacing-title`, `letter-spacing-heading` | `-0.2–0.5em` / `-4–16px` | `0em` |
+| `--pv-ls-body` | `font.letter-spacing-body`, `font.letter-spacing-base` | `letter-spacing-body`, `letter-spacing-base` | `-0.2–0.5em` / `-4–16px` | `0.02em` |
+| `--pv-ls-label` | `font.letter-spacing-label`, `font.letter-spacing-eyebrow` | `letter-spacing-label`, `letter-spacing-eyebrow` | `-0.2–0.5em` / `-4–16px` | `0.12em` |
 
-- **动态全量展示**：色板展示全部 `color` 令牌（点击复制 Hex，色值行瞬时反馈「已复制」）；间距标尺与圆角示例分别展示全部 `spacing.*` 与 `radius.*` 的 `dimension`/`number` 令牌，按像素等价值升序排列。某类令牌清空时展示单行轻量空提示，不崩溃。
+- **字阶行展示格式**：5 行右侧统一展示 `<渲染字体名> · <字号> / <行高> / <字距>`（如 `Noto Sans JP · 14px / 1.8 / 0.02em`），并在英文模式下保留一行日文示例 `日本語タイポグラフィ Aa` 以直观呈现 CJK 字体效果。
+- **国际化（i18n）规则**：工具默认语言为 **English（`EN`）**，顶部栏右侧提供 `EN / 中文` 分段切换按钮，用户选择持久化至 `localStorage`（键名 `figma-tokens-generator:lang`）。切换时同步更新 `<html lang>`（`en` / `zh-CN`）、`document.title`、全部 UI 文案、导入/提取弹窗、提示报错、空状态、页脚署名以及 mini 页面 specimen 示例文案（英文版使用专业设计工具术语，如 `Extract from URL` / `Import` / `Download .json` / `Copy JSON` / `Brand presets` / `Component preview` / `Add token`）。
+- **动态全量展示**：色板展示全部 `color` 令牌（点击复制 Hex，色值行瞬时反馈「已复制 / Copied」）；间距标尺与圆角示例分别展示全部 `spacing.*` 与 `radius.*` 的 `dimension`/`number` 令牌，按像素等价值升序排列。某类令牌清空时展示单行轻量空提示，不崩溃。
 
 ---
 
@@ -298,7 +317,22 @@
   - `radius.image`：媒体/卡片众数 → 继承已检测的 `radius.default` → 回退 `8px`。
   - 最终输出统一钳制在 `0–48px`（且载荷与 API 归一化同样不得将 `0` 当缺失回退）。
 
-### 11.6 标题清洗与截断
+### 11.6 行高与字距提取
+
+- **数学表达式与变量展开**：安全递归下降求值器支持 `calc()`、`min()`、`max()`、四则运算与括号（禁用 `eval()`），最多展开 3 层 `var(--name[, fallback])`，可直接解析 Shopify Dawn 等主题表达式（如 `calc(1 + 0.8 / var(--font-body-scale))` → `1.8`、`calc(1 + 0.3 / max(1, var(--font-heading-scale)))` → `1.3`）。
+- **单位换算与过滤**：
+  - `line-height`：忽略 `normal`/`inherit`/`initial`/`unset`；无单位倍数、`%`（`÷100`）、`em`、`px`（`÷ fontSize`）、`rem`（`×16 ÷ fontSize`）统一换算为无单位倍数，保留范围 `0.85–3.0`（保留 2 位小数）。同时支持解析 `font` 简写中的 `<size>/<line-height>`。
+  - `letter-spacing`：忽略 `normal`/`inherit`/`initial`/`unset`；裸 `0`、`em`、`px`（`÷ fontSize`）、`rem`（`×16 ÷ fontSize`）、`%`（`÷100`）统一换算为 `em`，保留范围 `-0.2–0.5em`（保留 3 位小数，`-0` 归零）。
+- **优先级 1（CSS 自定义属性意图）**：
+  - `font.line-height-title`：`--font-heading-line-height` / `--line-height-heading` / `--line-height-title` / `--leading-tight` 等。
+  - `font.line-height-body`：`--font-body-line-height` / `--line-height-body` / `--line-height-base` / `--line-height` / `--leading-normal` 等。
+  - `font.letter-spacing-title`：`--font-heading-letter-spacing` / `--letter-spacing-heading` / `--letter-spacing-title` / `--tracking-tight` 等。
+  - `font.letter-spacing-body`：`--font-body-letter-spacing` / `--letter-spacing-body` / `--letter-spacing` / `--tracking-normal` 等。
+  - `font.letter-spacing-label`：`--font-label-letter-spacing` / `--letter-spacing-label` / `--eyebrow-letter-spacing` / `--button-letter-spacing` / `--tracking-wide` 等。
+- **优先级 2（频率 + 语义推断）**：按标题（`h1-h3`/`.title`/`.heading`/`.display`）、正文（`body`/`p`/`main`/`article`/`.rte`/`.prose`）与标签（`button`/`label`/`.eyebrow`/`.badge`/`.caption`/`small`/`nav a` 或 `text-transform: uppercase`）分桶统计众数。
+- **默认回退**：行高 `1.3`（标题）/ `1.8`（正文）；字距 `0em`（标题）/ `0.02em`（正文）/ `0.12em`（标签）。
+
+### 11.7 标题清洗与截断
 
 1. **先执行完整 HTML 实体解码**：支持常见命名实体（如 `&ndash;` → `–`、`&mdash;` → `—`、`&amp;` → `&`、`&middot;` → `·`、`&nbsp;` 等）、十进制数字实体（如 `&#8211;` → `–`）与十六进制数字实体（如 `&#x2013;` → `–`）；随后移除换行与 `<>`，压缩连续空白。
 2. 若为空则回退至域名（`hostname`）。
@@ -306,15 +340,17 @@
 4. 否则按分隔符 `|｜-–—·:：` 取前段（优先按 `|｜·:：` 或带空白边界的 `-`/`–`/`—` 切分，保护 `Coca-Cola | Official`、`dimba–studio | 公式サイト`、`dimba（2025–2026）` 等含无空白连接符的品牌名；若未命中再回退按原始 `-` 切分），取首个非空段。
 5. 按 Unicode 字符（`Array.from`）安全截断至最多 **40** 字并去除首尾空白。
 
-### 11.7 基准回归用例（dimba.net）
+### 11.8 基准回归用例（dimba.net）
 
 - **输入特征**：
   - 标题：`dimba&ndash;tokyo ｜ わたしに寄り添う公式ストア` 或 `dimba （ディンバ）｜ わたしに寄り添うライフスタイル`
   - 颜色 CSS 变量：`:root, .color-scheme-1 { --color-background: 255,255,255; --color-foreground: 50,55,73; --color-button: 50,55,73; }`
   - 圆角 CSS 变量：`--buttons-radius: 0px; --inputs-radius: 0; --media-radius: 0px; --product-card-corner-radius: 0px; --popup-corner-radius: 0px;`
+  - 排版 CSS：`--font-body-scale: 1.0; --font-heading-scale: 1.0; body { font-size: 15px; line-height: calc(1 + 0.8 / var(--font-body-scale)); letter-spacing: 0.06rem; } h1 { font-size: 28px; line-height: calc(1 + 0.3 / max(1, var(--font-heading-scale))); } .badge { font-size: 12px; letter-spacing: 0.12em; }`
   - 角标点缀：`.cart-count-bubble { background: #D85A3F; border-radius: 4px; }`、`.badge-dot { background: #D85A3F; border-radius: 50%; }`、`.pill { border-radius: 999px; }`
 - **期望输出**：
   - `color.bg = #FFFFFF`、`color.text = #323749`、`color.accent = #323749`（**绝非** `#D85A3F`）
   - `radius.default = 0px`、`radius.image = 0px`（预览按钮/卡片/输入框全部直角，不被角标 `4px` 或胶囊 `999px`/`50%` 干扰）
+  - `font.line-height-title = 1.3`、`font.line-height-body = 1.8`（1.8–2.0 区间）、`font.letter-spacing-label = 0.12em`
   - 标题含 `&ndash;` 时正确解码为 `–`（如 `dimba–tokyo`，绝不残留 `&ndash;`）
 

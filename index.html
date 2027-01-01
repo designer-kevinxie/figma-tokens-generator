@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Figma Tokens 生成器 · W3C DTCG 设计令牌编辑器</title>
-  <meta name="description" content="纯前端无依赖的 Figma Tokens (W3C DTCG) 设计令牌 JSON 生成器，支持颜色、尺寸、字体编辑、实时 JSON 预览、一键复制、下载与导入继续编辑。">
+  <title>Figma Tokens Generator · W3C DTCG Design Token Editor</title>
+  <meta name="description" content="Zero-dependency W3C DTCG design token generator for editing colors, typography rhythm, dimensions, and fonts with live component preview, JSON/DESIGN.md export, and web extraction.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1242,6 +1242,11 @@
       --pv-font-body: 14px;
       --pv-font-small: 12px;
       --pv-font-button: 15px;
+      --pv-lh-title: 1.3;
+      --pv-lh-body: 1.8;
+      --pv-ls-title: 0em;
+      --pv-ls-body: 0.02em;
+      --pv-ls-label: 0.12em;
       --pv-focus-ring: 0 0 0 3px color-mix(in srgb, var(--pv-accent) 25%, transparent);
 
       display: flex;
@@ -1287,8 +1292,8 @@
       font-family: var(--pv-font-en);
       font-size: var(--pv-font-logo);
       font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: -0.02em;
+      line-height: var(--pv-lh-title);
+      letter-spacing: var(--pv-ls-title);
       color: var(--pv-text);
       flex: 0 1 auto;
       min-width: 0;
@@ -1305,6 +1310,7 @@
       white-space: nowrap;
       font-family: var(--pv-font-en);
       font-size: var(--pv-font-small);
+      letter-spacing: var(--pv-ls-label);
       color: var(--pv-text-sub);
     }
 
@@ -1336,8 +1342,8 @@
       font-family: var(--pv-font-jp);
       font-size: var(--pv-font-title);
       font-weight: 600;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
+      line-height: var(--pv-lh-title);
+      letter-spacing: var(--pv-ls-title);
       color: var(--pv-text);
       overflow-wrap: anywhere;
     }
@@ -1346,7 +1352,8 @@
       margin: 0;
       font-family: var(--pv-font-jp);
       font-size: var(--pv-font-body);
-      line-height: 1.5;
+      line-height: var(--pv-lh-body);
+      letter-spacing: var(--pv-ls-body);
       color: var(--pv-text-sub);
     }
 
@@ -1375,6 +1382,8 @@
       gap: var(--space-8);
       flex-wrap: wrap;
       font-size: var(--pv-font-small);
+      line-height: var(--pv-lh-body);
+      letter-spacing: var(--pv-ls-body);
       color: var(--pv-text-sub);
     }
 
@@ -1445,7 +1454,8 @@
       font-family: var(--pv-font-en);
       font-size: var(--pv-font-button);
       font-weight: 500;
-      line-height: 1.2;
+      line-height: var(--pv-lh-title);
+      letter-spacing: var(--pv-ls-label);
       white-space: nowrap;
       cursor: pointer;
       transition: background-color 120ms ease, border-color 120ms ease, filter 120ms ease, transform 80ms ease;
@@ -1504,6 +1514,7 @@
 
     .pv-field-label {
       font-size: var(--pv-font-small);
+      letter-spacing: var(--pv-ls-label);
       color: var(--pv-text-sub);
     }
 
@@ -1519,6 +1530,7 @@
       font-family: var(--pv-font-jp);
       font-size: var(--pv-font-body);
       line-height: 1.4;
+      letter-spacing: var(--pv-ls-body);
       outline: none;
     }
 
@@ -1662,7 +1674,8 @@
       font-family: var(--pv-font-en);
       font-size: var(--pv-font-small);
       font-weight: 500;
-      line-height: 1;
+      line-height: var(--pv-lh-title);
+      letter-spacing: var(--pv-ls-label);
       border: 1px solid transparent;
     }
 
@@ -1707,16 +1720,17 @@
       font-family: var(--pv-font-jp);
       font-size: var(--pv-font-subtitle);
       font-weight: 600;
-      line-height: 1.25;
+      line-height: var(--pv-lh-title);
       color: var(--pv-text);
-      letter-spacing: -0.015em;
+      letter-spacing: var(--pv-ls-title);
     }
 
     .pv-card-desc {
       margin: 0;
       font-family: var(--pv-font-jp);
       font-size: var(--pv-font-body);
-      line-height: 1.5;
+      line-height: var(--pv-lh-body);
+      letter-spacing: var(--pv-ls-body);
       color: var(--pv-text-sub);
     }
 
@@ -1793,27 +1807,29 @@
     .pv-type-sample.is-title {
       font-size: var(--pv-font-title);
       font-weight: 600;
-      line-height: 1.2;
-      letter-spacing: -0.02em;
+      line-height: var(--pv-lh-title);
+      letter-spacing: var(--pv-ls-title);
     }
 
     .pv-type-sample.is-subtitle {
       font-size: var(--pv-font-subtitle);
       font-weight: 600;
-      line-height: 1.3;
-      letter-spacing: -0.01em;
+      line-height: var(--pv-lh-title);
+      letter-spacing: var(--pv-ls-title);
     }
 
     .pv-type-sample.is-body {
       font-size: var(--pv-font-body);
       font-weight: 400;
-      line-height: 1.5;
+      line-height: var(--pv-lh-body);
+      letter-spacing: var(--pv-ls-body);
     }
 
     .pv-type-sample.is-small {
       font-size: var(--pv-font-small);
       font-weight: 400;
-      line-height: 1.4;
+      line-height: var(--pv-lh-body);
+      letter-spacing: var(--pv-ls-label);
       color: var(--pv-text-sub);
     }
 
@@ -1821,7 +1837,8 @@
       font-family: var(--pv-font-en);
       font-size: var(--pv-font-button);
       font-weight: 600;
-      line-height: 1.35;
+      line-height: var(--pv-lh-title);
+      letter-spacing: var(--pv-ls-label);
       font-variant-numeric: tabular-nums;
     }
 
@@ -1832,7 +1849,7 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       flex-shrink: 0;
-      max-width: 56%;
+      max-width: 68%;
       overflow: hidden;
       text-overflow: ellipsis;
       text-align: right;
@@ -2618,79 +2635,85 @@
     <div class="header-actions">
       <button type="button" id="btn-extract" class="btn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14.5 14.5 0 0 1 0 18"/><path d="M12 3a14.5 14.5 0 0 0 0 18"/></svg>
-        从网页提取
+        <span data-i18n="header.extract">Extract from URL</span>
       </button>
       <button type="button" id="btn-import" class="btn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        导入
+        <span data-i18n="header.import">Import</span>
       </button>
       <span class="header-divider" aria-hidden="true"></span>
       <button type="button" id="btn-download" class="btn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        下载 .json
+        <span data-i18n="header.downloadJson">Download .json</span>
       </button>
       <button type="button" id="btn-download-md" class="btn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
-        下载 DESIGN.md
+        <span data-i18n="header.downloadMd">Download DESIGN.md</span>
       </button>
       <button type="button" id="btn-copy" class="btn btn-accent">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span id="btn-copy-label">复制 JSON</span>
+        <span id="btn-copy-label">Copy JSON</span>
       </button>
+      <span class="header-divider" aria-hidden="true"></span>
+      <div id="lang-switch" class="segmented lang-switch" role="group" aria-label="Language" data-i18n-aria="header.langAria">
+        <button type="button" id="lang-en" class="seg-btn" aria-pressed="true">EN</button>
+        <button type="button" id="lang-zh" class="seg-btn" aria-pressed="false">中文</button>
+      </div>
     </div>
   </header>
 
   <main class="workspace">
     <!-- Brand Presets Bar -->
-    <section class="preset-bar" aria-label="品牌令牌预设">
+    <section class="preset-bar" aria-label="Brand token presets" data-i18n-aria="preset.barAria">
       <div class="preset-bar-main">
-        <span class="preset-label">品牌预设</span>
-        <div id="preset-list" class="preset-list" role="group" aria-label="切换品牌预设"></div>
+        <span class="preset-label" data-i18n="preset.label">Brand presets</span>
+        <div id="preset-list" class="preset-list" role="group" aria-label="Switch brand preset" data-i18n-aria="preset.listAria"></div>
       </div>
     </section>
 
     <!-- Left Column: Token Editor -->
     <section class="editor-pane" aria-labelledby="editor-heading">
-      <h2 id="editor-heading" class="visually-hidden">设计令牌列表</h2>
+      <h2 id="editor-heading" class="visually-hidden" data-i18n="editor.heading">Design tokens list</h2>
 
       <div class="toolbar">
-        <div id="filter-tabs" class="filter-tabs" role="group" aria-label="按分组筛选"></div>
+        <div id="filter-tabs" class="filter-tabs" role="group" aria-label="Filter by group" data-i18n-aria="editor.filterAria"></div>
 
         <div class="toolbar-controls">
           <search class="search-box">
-            <label for="token-search" class="visually-hidden">搜索令牌</label>
+            <label for="token-search" class="visually-hidden" data-i18n="editor.searchLabel">Search tokens</label>
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input
               type="search"
               id="token-search"
               class="search-input"
-              placeholder="搜索令牌…"
+              placeholder="Search tokens…"
+              data-i18n-placeholder="editor.searchPlaceholder"
               autocorrect="off"
               autocapitalize="none"
               spellcheck="false"
             >
-            <button type="button" id="btn-clear-search" class="search-clear" aria-label="清除搜索" hidden>
+            <button type="button" id="btn-clear-search" class="search-clear" aria-label="Clear search" data-i18n-aria="editor.clearSearch" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
           </search>
 
           <button type="button" id="btn-add-top" class="btn btn-dark">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            新增令牌
+            <span data-i18n="editor.addToken">Add token</span>
           </button>
         </div>
       </div>
 
       <div class="table-shell">
         <div class="token-grid-header" aria-hidden="true">
-          <span>分组</span>
-          <span>名称</span>
-          <span>类型</span>
-          <span>值</span>
-          <span class="col-actions">操作</span>
+          <span data-i18n="table.group">Group</span>
+          <span data-i18n="table.name">Name</span>
+          <span data-i18n="table.type">Type</span>
+          <span data-i18n="table.value">Value</span>
+          <span class="col-actions" data-i18n="table.actions">Actions</span>
         </div>
 
-        <ul id="token-list" class="token-list" role="list" aria-label="设计令牌列表"></ul>
+        <ul id="token-list" class="token-list" role="list" aria-label="Design tokens list" data-i18n-aria="editor.heading"></ul>
 
         <div id="empty-state" class="empty-state" hidden>
           <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2699,22 +2722,22 @@
             <rect x="3" y="14" width="7" height="7" rx="1"/>
             <path d="M14 17.5h7M17.5 14v7"/>
           </svg>
-          <p id="empty-message" class="empty-title">没有匹配的令牌</p>
+          <p id="empty-message" class="empty-title" data-i18n="empty.noMatch">No matching tokens</p>
           <div class="empty-actions">
-            <button type="button" id="btn-clear-filter" class="btn btn-sm">清除筛选</button>
-            <button type="button" id="btn-add-empty" class="btn btn-sm btn-dark">新增令牌</button>
-            <button type="button" id="btn-extract-empty" class="btn btn-sm" hidden>从网页提取</button>
-            <button type="button" id="btn-import-empty" class="btn btn-sm" hidden>导入令牌</button>
-            <button type="button" id="btn-reset-empty" class="btn btn-sm btn-ghost" hidden>恢复示例</button>
+            <button type="button" id="btn-clear-filter" class="btn btn-sm" data-i18n="empty.clearFilters">Clear filters</button>
+            <button type="button" id="btn-add-empty" class="btn btn-sm btn-dark" data-i18n="editor.addToken">Add token</button>
+            <button type="button" id="btn-extract-empty" class="btn btn-sm" data-i18n="header.extract" hidden>Extract from URL</button>
+            <button type="button" id="btn-import-empty" class="btn btn-sm" data-i18n="empty.importTokens" hidden>Import tokens</button>
+            <button type="button" id="btn-reset-empty" class="btn btn-sm btn-ghost" data-i18n="empty.restoreDefaults" hidden>Restore defaults</button>
           </div>
         </div>
 
         <div class="table-footer">
           <button type="button" id="btn-add-bottom" class="btn btn-ghost btn-add-inline">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            添加一行
+            <span data-i18n="table.addRow">Add row</span>
           </button>
-          <button type="button" id="btn-reset" class="btn btn-ghost btn-sm">重置示例</button>
+          <button type="button" id="btn-reset" class="btn btn-ghost btn-sm" data-i18n="table.resetDefaults">Reset defaults</button>
         </div>
       </div>
 
@@ -2722,20 +2745,20 @@
     </section>
 
     <!-- Right Column: Live Component & DTCG JSON Preview -->
-    <aside id="preview-pane" class="preview-pane" aria-label="令牌实时预览">
+    <aside id="preview-pane" class="preview-pane" aria-label="Live token preview" data-i18n-aria="preview.paneAria">
       <div class="preview-header">
-        <div id="preview-tablist" class="preview-tabs" role="tablist" aria-label="预览视图">
-          <button type="button" id="tab-components" class="preview-tab" role="tab" aria-selected="true" tabindex="0">组件预览</button>
+        <div id="preview-tablist" class="preview-tabs" role="tablist" aria-label="Preview mode" data-i18n-aria="preview.tablistAria">
+          <button type="button" id="tab-components" class="preview-tab" role="tab" aria-selected="true" tabindex="0" data-i18n="preview.tabComponents">Component preview</button>
           <button type="button" id="tab-json" class="preview-tab" role="tab" aria-selected="false" tabindex="-1">DTCG JSON</button>
         </div>
 
         <div class="preview-header-right">
-          <span id="preview-meta" class="preview-meta">0 项 · 0 组 · 2 B</span>
-          <div id="json-format-group" class="segmented" role="group" aria-label="JSON 格式" hidden>
-            <button type="button" id="fmt-pretty" class="seg-btn" aria-pressed="true">格式化</button>
-            <button type="button" id="fmt-minify" class="seg-btn" aria-pressed="false">压缩</button>
+          <span id="preview-meta" class="preview-meta">0 tokens · 0 groups · 2 B</span>
+          <div id="json-format-group" class="segmented" role="group" aria-label="JSON format" data-i18n-aria="preview.jsonFormatAria" hidden>
+            <button type="button" id="fmt-pretty" class="seg-btn" aria-pressed="true" data-i18n="preview.pretty">Pretty</button>
+            <button type="button" id="fmt-minify" class="seg-btn" aria-pressed="false" data-i18n="preview.minify">Minify</button>
           </div>
-          <button type="button" id="btn-toggle-preview" class="icon-btn preview-collapse-btn" aria-expanded="true" aria-label="收起预览">
+          <button type="button" id="btn-toggle-preview" class="icon-btn preview-collapse-btn" aria-expanded="true" aria-label="Collapse preview">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
         </div>
@@ -2750,26 +2773,26 @@
         <div id="panel-components" role="tabpanel" aria-labelledby="tab-components">
           <div class="pv-scroll">
             <div id="component-preview" class="pv-stage">
-              <div id="pv-site" class="pv-site" aria-label="实时令牌示例页面">
+              <div id="pv-site" class="pv-site" aria-label="Live token specimen page" data-i18n-aria="pv.siteAria">
                 <!-- 1. Navbar -->
                 <div class="pv-nav">
                   <span id="pv-brand-name" class="pv-nav-brand">Studio</span>
                   <div class="pv-nav-links" aria-hidden="true">
-                    <span>产品</span>
-                    <span>规范</span>
-                    <span>定价</span>
+                    <span data-i18n="pv.navProduct">Product</span>
+                    <span data-i18n="pv.navSpec">Spec</span>
+                    <span data-i18n="pv.navPricing">Pricing</span>
                   </div>
-                  <button type="button" class="pv-btn pv-btn-primary pv-nav-cta">开始</button>
+                  <button type="button" class="pv-btn pv-btn-primary pv-nav-cta" data-i18n="pv.navCta">Start</button>
                 </div>
 
                 <!-- 2. Hero -->
                 <div class="pv-hero">
-                  <h3 id="pv-type-title" class="pv-hero-title">精准构建界面语言</h3>
-                  <p id="pv-type-body" class="pv-hero-sub">颜色、字阶、圆角与间距实时联动。</p>
+                  <h3 id="pv-type-title" class="pv-hero-title" data-i18n="pv.heroTitle">Craft precise interface systems</h3>
+                  <p id="pv-type-body" class="pv-hero-sub" data-i18n="pv.heroSub">Colors, type rhythm, radii, and spacing stay in sync.</p>
                   <div class="pv-btn-row">
-                    <button type="button" id="pv-btn-primary" class="pv-btn pv-btn-primary">立即开始</button>
-                    <button type="button" id="pv-btn-secondary" class="pv-btn pv-btn-secondary">查看文档</button>
-                    <button type="button" id="pv-btn-disabled" class="pv-btn" disabled>已禁用</button>
+                    <button type="button" id="pv-btn-primary" class="pv-btn pv-btn-primary" data-i18n="pv.btnPrimary">Get started</button>
+                    <button type="button" id="pv-btn-secondary" class="pv-btn pv-btn-secondary" data-i18n="pv.btnSecondary">Read docs</button>
+                    <button type="button" id="pv-btn-disabled" class="pv-btn" disabled data-i18n="pv.btnDisabled">Disabled</button>
                   </div>
                 </div>
 
@@ -2785,13 +2808,13 @@
                       <span class="pv-badge pv-badge-accent">NEW</span>
                     </div>
                     <h4 class="pv-card-title">Modular UI Kit</h4>
-                    <p class="pv-card-desc">组件规范与多品牌主题套件。</p>
+                    <p class="pv-card-desc" data-i18n="pv.cardDesc">Component specs and multi-brand token themes.</p>
                     <div class="pv-price-row">
                       <div class="pv-price-group">
-                        <span class="pv-card-price">¥12,800</span>
-                        <span class="pv-price-unit">/ 席位</span>
+                        <span class="pv-card-price" data-i18n="pv.cardPrice">$128</span>
+                        <span class="pv-price-unit" data-i18n="pv.cardUnit">/ seat</span>
                       </div>
-                      <button type="button" class="pv-btn pv-btn-primary pv-card-btn">加入清单</button>
+                      <button type="button" class="pv-btn pv-btn-primary pv-card-btn" data-i18n="pv.cardCta">Add to list</button>
                     </div>
                   </article>
                 </div>
@@ -2800,24 +2823,24 @@
                 <div class="pv-form-block">
                   <div class="pv-input-grid">
                     <label class="pv-field">
-                      <span class="pv-field-label">默认</span>
-                      <input type="text" class="pv-input" placeholder="输入内容" aria-label="默认输入框示例">
+                      <span class="pv-field-label" data-i18n="pv.fieldDefault">Default</span>
+                      <input type="text" class="pv-input" placeholder="Enter text…" data-i18n-placeholder="pv.inputPlaceholder" aria-label="Default input specimen" data-i18n-aria="pv.inputDefaultAria">
                     </label>
                     <label class="pv-field">
-                      <span class="pv-field-label">聚焦</span>
-                      <input type="text" class="pv-input is-focus-sample" value="示例文本" aria-label="聚焦输入框示例">
+                      <span class="pv-field-label" data-i18n="pv.fieldFocused">Focused</span>
+                      <input type="text" class="pv-input is-focus-sample" value="Sample value" data-i18n-value="pv.inputFocusValue" aria-label="Focused input specimen" data-i18n-aria="pv.inputFocusAria">
                     </label>
                     <label class="pv-field">
-                      <span class="pv-field-label">禁用</span>
-                      <input type="text" class="pv-input" value="不可编辑" disabled aria-label="禁用输入框示例">
+                      <span class="pv-field-label" data-i18n="pv.fieldDisabled">Disabled</span>
+                      <input type="text" class="pv-input" value="Read-only" data-i18n-value="pv.inputDisabledValue" disabled aria-label="Disabled input specimen" data-i18n-aria="pv.inputDisabledAria">
                     </label>
                     <label class="pv-field">
-                      <span class="pv-field-label">下拉</span>
+                      <span class="pv-field-label" data-i18n="pv.fieldSelect">Select</span>
                       <span class="pv-select-wrap">
-                        <select class="pv-select" aria-label="下拉选择示例">
-                          <option value="standard">标准方案</option>
-                          <option value="team">团队方案</option>
-                          <option value="enterprise">企业方案</option>
+                        <select class="pv-select" aria-label="Select specimen" data-i18n-aria="pv.selectAria">
+                          <option value="standard" data-i18n="pv.optStandard">Standard plan</option>
+                          <option value="team" data-i18n="pv.optTeam">Team plan</option>
+                          <option value="enterprise" data-i18n="pv.optEnterprise">Enterprise plan</option>
                         </select>
                         <svg class="pv-select-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                       </span>
@@ -2826,11 +2849,11 @@
                   <div class="pv-toggle-row">
                     <label class="pv-check-label">
                       <input type="checkbox" class="pv-checkbox" checked>
-                      <span>订阅更新通知</span>
+                      <span data-i18n="pv.checkboxLabel">Subscribe to updates</span>
                     </label>
                     <div class="pv-switch-wrap">
-                      <span class="pv-switch-text">自动同步</span>
-                      <button type="button" id="pv-switch" class="pv-switch" role="switch" aria-checked="true" aria-label="自动同步开关">
+                      <span class="pv-switch-text" data-i18n="pv.switchLabel">Auto sync</span>
+                      <button type="button" id="pv-switch" class="pv-switch" role="switch" aria-checked="true" aria-label="Auto sync toggle" data-i18n-aria="pv.switchAria">
                         <span class="pv-switch-thumb" aria-hidden="true"></span>
                       </button>
                     </div>
@@ -2840,7 +2863,7 @@
                 <!-- 5. Footer -->
                 <div class="pv-footer">
                   <span class="pv-footer-brand"><span id="pv-footer-brand">Studio</span> · © 2027</span>
-                  <span class="pv-footer-links" aria-hidden="true">文档 · 条款 · 隐私</span>
+                  <span class="pv-footer-links" aria-hidden="true" data-i18n="pv.footerLinks">Docs · Terms · Privacy</span>
                 </div>
 
                 <!-- Honest font substitution / fallback note -->
@@ -2848,46 +2871,46 @@
               </div>
 
               <!-- Token Reference Strips -->
-              <section class="pv-section" aria-label="字阶预览">
-                <h3 class="pv-section-title">字阶</h3>
+              <section class="pv-section" aria-label="Type scale preview" data-i18n-aria="pv.typeAria">
+                <h3 class="pv-section-title" data-i18n="pv.typeTitle">Type scale</h3>
                 <div class="pv-type-card">
                   <div class="pv-type-list">
                     <div class="pv-type-row">
-                      <span class="pv-type-sample is-title">标题 Aa</span>
-                      <span id="pv-val-title" class="pv-type-meta">Noto Sans JP · 28px</span>
+                      <span class="pv-type-sample is-title" data-i18n="pv.sampleTitle">Heading Aa</span>
+                      <span id="pv-val-title" class="pv-type-meta">Noto Sans JP · 28px / 1.3 / 0em</span>
                     </div>
                     <div class="pv-type-row">
-                      <span id="pv-type-subtitle" class="pv-type-sample is-subtitle">次标题 Aa</span>
-                      <span id="pv-val-subtitle" class="pv-type-meta">Noto Sans JP · 20px</span>
+                      <span id="pv-type-subtitle" class="pv-type-sample is-subtitle" data-i18n="pv.sampleCjk">日本語タイポグラフィ Aa</span>
+                      <span id="pv-val-subtitle" class="pv-type-meta">Noto Sans JP · 20px / 1.3 / 0em</span>
                     </div>
                     <div class="pv-type-row">
-                      <span class="pv-type-sample is-body">正文 Design Tokens</span>
-                      <span id="pv-val-body" class="pv-type-meta">Noto Sans JP · 14px</span>
+                      <span class="pv-type-sample is-body" data-i18n="pv.sampleBody">Body text — Design Tokens</span>
+                      <span id="pv-val-body" class="pv-type-meta">Noto Sans JP · 14px / 1.8 / 0.02em</span>
                     </div>
                     <div class="pv-type-row">
-                      <span id="pv-type-small" class="pv-type-sample is-small">小字 · 辅助标注 1234</span>
-                      <span id="pv-val-small" class="pv-type-meta">Noto Sans JP · 12px</span>
+                      <span id="pv-type-small" class="pv-type-sample is-small" data-i18n="pv.sampleSmall">CAPTION · LABEL 1234</span>
+                      <span id="pv-val-small" class="pv-type-meta">Noto Sans JP · 12px / 1.8 / 0.12em</span>
                     </div>
                     <div class="pv-type-row">
-                      <span class="pv-type-sample is-en">Button · ¥12,800</span>
-                      <span id="pv-val-en" class="pv-type-meta">Inter · 15px</span>
+                      <span class="pv-type-sample is-en" data-i18n="pv.sampleEn">Button · $128.00</span>
+                      <span id="pv-val-en" class="pv-type-meta">Inter · 15px / 1.3 / 0.12em</span>
                     </div>
                   </div>
                 </div>
               </section>
 
-              <section class="pv-section" aria-label="颜色色板预览">
-                <h3 class="pv-section-title">色板</h3>
+              <section class="pv-section" aria-label="Color palette preview" data-i18n-aria="pv.swatchAria">
+                <h3 class="pv-section-title" data-i18n="pv.swatchTitle">Color palette</h3>
                 <div id="pv-swatches" class="pv-swatch-grid"></div>
               </section>
 
-              <section class="pv-section" aria-label="间距标尺预览">
-                <h3 class="pv-section-title">间距</h3>
+              <section class="pv-section" aria-label="Spacing scale preview" data-i18n-aria="pv.spacingAria">
+                <h3 class="pv-section-title" data-i18n="pv.spacingTitle">Spacing</h3>
                 <div id="pv-spacings" class="pv-spacing-list"></div>
               </section>
 
-              <section class="pv-section" aria-label="圆角示例预览">
-                <h3 class="pv-section-title">圆角</h3>
+              <section class="pv-section" aria-label="Border radius preview" data-i18n-aria="pv.radiusAria">
+                <h3 class="pv-section-title" data-i18n="pv.radiusTitle">Border radius</h3>
                 <div id="pv-radii" class="pv-radius-grid"></div>
               </section>
             </div>
@@ -2895,7 +2918,7 @@
         </div>
 
         <div id="panel-json" role="tabpanel" aria-labelledby="tab-json" hidden>
-          <div class="json-scroll" tabindex="0" aria-label="生成的 DTCG JSON 代码">
+          <div class="json-scroll" tabindex="0" aria-label="Generated DTCG JSON code" data-i18n-aria="preview.jsonAria">
             <pre id="json-preview" class="json-code"></pre>
           </div>
         </div>
@@ -2904,20 +2927,20 @@
   </main>
 
   <footer class="app-footer">
-    <span>品牌预设数据源自 <a href="https://github.com/VoltAgent/awesome-design-md" target="_blank" rel="noopener noreferrer">VoltAgent/awesome-design-md</a> (MIT) · 仅作设计参考，品牌视觉归原品牌所有</span>
+    <span data-i18n-html="footer.attribution">Brand presets sourced from <a href="https://github.com/VoltAgent/awesome-design-md" target="_blank" rel="noopener noreferrer">VoltAgent/awesome-design-md</a> (MIT) · For design reference only; visual identities belong to their respective owners.</span>
   </footer>
 
   <!-- Import JSON / DESIGN.md / HTML-CSS Modal Dialog (native <dialog> with light-dismiss) -->
   <dialog id="import-dialog" closedby="any" aria-labelledby="import-dialog-title">
     <div class="dialog-header">
-      <h1 id="import-dialog-title" class="dialog-title">导入令牌</h1>
+      <h1 id="import-dialog-title" class="dialog-title" data-i18n="import.title">Import tokens</h1>
       <div class="dialog-header-tools">
-        <div id="import-format-group" class="segmented" role="group" aria-label="导入格式">
+        <div id="import-format-group" class="segmented" role="group" aria-label="Import format" data-i18n-aria="import.formatAria">
           <button type="button" id="import-fmt-json" class="seg-btn" aria-pressed="true">DTCG JSON</button>
           <button type="button" id="import-fmt-md" class="seg-btn" aria-pressed="false">DESIGN.md</button>
           <button type="button" id="import-fmt-css" class="seg-btn" aria-pressed="false">HTML / CSS</button>
         </div>
-        <button type="button" id="btn-close-dialog" class="icon-btn" aria-label="关闭弹窗">
+        <button type="button" id="btn-close-dialog" class="icon-btn" aria-label="Close dialog" data-i18n-aria="common.closeDialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -2926,13 +2949,13 @@
     <form id="import-form" method="dialog">
       <div class="dialog-body">
         <div id="import-dropzone" class="dropzone">
-          <span class="dropzone-title">选择或拖拽 .json / .md / .css / .html 文件</span>
-          <label for="import-file" class="visually-hidden">选择令牌文件</label>
+          <span class="dropzone-title" data-i18n="import.dropzoneTitle">Drop or select a .json / .md / .css / .html file</span>
+          <label for="import-file" class="visually-hidden" data-i18n="import.fileLabel">Choose token file</label>
           <input type="file" id="import-file" class="file-input" accept=".json,.md,.markdown,.css,.html,.htm,.txt,application/json,text/markdown,text/css,text/html">
         </div>
 
         <div class="field-block">
-          <label id="import-textarea-label" for="import-textarea" class="field-label">粘贴 JSON</label>
+          <label id="import-textarea-label" for="import-textarea" class="field-label">Paste JSON</label>
           <textarea
             id="import-textarea"
             class="import-textarea"
@@ -2958,21 +2981,21 @@
         </div>
 
         <fieldset class="radio-fieldset">
-          <legend>导入方式</legend>
+          <legend data-i18n="import.modeLegend">Import mode</legend>
           <label class="radio-option">
             <input type="radio" name="import-mode" value="replace" checked>
-            替换
+            <span data-i18n="import.modeReplace">Replace</span>
           </label>
           <label class="radio-option">
             <input type="radio" name="import-mode" value="append">
-            追加
+            <span data-i18n="import.modeAppend">Append</span>
           </label>
         </fieldset>
       </div>
 
       <div class="dialog-footer">
-        <button type="button" id="btn-cancel-import" class="btn">取消</button>
-        <button type="submit" id="btn-confirm-import" class="btn btn-accent" disabled>确认导入</button>
+        <button type="button" id="btn-cancel-import" class="btn" data-i18n="common.cancel">Cancel</button>
+        <button type="submit" id="btn-confirm-import" class="btn btn-accent" disabled data-i18n="import.confirm">Confirm import</button>
       </div>
     </form>
   </dialog>
@@ -2980,8 +3003,8 @@
   <!-- Extract from Webpage Modal Dialog -->
   <dialog id="extract-dialog" closedby="any" aria-labelledby="extract-dialog-title">
     <div class="dialog-header">
-      <h1 id="extract-dialog-title" class="dialog-title">从网页提取令牌</h1>
-      <button type="button" id="btn-close-extract" class="icon-btn" aria-label="关闭弹窗">
+      <h1 id="extract-dialog-title" class="dialog-title" data-i18n="extract.title">Extract tokens from webpage</h1>
+      <button type="button" id="btn-close-extract" class="icon-btn" aria-label="Close dialog" data-i18n-aria="common.closeDialog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
@@ -2990,8 +3013,8 @@
       <!-- 1. Backend URL API -->
       <section class="extract-section" aria-labelledby="extract-url-heading">
         <div class="extract-section-head">
-          <h2 id="extract-url-heading" class="extract-section-title">输入网址提取</h2>
-          <span class="extract-section-tag">推荐 · API</span>
+          <h2 id="extract-url-heading" class="extract-section-title" data-i18n="extract.urlHeading">Extract from URL</h2>
+          <span class="extract-section-tag" data-i18n="extract.urlTag">Recommended · API</span>
         </div>
         <form id="extract-url-form" class="extract-url-row">
           <input
@@ -2999,12 +3022,13 @@
             id="extract-url-input"
             class="extract-url-input"
             placeholder="https://linear.app"
-            aria-label="网页地址"
+            aria-label="Webpage URL"
+            data-i18n-aria="extract.urlInputAria"
             autocomplete="url"
             spellcheck="false"
             autofocus
           >
-          <button type="submit" id="btn-extract-url" class="btn btn-accent">提取令牌</button>
+          <button type="submit" id="btn-extract-url" class="btn btn-accent" data-i18n="extract.urlBtn">Extract tokens</button>
         </form>
         <div id="extract-url-status" class="extract-status" aria-live="polite" hidden></div>
       </section>
@@ -3012,13 +3036,13 @@
       <!-- 2. Local Read-Only Bookmarklet -->
       <section class="extract-section" aria-labelledby="extract-bm-heading">
         <div class="extract-section-head">
-          <h2 id="extract-bm-heading" class="extract-section-title">书签工具</h2>
-          <span class="extract-section-tag">本地采样 · 无网络请求</span>
+          <h2 id="extract-bm-heading" class="extract-section-title" data-i18n="extract.bmHeading">Bookmarklet</h2>
+          <span class="extract-section-tag" data-i18n="extract.bmTag">Local sampling · No network</span>
         </div>
-        <p class="extract-desc">拖到书签栏，在任意网页点击即可本地采样样式并打开预览（适合需登录页面或服务暂不可用时）。</p>
+        <p class="extract-desc" data-i18n="extract.bmDesc">Drag to your bookmarks bar and click on any webpage to sample styles locally and open preview (great for authenticated pages or offline use).</p>
         <div class="extract-actions-row">
-          <a id="bookmarklet-link" class="btn btn-dark bookmarklet-link" href="#" draggable="true">提取设计令牌</a>
-          <button type="button" id="btn-copy-bookmarklet" class="btn">复制脚本</button>
+          <a id="bookmarklet-link" class="btn btn-dark bookmarklet-link" href="#" draggable="true" data-i18n="extract.bmLink">Extract Design Tokens</a>
+          <button type="button" id="btn-copy-bookmarklet" class="btn" data-i18n="extract.bmCopy">Copy script</button>
         </div>
       </section>
 
@@ -3026,10 +3050,10 @@
       <section class="extract-section" aria-labelledby="extract-css-heading">
         <div class="extract-alt-row">
           <div>
-            <h2 id="extract-css-heading" class="extract-section-title">粘贴 HTML / CSS 源码</h2>
-            <p class="extract-desc">直接粘贴样式表或页面源码，自动解析颜色、字体、圆角与间距。</p>
+            <h2 id="extract-css-heading" class="extract-section-title" data-i18n="extract.cssHeading">Paste HTML / CSS source</h2>
+            <p class="extract-desc" data-i18n="extract.cssDesc">Paste a stylesheet or page HTML directly to parse colors, fonts, line-height, tracking, radii, and spacing.</p>
           </div>
-          <button type="button" id="btn-open-css-import" class="btn btn-sm">去粘贴 →</button>
+          <button type="button" id="btn-open-css-import" class="btn btn-sm" data-i18n="extract.cssBtn">Paste →</button>
         </div>
       </section>
     </div>
@@ -3042,7 +3066,7 @@
   <div class="toast-region" role="status" aria-live="polite" aria-atomic="true">
     <div id="toast" class="toast" hidden>
       <span id="toast-message"></span>
-      <button type="button" id="toast-undo" class="toast-undo" hidden>撤销</button>
+      <button type="button" id="toast-undo" class="toast-undo" data-i18n="toast.undo" hidden>Undo</button>
     </div>
   </div>
 
@@ -3085,15 +3109,34 @@
         { group: 'font', name: 'size-body', type: 'dimension', value: '14', unit: 'px' },
         { group: 'font', name: 'size-small', type: 'dimension', value: '12', unit: 'px' },
         { group: 'font', name: 'size-button', type: 'dimension', value: '15', unit: 'px' },
+        { group: 'font', name: 'line-height-title', type: 'number', value: '1.3' },
+        { group: 'font', name: 'line-height-body', type: 'number', value: '1.8' },
+        { group: 'font', name: 'letter-spacing-title', type: 'string', value: '0em' },
+        { group: 'font', name: 'letter-spacing-body', type: 'string', value: '0.02em' },
+        { group: 'font', name: 'letter-spacing-label', type: 'string', value: '0.12em' },
       ];
 
-      const makePresetTokens = ({ colors, radii, spacings, fontEn, fontJp, sizes }) => [
+      const makePresetTokens = ({
+        colors,
+        radii,
+        spacings,
+        fontEn,
+        fontJp,
+        sizes,
+        lineHeights = [1.3, 1.8],
+        letterSpacings = ['0em', '0.02em', '0.12em'],
+      }) => [
         ...colors.map(([name, value]) => ({ group: 'color', name, type: 'color', value })),
         ...radii.map(([name, value]) => ({ group: 'radius', name, type: 'dimension', value: String(value), unit: 'px' })),
         ...spacings.map((v) => ({ group: 'spacing', name: String(v), type: 'dimension', value: String(v), unit: 'px' })),
         { group: 'font', name: 'family-jp', type: 'fontFamily', value: fontJp },
         { group: 'font', name: 'family-en', type: 'fontFamily', value: fontEn },
         ...sizes.map(([name, value]) => ({ group: 'font', name, type: 'dimension', value: String(value), unit: 'px' })),
+        { group: 'font', name: 'line-height-title', type: 'number', value: String(lineHeights[0]) },
+        { group: 'font', name: 'line-height-body', type: 'number', value: String(lineHeights[1]) },
+        { group: 'font', name: 'letter-spacing-title', type: 'string', value: String(letterSpacings[0]) },
+        { group: 'font', name: 'letter-spacing-body', type: 'string', value: String(letterSpacings[1]) },
+        { group: 'font', name: 'letter-spacing-label', type: 'string', value: String(letterSpacings[2]) },
       ];
 
       // Curated from VoltAgent/awesome-design-md (MIT License) for design reference only.
@@ -3112,6 +3155,8 @@
             fontEn: 'Nike Futura ND',
             fontJp: 'Helvetica Neue',
             sizes: [['size-logo', 20], ['size-product-name', 32], ['size-price', 24], ['size-body', 16], ['size-small', 12], ['size-button', 16]],
+            lineHeights: [1.1, 1.5],
+            letterSpacings: ['-0.03em', '0em', '0.06em'],
           }),
         },
         {
@@ -3126,6 +3171,8 @@
             fontEn: 'SF Pro Display',
             fontJp: 'SF Pro Text',
             sizes: [['size-logo', 21], ['size-product-name', 40], ['size-price', 24], ['size-body', 17], ['size-small', 14], ['size-button', 17]],
+            lineHeights: [1.1, 1.47],
+            letterSpacings: ['-0.022em', '-0.01em', '0.04em'],
           }),
         },
         {
@@ -3140,6 +3187,8 @@
             fontEn: 'Linear Display',
             fontJp: 'Inter',
             sizes: [['size-logo', 20], ['size-product-name', 40], ['size-price', 22], ['size-body', 16], ['size-small', 12], ['size-button', 14]],
+            lineHeights: [1.1, 1.55],
+            letterSpacings: ['-0.03em', '-0.01em', '0.06em'],
           }),
         },
         {
@@ -3154,6 +3203,8 @@
             fontEn: 'Geist',
             fontJp: 'Inter',
             sizes: [['size-logo', 20], ['size-product-name', 32], ['size-price', 24], ['size-body', 16], ['size-small', 12], ['size-button', 14]],
+            lineHeights: [1.15, 1.6],
+            letterSpacings: ['-0.04em', '0em', '0.05em'],
           }),
         },
         {
@@ -3168,6 +3219,8 @@
             fontEn: 'sohne-var',
             fontJp: 'SF Pro Display',
             sizes: [['size-logo', 20], ['size-product-name', 32], ['size-price', 22], ['size-body', 15], ['size-small', 14], ['size-button', 15]],
+            lineHeights: [1.12, 1.55],
+            letterSpacings: ['-0.035em', '-0.01em', '0.04em'],
           }),
         },
         {
@@ -3182,6 +3235,8 @@
             fontEn: 'Notion Sans',
             fontJp: 'Inter',
             sizes: [['size-logo', 22], ['size-product-name', 36], ['size-price', 22], ['size-body', 16], ['size-small', 12], ['size-button', 15]],
+            lineHeights: [1.2, 1.6],
+            letterSpacings: ['-0.025em', '0em', '0.04em'],
           }),
         },
         {
@@ -3196,6 +3251,8 @@
             fontEn: 'Airbnb Cereal VF',
             fontJp: 'Circular',
             sizes: [['size-logo', 20], ['size-product-name', 28], ['size-price', 22], ['size-body', 16], ['size-small', 14], ['size-button', 16]],
+            lineHeights: [1.2, 1.5],
+            letterSpacings: ['-0.02em', '0em', '0.04em'],
           }),
         },
         {
@@ -3210,6 +3267,8 @@
             fontEn: 'SpotifyMixUI',
             fontJp: 'CircularSp',
             sizes: [['size-logo', 18], ['size-product-name', 24], ['size-price', 18], ['size-body', 14], ['size-small', 12], ['size-button', 14]],
+            lineHeights: [1.15, 1.5],
+            letterSpacings: ['-0.03em', '0em', '0.08em'],
           }),
         },
         {
@@ -3224,6 +3283,8 @@
             fontEn: 'figmaSans',
             fontJp: 'Inter',
             sizes: [['size-logo', 20], ['size-product-name', 32], ['size-price', 24], ['size-body', 18], ['size-small', 14], ['size-button', 16]],
+            lineHeights: [1.15, 1.55],
+            letterSpacings: ['-0.025em', '0em', '0.05em'],
           }),
         },
         {
@@ -3238,6 +3299,8 @@
             fontEn: 'NeueHaasGrotesk Display',
             fontJp: 'Inter',
             sizes: [['size-logo', 20], ['size-product-name', 36], ['size-price', 24], ['size-body', 16], ['size-small', 14], ['size-button', 16]],
+            lineHeights: [1.15, 1.55],
+            letterSpacings: ['-0.03em', '0em', '0.06em'],
           }),
         },
         {
@@ -3252,6 +3315,8 @@
             fontEn: 'SoDoSans',
             fontJp: 'Helvetica Neue',
             sizes: [['size-logo', 20], ['size-product-name', 28], ['size-price', 20], ['size-body', 16], ['size-small', 13], ['size-button', 15]],
+            lineHeights: [1.25, 1.6],
+            letterSpacings: ['-0.01em', '0.01em', '0.1em'],
           }),
         },
         {
@@ -3266,6 +3331,8 @@
             fontEn: 'Helvetica_Reg',
             fontJp: 'Helvetica Neue',
             sizes: [['size-logo', 12], ['size-product-name', 12], ['size-price', 12], ['size-body', 12], ['size-small', 12], ['size-button', 12]],
+            lineHeights: [1.4, 1.65],
+            letterSpacings: ['0.12em', '0.08em', '0.18em'],
           }),
         },
       ];
@@ -3289,8 +3356,464 @@
         }))
       );
 
+      const LANG_STORAGE_KEY = 'figma-tokens-generator:lang';
+
+      function loadInitialLang() {
+        try {
+          const saved = localStorage.getItem(LANG_STORAGE_KEY);
+          if (saved === 'zh') return 'zh';
+        } catch {
+          // ignore storage errors
+        }
+        return 'en';
+      }
+
+      const I18N = {
+        en: {
+          docTitle: 'Figma Tokens Generator · W3C DTCG Design Token Editor',
+          docDesc: 'Zero-dependency W3C DTCG design token generator for editing colors, typography rhythm, dimensions, and fonts with live component preview, JSON/DESIGN.md export, and web extraction.',
+          'header.extract': 'Extract from URL',
+          'header.import': 'Import',
+          'header.downloadJson': 'Download .json',
+          'header.downloadMd': 'Download DESIGN.md',
+          'header.copyJson': 'Copy JSON',
+          'header.copied': 'Copied',
+          'header.langAria': 'Language',
+          'preset.barAria': 'Brand token presets',
+          'preset.label': 'Brand presets',
+          'preset.listAria': 'Switch brand preset',
+          'preset.defaultName': 'Default',
+          'editor.heading': 'Design tokens list',
+          'editor.filterAria': 'Filter by group',
+          'editor.filterAll': 'All',
+          'editor.ungrouped': 'Ungrouped',
+          'editor.searchLabel': 'Search tokens',
+          'editor.searchPlaceholder': 'Search tokens…',
+          'editor.clearSearch': 'Clear search',
+          'editor.addToken': 'Add token',
+          'table.group': 'Group',
+          'table.name': 'Name',
+          'table.type': 'Type',
+          'table.value': 'Value',
+          'table.actions': 'Actions',
+          'table.addRow': 'Add row',
+          'table.resetDefaults': 'Reset defaults',
+          'table.dupTitle': 'Duplicate token',
+          'table.dupAria': 'Duplicate token {name}',
+          'table.delTitle': 'Delete token',
+          'table.delAria': 'Delete token {name}',
+          'table.pickerAria': '{name} color picker',
+          'table.hexAria': '{name} hex value',
+          'table.dimValAria': '{name} value',
+          'table.dimUnitAria': '{name} unit',
+          'table.numValAria': '{name} value',
+          'table.textValAria': '{name} value',
+          'table.textPlaceholder': 'Value',
+          'table.unnamedColor': 'Color',
+          'table.unnamedDim': 'Dimension',
+          'table.unnamedNum': 'Number',
+          'table.unnamedTok': 'Token',
+          'empty.noMatch': 'No matching tokens',
+          'empty.none': 'No design tokens yet',
+          'empty.searchNone': 'No tokens match “{q}”',
+          'empty.groupNone': 'No tokens in this group',
+          'empty.clearFilters': 'Clear filters',
+          'empty.importTokens': 'Import tokens',
+          'empty.restoreDefaults': 'Restore defaults',
+          'preview.paneAria': 'Live token preview',
+          'preview.tablistAria': 'Preview mode',
+          'preview.tabComponents': 'Component preview',
+          'preview.jsonFormatAria': 'JSON format',
+          'preview.pretty': 'Pretty',
+          'preview.minify': 'Minify',
+          'preview.collapse': 'Collapse preview',
+          'preview.expand': 'Expand preview',
+          'preview.jsonAria': 'Generated DTCG JSON code',
+          'preview.meta': '{count} tokens · {groups} groups · {size}',
+          'pv.siteAria': 'Live token specimen page',
+          'pv.navProduct': 'Product',
+          'pv.navSpec': 'Spec',
+          'pv.navPricing': 'Pricing',
+          'pv.navCta': 'Start',
+          'pv.heroTitle': 'Craft precise interface systems',
+          'pv.heroSub': 'Colors, type rhythm, radii, and spacing stay in sync.',
+          'pv.btnPrimary': 'Get started',
+          'pv.btnSecondary': 'Read docs',
+          'pv.btnDisabled': 'Disabled',
+          'pv.cardDesc': 'Component specs and multi-brand token themes.',
+          'pv.cardPrice': '$128',
+          'pv.cardUnit': '/ seat',
+          'pv.cardCta': 'Add to list',
+          'pv.fieldDefault': 'Default',
+          'pv.fieldFocused': 'Focused',
+          'pv.fieldDisabled': 'Disabled',
+          'pv.fieldSelect': 'Select',
+          'pv.inputPlaceholder': 'Enter text…',
+          'pv.inputDefaultAria': 'Default input specimen',
+          'pv.inputFocusValue': 'Sample value',
+          'pv.inputFocusAria': 'Focused input specimen',
+          'pv.inputDisabledValue': 'Read-only',
+          'pv.inputDisabledAria': 'Disabled input specimen',
+          'pv.selectAria': 'Select specimen',
+          'pv.optStandard': 'Standard plan',
+          'pv.optTeam': 'Team plan',
+          'pv.optEnterprise': 'Enterprise plan',
+          'pv.checkboxLabel': 'Subscribe to updates',
+          'pv.switchLabel': 'Auto sync',
+          'pv.switchAria': 'Auto sync toggle',
+          'pv.footerLinks': 'Docs · Terms · Privacy',
+          'pv.typeAria': 'Type scale preview',
+          'pv.typeTitle': 'Type scale',
+          'pv.sampleTitle': 'Heading Aa',
+          'pv.sampleCjk': '日本語タイポグラフィ Aa',
+          'pv.sampleBody': 'Body text — Design Tokens',
+          'pv.sampleSmall': 'CAPTION · LABEL 1234',
+          'pv.sampleEn': 'Button · $128.00',
+          'pv.swatchAria': 'Color palette preview',
+          'pv.swatchTitle': 'Color palette',
+          'pv.spacingAria': 'Spacing scale preview',
+          'pv.spacingTitle': 'Spacing',
+          'pv.radiusAria': 'Border radius preview',
+          'pv.radiusTitle': 'Border radius',
+          'pv.systemFont': 'System font',
+          'pv.fontNotePrefix': 'Rendered fonts: ',
+          'pv.fontMissing': '“{name}” not found, using system font',
+          'pv.fontSubstituted': '{eff} (for {req})',
+          'pv.noColors': 'No color tokens',
+          'pv.noSpacing': 'No spacing tokens',
+          'pv.noRadius': 'No radius tokens',
+          'pv.invalid': 'Invalid',
+          'pv.unnamed': '(unnamed)',
+          'pv.swatchCopyTitle': 'Click to copy {hex}',
+          'pv.swatchCopyAria': 'Copy {name} hex {hex}',
+          'pv.swatchCopied': 'Copied',
+          'footer.attribution': 'Brand presets sourced from <a href="https://github.com/VoltAgent/awesome-design-md" target="_blank" rel="noopener noreferrer">VoltAgent/awesome-design-md</a> (MIT) · For design reference only; visual identities belong to their respective owners.',
+          'common.closeDialog': 'Close dialog',
+          'common.cancel': 'Cancel',
+          'import.title': 'Import tokens',
+          'import.formatAria': 'Import format',
+          'import.dropzoneTitle': 'Drop or select a .json / .md / .css / .html file',
+          'import.fileLabel': 'Choose token file',
+          'import.labelMd': 'Paste DESIGN.md',
+          'import.labelCss': 'Paste HTML / CSS',
+          'import.labelJson': 'Paste JSON',
+          'import.modeLegend': 'Import mode',
+          'import.modeReplace': 'Replace',
+          'import.modeAppend': 'Append',
+          'import.confirm': 'Confirm import',
+          'import.okCss': 'Parsed (HTML/CSS): {count} tokens ({parts}){fb}',
+          'import.okMd': 'Parsed (DESIGN.md): {count} tokens ({parts}){fb}',
+          'import.okJson': 'Parsed: {count} tokens · {groups} groups',
+          'import.statColors': 'colors {n}',
+          'import.statFonts': 'fonts {n}',
+          'import.statRadii': 'radii {n}',
+          'import.statSpacings': 'spacing {n}',
+          'import.fbNote': ' · fallbacks used: {items}',
+          'import.fail': 'Parse failed: {msg}',
+          'import.readError': 'Failed to read file. Please try again.',
+          'import.emptySubmit': 'Select a file or paste content to import first.',
+          'extract.title': 'Extract tokens from webpage',
+          'extract.urlHeading': 'Extract from URL',
+          'extract.urlTag': 'Recommended · API',
+          'extract.urlInputAria': 'Webpage URL',
+          'extract.urlBtn': 'Extract tokens',
+          'extract.urlBusy': 'Extracting…',
+          'extract.urlInfo': 'Requesting extraction service for {host}…',
+          'extract.urlTimeout': 'Extraction request timed out (15s).',
+          'extract.urlNetwork': 'Unable to reach extraction service (may be deploying, offline, or blocked by CORS).',
+          'extract.urlFail': 'Extraction failed: {msg}',
+          'extract.urlHint': '{detail} You can use the Bookmarklet below to sample locally, or paste HTML / CSS.',
+          'extract.fallbackCssBtn': 'Paste HTML / CSS instead',
+          'extract.bmHeading': 'Bookmarklet',
+          'extract.bmTag': 'Local sampling · No network',
+          'extract.bmDesc': 'Drag to your bookmarks bar and click on any webpage to sample styles locally and open preview (great for authenticated pages or offline use).',
+          'extract.bmLink': 'Extract Design Tokens',
+          'extract.bmCopy': 'Copy script',
+          'extract.cssHeading': 'Paste HTML / CSS source',
+          'extract.cssDesc': 'Paste a stylesheet or page HTML directly to parse colors, fonts, line-height, tracking, radii, and spacing.',
+          'extract.cssBtn': 'Paste →',
+          'toast.undo': 'Undo',
+          'toast.copiedColor': 'Copied {hex}',
+          'toast.copyFail': 'Copy failed. Please copy manually.',
+          'toast.presetLoaded': 'Loaded {name} preset',
+          'toast.added': 'Added “{path}”',
+          'toast.duplicated': 'Duplicated “{name}”',
+          'toast.deleted': 'Deleted “{path}”',
+          'toast.resetDefaults': 'Restored defaults ({count} tokens)',
+          'toast.undone': 'Undone',
+          'toast.copiedJson': 'Copied JSON to clipboard',
+          'toast.copyJsonFail': 'Copy failed. Please select and copy JSON manually.',
+          'toast.downloaded': 'Downloaded {filename}',
+          'toast.extractedUrl': 'Extracted {count} tokens from {source}',
+          'toast.extractedHash': 'Loaded {count} tokens from {source}{shadow}',
+          'toast.shadowNote': ' (box-shadow detected)',
+          'toast.hashFail': 'Failed to parse bookmarklet data. Try clicking the bookmarklet again or paste HTML/CSS.',
+          'toast.bmDragHint': 'Drag this button to your bookmarks bar, or click “Copy script”.',
+          'toast.bmCopied': 'Bookmarklet copied. Create a bookmark and paste it into the URL field.',
+          'toast.bmCopyFail': 'Copy failed. Drag the button directly to your bookmarks bar.',
+          'toast.appended': 'Appended {count} tokens',
+          'toast.imported': 'Imported {count} tokens',
+          'warn.dupPath': 'Duplicate path “{key}” ({count}×)',
+          'warn.emptyNames': '{count} token(s) missing name (skipped)',
+          'warn.invalidColors': '{count} invalid color(s) (exported as #000000)',
+          'warn.invalidNumbers': '{count} invalid number(s) (exported as 0)',
+          'warn.pathConflict': 'Path conflict: “{path}” is both token and group',
+          'warn.moreSuffix': ' (+{count} more)',
+          'row.errHex': 'Invalid hex color. Use 3- or 6-digit hex (e.g. #FF4D00).',
+          'row.errNum': 'Enter a valid number (e.g. 16 or 1.5).',
+          'row.errName': 'Token name required; skipped during export.',
+          'row.errDup': 'Duplicate path; later token overwrites earlier one.',
+          'row.errConflict': 'Path conflict: cannot be both group and token.',
+          'row.a11yName': 'Token name required',
+          'row.a11yDup': 'Duplicate token path',
+          'row.a11yConflict': 'Path conflicts with existing token',
+          'row.a11yHex': 'Invalid hex color',
+          'row.a11yNum': 'Enter a valid number',
+          'err.jsonRoot': 'JSON root must be an object ({ ... }).',
+          'err.jsonEmpty': 'No valid DTCG tokens found ($value field required).',
+          'err.contentEmpty': 'Content is empty.',
+          'err.mdEmpty': 'No parseable colors, fonts, or dimensions found.',
+          'err.cssEmpty': 'No color, font, typography, radius, or spacing declarations found in HTML/CSS.',
+          'err.apiFormat': 'Unrecognized response format from extraction service.',
+          'err.apiEmpty': 'Extraction service returned no usable design tokens.',
+          'err.urlEmpty': 'Enter a webpage URL (e.g. https://linear.app).',
+          'err.urlInvalid': 'Invalid URL format. Please enter a complete URL.',
+          'err.urlProto': 'Only http:// and https:// URLs are supported.',
+          'err.httpStatus': 'Service returned HTTP {status}',
+          'err.payloadInvalid': 'Invalid extracted payload.',
+          'fb.missingColors': '{count} unmatched color slot(s)',
+          'fb.colors': 'colors',
+          'fb.radii': 'radii',
+          'fb.spacing': 'spacing',
+          'fb.fonts': 'fonts',
+          'fb.fontSizes': 'font sizes',
+          'fb.unknown': 'Unknown error',
+        },
+        zh: {
+          docTitle: 'Figma Tokens 生成器 · W3C DTCG 设计令牌编辑器',
+          docDesc: '纯前端无依赖的 Figma Tokens (W3C DTCG) 设计令牌 JSON 生成器，支持颜色、尺寸、行高字距、字体编辑、实时预览、一键复制、下载与导入继续编辑。',
+          'header.extract': '从网页提取',
+          'header.import': '导入',
+          'header.downloadJson': '下载 .json',
+          'header.downloadMd': '下载 DESIGN.md',
+          'header.copyJson': '复制 JSON',
+          'header.copied': '已复制',
+          'header.langAria': '语言',
+          'preset.barAria': '品牌令牌预设',
+          'preset.label': '品牌预设',
+          'preset.listAria': '切换品牌预设',
+          'preset.defaultName': '默认',
+          'editor.heading': '设计令牌列表',
+          'editor.filterAria': '按分组筛选',
+          'editor.filterAll': '全部',
+          'editor.ungrouped': '未分组',
+          'editor.searchLabel': '搜索令牌',
+          'editor.searchPlaceholder': '搜索令牌…',
+          'editor.clearSearch': '清除搜索',
+          'editor.addToken': '新增令牌',
+          'table.group': '分组',
+          'table.name': '名称',
+          'table.type': '类型',
+          'table.value': '值',
+          'table.actions': '操作',
+          'table.addRow': '添加一行',
+          'table.resetDefaults': '重置示例',
+          'table.dupTitle': '复制此令牌',
+          'table.dupAria': '复制令牌 {name}',
+          'table.delTitle': '删除此令牌',
+          'table.delAria': '删除令牌 {name}',
+          'table.pickerAria': '{name} 取色器',
+          'table.hexAria': '{name} Hex 色值',
+          'table.dimValAria': '{name} 数值',
+          'table.dimUnitAria': '{name} 单位',
+          'table.numValAria': '{name} 值',
+          'table.textValAria': '{name} 值',
+          'table.textPlaceholder': '文本值',
+          'table.unnamedColor': '颜色',
+          'table.unnamedDim': '尺寸',
+          'table.unnamedNum': '数值',
+          'table.unnamedTok': '令牌',
+          'empty.noMatch': '没有匹配的令牌',
+          'empty.none': '当前还没有设计令牌',
+          'empty.searchNone': '未找到匹配「{q}」的令牌',
+          'empty.groupNone': '此分组下没有令牌',
+          'empty.clearFilters': '清除筛选',
+          'empty.importTokens': '导入令牌',
+          'empty.restoreDefaults': '恢复示例',
+          'preview.paneAria': '令牌实时预览',
+          'preview.tablistAria': '预览视图',
+          'preview.tabComponents': '组件预览',
+          'preview.jsonFormatAria': 'JSON 格式',
+          'preview.pretty': '格式化',
+          'preview.minify': '压缩',
+          'preview.collapse': '收起预览',
+          'preview.expand': '展开预览',
+          'preview.jsonAria': '生成的 DTCG JSON 代码',
+          'preview.meta': '{count} 项 · {groups} 组 · {size}',
+          'pv.siteAria': '实时令牌示例页面',
+          'pv.navProduct': '产品',
+          'pv.navSpec': '规范',
+          'pv.navPricing': '定价',
+          'pv.navCta': '开始',
+          'pv.heroTitle': '精准构建界面语言',
+          'pv.heroSub': '颜色、字阶节奏、圆角与间距实时联动。',
+          'pv.btnPrimary': '立即开始',
+          'pv.btnSecondary': '查看文档',
+          'pv.btnDisabled': '已禁用',
+          'pv.cardDesc': '组件规范与多品牌主题套件。',
+          'pv.cardPrice': '¥12,800',
+          'pv.cardUnit': '/ 席位',
+          'pv.cardCta': '加入清单',
+          'pv.fieldDefault': '默认',
+          'pv.fieldFocused': '聚焦',
+          'pv.fieldDisabled': '禁用',
+          'pv.fieldSelect': '下拉',
+          'pv.inputPlaceholder': '输入内容',
+          'pv.inputDefaultAria': '默认输入框示例',
+          'pv.inputFocusValue': '示例文本',
+          'pv.inputFocusAria': '聚焦输入框示例',
+          'pv.inputDisabledValue': '不可编辑',
+          'pv.inputDisabledAria': '禁用输入框示例',
+          'pv.selectAria': '下拉选择示例',
+          'pv.optStandard': '标准方案',
+          'pv.optTeam': '团队方案',
+          'pv.optEnterprise': '企业方案',
+          'pv.checkboxLabel': '订阅更新通知',
+          'pv.switchLabel': '自动同步',
+          'pv.switchAria': '自动同步开关',
+          'pv.footerLinks': '文档 · 条款 · 隐私',
+          'pv.typeAria': '字阶预览',
+          'pv.typeTitle': '字阶',
+          'pv.sampleTitle': '标题 Aa',
+          'pv.sampleCjk': '次标题 · 日本語 Aa',
+          'pv.sampleBody': '正文 Design Tokens',
+          'pv.sampleSmall': '小字 · 辅助标注 1234',
+          'pv.sampleEn': 'Button · ¥12,800',
+          'pv.swatchAria': '颜色色板预览',
+          'pv.swatchTitle': '色板',
+          'pv.spacingAria': '间距标尺预览',
+          'pv.spacingTitle': '间距',
+          'pv.radiusAria': '圆角示例预览',
+          'pv.radiusTitle': '圆角',
+          'pv.systemFont': '系统字体',
+          'pv.fontNotePrefix': '渲染字体：',
+          'pv.fontMissing': '未找到「{name}」，已回退系统字体',
+          'pv.fontSubstituted': '{eff}（替代 {req}）',
+          'pv.noColors': '暂无 color 令牌',
+          'pv.noSpacing': '暂无 spacing 令牌',
+          'pv.noRadius': '暂无 radius 令牌',
+          'pv.invalid': '无效',
+          'pv.unnamed': '(未命名)',
+          'pv.swatchCopyTitle': '点击复制 {hex}',
+          'pv.swatchCopyAria': '复制 {name} 色值 {hex}',
+          'pv.swatchCopied': '已复制',
+          'footer.attribution': '品牌预设数据源自 <a href="https://github.com/VoltAgent/awesome-design-md" target="_blank" rel="noopener noreferrer">VoltAgent/awesome-design-md</a> (MIT) · 仅作设计参考，品牌视觉归原品牌所有',
+          'common.closeDialog': '关闭弹窗',
+          'common.cancel': '取消',
+          'import.title': '导入令牌',
+          'import.formatAria': '导入格式',
+          'import.dropzoneTitle': '选择或拖拽 .json / .md / .css / .html 文件',
+          'import.fileLabel': '选择令牌文件',
+          'import.labelMd': '粘贴 DESIGN.md',
+          'import.labelCss': '粘贴 HTML / CSS',
+          'import.labelJson': '粘贴 JSON',
+          'import.modeLegend': '导入方式',
+          'import.modeReplace': '替换',
+          'import.modeAppend': '追加',
+          'import.confirm': '确认导入',
+          'import.okCss': '解析成功（HTML/CSS）：生成 {count} 项（{parts}）{fb}',
+          'import.okMd': '解析成功（DESIGN.md）：生成 {count} 项（{parts}）{fb}',
+          'import.okJson': '解析成功：{count} 项令牌 · {groups} 个分组',
+          'import.statColors': '色 {n}',
+          'import.statFonts': '字 {n}',
+          'import.statRadii': '圆角 {n}',
+          'import.statSpacings': '间距 {n}',
+          'import.fbNote': '；{items}已用回退值',
+          'import.fail': '解析失败：{msg}',
+          'import.readError': '读取文件失败，请重试。',
+          'import.emptySubmit': '请先选择文件或粘贴要导入的内容。',
+          'extract.title': '从网页提取令牌',
+          'extract.urlHeading': '输入网址提取',
+          'extract.urlTag': '推荐 · API',
+          'extract.urlInputAria': '网页地址',
+          'extract.urlBtn': '提取令牌',
+          'extract.urlBusy': '提取中…',
+          'extract.urlInfo': '正在请求提取服务分析 {host}…',
+          'extract.urlTimeout': '提取服务响应超时（15 秒）。',
+          'extract.urlNetwork': '暂无法连接提取服务（可能正在部署、网络不可达或跨域未放行）。',
+          'extract.urlFail': '提取失败：{msg}',
+          'extract.urlHint': '{detail} 你可以改用下方「书签工具」在目标网页本地采样，或粘贴 HTML / CSS。',
+          'extract.fallbackCssBtn': '改用粘贴 HTML / CSS',
+          'extract.bmHeading': '书签工具',
+          'extract.bmTag': '本地采样 · 无网络请求',
+          'extract.bmDesc': '拖到书签栏，在任意网页点击即可本地采样样式并打开预览（适合需登录页面或服务暂不可用时）。',
+          'extract.bmLink': '提取设计令牌',
+          'extract.bmCopy': '复制脚本',
+          'extract.cssHeading': '粘贴 HTML / CSS 源码',
+          'extract.cssDesc': '直接粘贴样式表或页面源码，自动解析颜色、字体、行高字距、圆角与间距。',
+          'extract.cssBtn': '去粘贴 →',
+          'toast.undo': '撤销',
+          'toast.copiedColor': '已复制色值 {hex}',
+          'toast.copyFail': '复制失败，请手动复制',
+          'toast.presetLoaded': '已载入 {name} 预设',
+          'toast.added': '已新增「{path}」',
+          'toast.duplicated': '已复制「{name}」',
+          'toast.deleted': '已删除「{path}」',
+          'toast.resetDefaults': '已恢复默认示例（{count} 项）',
+          'toast.undone': '已撤销',
+          'toast.copiedJson': '已复制 JSON 到剪贴板',
+          'toast.copyJsonFail': '复制失败，请手动选中右侧 JSON 复制',
+          'toast.downloaded': '已下载 {filename}',
+          'toast.extractedUrl': '已从 {source} 提取 {count} 项令牌',
+          'toast.extractedHash': '已从 {source} 载入 {count} 项网页令牌{shadow}',
+          'toast.shadowNote': '（检测到阴影样式）',
+          'toast.hashFail': '书签提取数据解析失败，请重新点击书签或使用粘贴导入',
+          'toast.bmDragHint': '请将此按钮拖到书签栏使用，或点击「复制脚本」',
+          'toast.bmCopied': '已复制书签脚本，可新建书签并粘贴到网址栏',
+          'toast.bmCopyFail': '复制失败，请拖动按钮到书签栏',
+          'toast.appended': '已追加 {count} 项令牌',
+          'toast.imported': '已导入 {count} 项令牌',
+          'warn.dupPath': '重复路径 "{key}"（{count} 处）',
+          'warn.emptyNames': '{count} 项名称为空（已跳过导出）',
+          'warn.invalidColors': '{count} 项色值无效（暂按 #000000 导出）',
+          'warn.invalidNumbers': '{count} 项数值无效（暂按 0 导出）',
+          'warn.pathConflict': '路径冲突："{path}" 既是令牌又是分组',
+          'warn.moreSuffix': ' 等 {count} 项',
+          'row.errHex': '色值格式有误，请输入 3 位或 6 位 Hex（如 #FF4D00）',
+          'row.errNum': '请输入有效数字（如 16 或 1.5）',
+          'row.errName': '请填写令牌名称，否则导出时将跳过',
+          'row.errDup': '令牌路径重复，导出时后一项会覆盖前一项',
+          'row.errConflict': '路径冲突：同一名称不能同时作为分组和令牌',
+          'row.a11yName': '请填写令牌名称',
+          'row.a11yDup': '令牌路径重复',
+          'row.a11yConflict': '路径与现有令牌冲突',
+          'row.a11yHex': '色值格式有误',
+          'row.a11yNum': '请输入有效数字',
+          'err.jsonRoot': 'JSON 根节点必须是一个对象（{ ... }）。',
+          'err.jsonEmpty': '未检测到有效的 DTCG 令牌（需要包含 $value 字段）。',
+          'err.contentEmpty': '内容为空。',
+          'err.mdEmpty': '未检测到可解析的颜色、字体或尺寸令牌。',
+          'err.cssEmpty': '未在 HTML/CSS 中检测到颜色、字体、行高字距、圆角或间距声明。',
+          'err.apiFormat': '服务返回的数据格式无法识别。',
+          'err.apiEmpty': '服务未返回可用的设计令牌。',
+          'err.urlEmpty': '请输入网页地址（如 https://linear.app）。',
+          'err.urlInvalid': '网址格式不正确，请输入完整网址。',
+          'err.urlProto': '仅支持 http:// 或 https:// 网页地址。',
+          'err.httpStatus': '服务返回 HTTP {status}',
+          'err.payloadInvalid': '提取数据格式无效。',
+          'fb.missingColors': '未匹配色槽 {count} 项',
+          'fb.colors': '颜色',
+          'fb.radii': '圆角',
+          'fb.spacing': '间距',
+          'fb.fonts': '字体',
+          'fb.fontSizes': '字号',
+          'fb.unknown': '未知错误',
+        },
+      };
+
       let nextId = 1;
       const state = {
+        lang: loadInitialLang(),
         tokens: [],
         activePreset: null,
         extractedSource: null,
@@ -3304,8 +3827,23 @@
         undoSnapshot: null,
       };
 
+      function tr(key, vars) {
+        const dict = I18N[state.lang] || I18N.en;
+        let out = Object.prototype.hasOwnProperty.call(dict, key)
+          ? dict[key]
+          : (Object.prototype.hasOwnProperty.call(I18N.en, key) ? I18N.en[key] : key);
+        if (vars && typeof vars === 'object') {
+          for (const [k, v] of Object.entries(vars)) {
+            out = out.replaceAll(`{${k}}`, String(v));
+          }
+        }
+        return out;
+      }
+
       // DOM refs
       const els = {
+        langEn: document.getElementById('lang-en'),
+        langZh: document.getElementById('lang-zh'),
         presetList: document.getElementById('preset-list'),
         filterTabs: document.getElementById('filter-tabs'),
         searchInput: document.getElementById('token-search'),
@@ -3587,17 +4125,17 @@
         for (const [key, ids] of keyCounts.entries()) {
           if (ids.length > 1) {
             ids.forEach((id) => duplicateIds.add(id));
-            pathConflicts.push(`重复路径 "${key}"（${ids.length} 处）`);
+            pathConflicts.push(tr('warn.dupPath', { key, count: ids.length }));
           }
         }
         if (invalidNameIds.size > 0) {
-          pathConflicts.push(`${invalidNameIds.size} 项名称为空（已跳过导出）`);
+          pathConflicts.push(tr('warn.emptyNames', { count: invalidNameIds.size }));
         }
         if (invalidColorIds.size > 0) {
-          pathConflicts.push(`${invalidColorIds.size} 项色值无效（暂按 #000000 导出）`);
+          pathConflicts.push(tr('warn.invalidColors', { count: invalidColorIds.size }));
         }
         if (invalidNumberIds.size > 0) {
-          pathConflicts.push(`${invalidNumberIds.size} 项数值无效（暂按 0 导出）`);
+          pathConflicts.push(tr('warn.invalidNumbers', { count: invalidNumberIds.size }));
         }
 
         let exportedCount = 0;
@@ -3614,7 +4152,7 @@
               cursor[seg] = Object.create(null);
             } else if (cursor[seg] === null || typeof cursor[seg] !== 'object' || '$value' in cursor[seg]) {
               conflictIds.add(tok.id);
-              pathConflicts.push(`路径冲突："${full.slice(0, i + 1).join('.')}" 既是令牌又是分组`);
+              pathConflicts.push(tr('warn.pathConflict', { path: full.slice(0, i + 1).join('.') }));
               blocked = true;
               break;
             }
@@ -3678,7 +4216,7 @@
       function parseDtcgJson(rawText) {
         const parsed = JSON.parse(rawText);
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          throw new Error('JSON 根节点必须是一个对象（{ ... }）。');
+          throw new Error(tr('err.jsonRoot'));
         }
 
         const imported = [];
@@ -3720,7 +4258,7 @@
         walk(parsed, [], null);
 
         if (imported.length === 0) {
-          throw new Error('未检测到有效的 DTCG 令牌（需要包含 $value 字段）。');
+          throw new Error(tr('err.jsonEmpty'));
         }
         return imported;
       }
@@ -3744,6 +4282,25 @@
             }
           }
           return createToken({ group, name, type: 'color', value: hex });
+        }
+
+        // Line height (unitless multiplier -> number)
+        if (lowerType === 'lineheight' || lowerType === 'lineheights') {
+          const num = parseFloat(rawVal);
+          return createToken({
+            group,
+            name,
+            type: 'number',
+            value: String(Number.isFinite(num) ? num : 1.5),
+          });
+        }
+
+        // Letter spacing (em string -> string)
+        if (lowerType === 'letterspacing') {
+          const val = rawVal && typeof rawVal === 'object' && 'value' in rawVal
+            ? `${rawVal.value}${rawVal.unit || 'em'}`
+            : (typeof rawVal === 'number' ? `${rawVal}em` : String(rawVal ?? '0em'));
+          return createToken({ group, name, type: 'string', value: val });
         }
 
         // Dimension
@@ -3868,7 +4425,7 @@
       function getGroupStats() {
         const counts = new Map();
         for (const tok of state.tokens) {
-          const top = (tok.group || '未分组').split(/[./]+/)[0] || '未分组';
+          const top = (tok.group || tr('editor.ungrouped')).split(/[./]+/)[0] || tr('editor.ungrouped');
           counts.set(top, (counts.get(top) || 0) + 1);
         }
         return counts;
@@ -3877,7 +4434,7 @@
       function getFilteredTokens() {
         const q = state.search.trim().toLowerCase();
         return state.tokens.filter((tok) => {
-          const top = (tok.group || '未分组').split(/[./]+/)[0] || '未分组';
+          const top = (tok.group || tr('editor.ungrouped')).split(/[./]+/)[0] || tr('editor.ungrouped');
           if (state.activeGroup !== 'ALL' && top !== state.activeGroup) return false;
           if (!q) return true;
           return (
@@ -3911,7 +4468,7 @@
           return btn;
         };
 
-        frag.appendChild(makeTab('ALL', '全部', state.tokens.length));
+        frag.appendChild(makeTab('ALL', tr('editor.filterAll'), state.tokens.length));
         for (const [grp, cnt] of counts.entries()) {
           frag.appendChild(makeTab(grp, grp, cnt));
         }
@@ -3948,7 +4505,7 @@
           picker.type = 'color';
           picker.className = 'color-picker-input';
           picker.value = validHex;
-          picker.setAttribute('aria-label', `${tok.name || '颜色'} 取色器`);
+          picker.setAttribute('aria-label', tr('table.pickerAria', { name: tok.name || tr('table.unnamedColor') }));
 
           const hexInput = document.createElement('input');
           hexInput.type = 'text';
@@ -3957,7 +4514,7 @@
           hexInput.value = tok.value;
           hexInput.maxLength = 7;
           hexInput.placeholder = '#RRGGBB';
-          hexInput.setAttribute('aria-label', `${tok.name || '颜色'} Hex 色值`);
+          hexInput.setAttribute('aria-label', tr('table.hexAria', { name: tok.name || tr('table.unnamedColor') }));
           hexInput.setAttribute('aria-invalid', 'false');
           hexInput.setAttribute('autocorrect', 'off');
           hexInput.setAttribute('autocapitalize', 'characters');
@@ -4006,12 +4563,12 @@
           numInput.dataset.role = 'value';
           numInput.value = tok.value;
           numInput.placeholder = '0';
-          numInput.setAttribute('aria-label', `${tok.name || '尺寸'} 数值`);
+          numInput.setAttribute('aria-label', tr('table.dimValAria', { name: tok.name || tr('table.unnamedDim') }));
           numInput.setAttribute('aria-invalid', 'false');
 
           const unitSelect = document.createElement('select');
           unitSelect.className = 'dim-unit';
-          unitSelect.setAttribute('aria-label', `${tok.name || '尺寸'} 单位`);
+          unitSelect.setAttribute('aria-label', tr('table.dimUnitAria', { name: tok.name || tr('table.unnamedDim') }));
           for (const u of ['px', 'rem']) {
             const opt = document.createElement('option');
             opt.value = u;
@@ -4046,7 +4603,7 @@
           numInput.dataset.role = 'value';
           numInput.value = tok.value;
           numInput.placeholder = '0';
-          numInput.setAttribute('aria-label', `${tok.name || '数值'} 值`);
+          numInput.setAttribute('aria-label', tr('table.numValAria', { name: tok.name || tr('table.unnamedNum') }));
           numInput.setAttribute('aria-invalid', 'false');
           numInput.addEventListener('input', () => {
             tok.value = numInput.value;
@@ -4064,8 +4621,8 @@
           textInput.className = 'cell-input';
           textInput.dataset.role = 'value';
           textInput.value = tok.value;
-          textInput.placeholder = tok.type === 'fontFamily' ? 'Inter / Noto Sans JP' : '文本值';
-          textInput.setAttribute('aria-label', `${tok.name || '令牌'} 值`);
+          textInput.placeholder = tok.type === 'fontFamily' ? 'Inter / Noto Sans JP' : tr('table.textPlaceholder');
+          textInput.setAttribute('aria-label', tr('table.textValAria', { name: tok.name || tr('table.unnamedTok') }));
           textInput.setAttribute('aria-invalid', 'false');
           textInput.setAttribute('spellcheck', 'false');
           textInput.addEventListener('input', () => {
@@ -4085,14 +4642,14 @@
 
         // Group cell
         const groupCell = document.createElement('div');
-        groupCell.innerHTML = '<span class="row-mobile-label">分组</span>';
+        groupCell.innerHTML = `<span class="row-mobile-label">${escapeHtml(tr('table.group'))}</span>`;
         const groupInput = document.createElement('input');
         groupInput.type = 'text';
         groupInput.className = 'cell-input mono';
         groupInput.dataset.role = 'group';
         groupInput.value = tok.group;
         groupInput.setAttribute('list', 'group-suggestions');
-        groupInput.setAttribute('aria-label', '分组');
+        groupInput.setAttribute('aria-label', tr('table.group'));
         groupInput.setAttribute('aria-invalid', 'false');
         groupInput.setAttribute('autocorrect', 'off');
         groupInput.setAttribute('autocapitalize', 'none');
@@ -4110,13 +4667,13 @@
 
         // Name cell
         const nameCell = document.createElement('div');
-        nameCell.innerHTML = '<span class="row-mobile-label">名称</span>';
+        nameCell.innerHTML = `<span class="row-mobile-label">${escapeHtml(tr('table.name'))}</span>`;
         const nameInput = document.createElement('input');
         nameInput.type = 'text';
         nameInput.className = 'cell-input mono';
         nameInput.dataset.role = 'name';
         nameInput.value = tok.name;
-        nameInput.setAttribute('aria-label', '名称');
+        nameInput.setAttribute('aria-label', tr('table.name'));
         nameInput.setAttribute('aria-invalid', 'false');
         nameInput.setAttribute('autocorrect', 'off');
         nameInput.setAttribute('autocapitalize', 'none');
@@ -4133,10 +4690,10 @@
 
         // Type cell
         const typeCell = document.createElement('div');
-        typeCell.innerHTML = '<span class="row-mobile-label">类型</span>';
+        typeCell.innerHTML = `<span class="row-mobile-label">${escapeHtml(tr('table.type'))}</span>`;
         const typeSelect = document.createElement('select');
         typeSelect.className = 'cell-select mono';
-        typeSelect.setAttribute('aria-label', '类型');
+        typeSelect.setAttribute('aria-label', tr('table.type'));
         for (const optDef of TYPE_OPTIONS) {
           const opt = document.createElement('option');
           opt.value = optDef.value;
@@ -4151,7 +4708,7 @@
         valueCell.className = 'cell-value';
         const valueMobileLabel = document.createElement('span');
         valueMobileLabel.className = 'row-mobile-label';
-        valueMobileLabel.textContent = '值';
+        valueMobileLabel.textContent = tr('table.value');
         valueCell.append(valueMobileLabel, buildValueControl(tok));
 
         typeSelect.addEventListener('change', () => {
@@ -4182,16 +4739,16 @@
         const dupBtn = document.createElement('button');
         dupBtn.type = 'button';
         dupBtn.className = 'icon-btn';
-        dupBtn.title = '复制此令牌';
-        dupBtn.setAttribute('aria-label', `复制令牌 ${tok.name || ''}`);
+        dupBtn.title = tr('table.dupTitle');
+        dupBtn.setAttribute('aria-label', tr('table.dupAria', { name: tok.name || '' }));
         dupBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
         dupBtn.addEventListener('click', () => duplicateToken(tok.id));
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'icon-btn danger';
-        delBtn.title = '删除此令牌';
-        delBtn.setAttribute('aria-label', `删除令牌 ${tok.name || ''}`);
+        delBtn.title = tr('table.delTitle');
+        delBtn.setAttribute('aria-label', tr('table.delAria', { name: tok.name || '' }));
         delBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
         delBtn.addEventListener('click', () => deleteToken(tok.id));
 
@@ -4220,10 +4777,10 @@
           els.emptyState.hidden = false;
           const q = state.search.trim();
           els.emptyMessage.textContent = isEmptyRepo
-            ? '当前还没有设计令牌'
+            ? tr('empty.none')
             : q
-              ? `未找到匹配「${q}」的令牌`
-              : '此分组下没有令牌';
+              ? tr('empty.searchNone', { q })
+              : tr('empty.groupNone');
           els.btnClearFilter.hidden = isEmptyRepo;
           els.btnExtractEmpty.hidden = !isEmptyRepo;
           els.btnImportEmpty.hidden = !isEmptyRepo;
@@ -4276,21 +4833,21 @@
 
           if (isBadColor) {
             hasError = true;
-            messages.push('色值格式有误，请输入 3 位或 6 位 Hex（如 #FF4D00）');
+            messages.push(tr('row.errHex'));
           }
           if (isBadNumber) {
             hasError = true;
-            messages.push('请输入有效数字（如 16 或 1.5）');
+            messages.push(tr('row.errNum'));
           }
           if (isEmptyName) {
             hasWarn = true;
-            messages.push('请填写令牌名称，否则导出时将跳过');
+            messages.push(tr('row.errName'));
           } else if (isDuplicate) {
             hasWarn = true;
-            messages.push('令牌路径重复，导出时后一项会覆盖前一项');
+            messages.push(tr('row.errDup'));
           } else if (isConflict) {
             hasWarn = true;
-            messages.push('路径冲突：同一名称不能同时作为分组和令牌');
+            messages.push(tr('row.errConflict'));
           }
 
           row.classList.toggle('has-error', hasError);
@@ -4298,11 +4855,11 @@
 
           if (nameInput) {
             const nameMsg = isEmptyName
-              ? '请填写令牌名称'
+              ? tr('row.a11yName')
               : isDuplicate
-                ? '令牌路径重复'
+                ? tr('row.a11yDup')
                 : isConflict
-                  ? '路径与现有令牌冲突'
+                  ? tr('row.a11yConflict')
                   : '';
             nameInput.classList.toggle('is-warning', Boolean(nameMsg));
             syncControlError(nameInput, nameMsg, fbId, announceRowId === id);
@@ -4310,9 +4867,9 @@
 
           if (valueInput) {
             const valMsg = isBadColor
-              ? '色值格式有误'
+              ? tr('row.a11yHex')
               : isBadNumber
-                ? '请输入有效数字'
+                ? tr('row.a11yNum')
                 : '';
             valueInput.classList.toggle('is-invalid', Boolean(valMsg) && !dimBox);
             if (dimBox) dimBox.classList.toggle('is-invalid', Boolean(valMsg));
@@ -4336,7 +4893,7 @@
         if (warnings.length > 0) {
           els.previewWarning.hidden = false;
           els.previewWarningText.textContent =
-            warnings.slice(0, 3).join('；') + (warnings.length > 3 ? ` 等 ${warnings.length} 项` : '');
+            warnings.slice(0, 3).join(' · ') + (warnings.length > 3 ? tr('warn.moreSuffix', { count: warnings.length - 3 }) : '');
         } else {
           els.previewWarning.hidden = true;
         }
@@ -4344,7 +4901,7 @@
         // Update meta & button disabled states
         const groupCount = getGroupStats().size;
         const byteSize = new Blob([jsonText]).size;
-        els.previewMeta.textContent = `${exportedCount} 项 · ${groupCount} 组 · ${formatBytes(byteSize)}`;
+        els.previewMeta.textContent = tr('preview.meta', { count: exportedCount, groups: groupCount, size: formatBytes(byteSize) });
         updateToolbarActionStates(exportedCount);
 
         // Render highlighted JSON
@@ -4649,6 +5206,78 @@
         const fontSmall = pickDim(['font.size-small', 'font.size-caption', 'font.size-xs'], ['size-small', 'size-caption'], 9, 22, '12px');
         const fontButton = pickDim(['font.size-button', 'font.size-btn', 'font.size-body'], ['size-button', 'size-btn'], 10, 24, '15px');
 
+        const pickLineHeight = (paths, aliases, fallbackNum) => {
+          for (const tok of findCandidates(paths, aliases)) {
+            const raw = String(tok?.value ?? '').trim();
+            if (!raw) continue;
+            let num = NaN;
+            if (tok.type === 'dimension' && tok.unit === 'px') {
+              num = parseFloat(raw) / 16;
+            } else if (tok.type === 'dimension' && tok.unit === 'rem') {
+              num = parseFloat(raw);
+            } else if (raw.endsWith('%')) {
+              num = parseFloat(raw) / 100;
+            } else {
+              num = parseFloat(raw);
+            }
+            if (Number.isFinite(num) && num >= 0.8 && num <= 3.5) {
+              const clamped = Math.max(0.8, Math.min(3.0, Number(num.toFixed(2))));
+              return { css: String(clamped), label: String(clamped), value: clamped };
+            }
+          }
+          const fb = Number(fallbackNum.toFixed(2));
+          return { css: String(fb), label: String(fb), value: fb };
+        };
+
+        const pickLetterSpacing = (paths, aliases, fallbackStr) => {
+          for (const tok of findCandidates(paths, aliases)) {
+            const raw = String(tok?.value ?? '').trim();
+            if (!raw) continue;
+            const emM = raw.match(/^(-?\d+(?:\.\d+)?)\s*em$/i);
+            const remM = raw.match(/^(-?\d+(?:\.\d+)?)\s*rem$/i);
+            const pxM = raw.match(/^(-?\d+(?:\.\d+)?)\s*px$/i);
+            const pctM = raw.match(/^(-?\d+(?:\.\d+)?)\s*%$/);
+            const numM = raw.match(/^(-?\d+(?:\.\d+)?)$/);
+            if (emM) {
+              const v = Math.max(-0.2, Math.min(0.5, Number(parseFloat(emM[1]).toFixed(3))));
+              const clean = v === 0 ? 0 : v;
+              return { css: `${clean}em`, label: `${clean}em` };
+            }
+            if (remM) {
+              const v = Math.max(-0.25, Math.min(1, Number(parseFloat(remM[1]).toFixed(3))));
+              const clean = v === 0 ? 0 : v;
+              return { css: `${clean}rem`, label: `${clean}rem` };
+            }
+            if (pxM) {
+              const v = Math.max(-4, Math.min(16, Number(parseFloat(pxM[1]).toFixed(2))));
+              const clean = v === 0 ? 0 : v;
+              return { css: `${clean}px`, label: `${clean}px` };
+            }
+            if (pctM) {
+              const v = Math.max(-0.2, Math.min(0.5, Number((parseFloat(pctM[1]) / 100).toFixed(3))));
+              const clean = v === 0 ? 0 : v;
+              return { css: `${clean}em`, label: `${clean}em` };
+            }
+            if (numM) {
+              if (tok.type === 'dimension' && tok.unit === 'px') {
+                const v = Math.max(-4, Math.min(16, Number(parseFloat(numM[1]).toFixed(2))));
+                const clean = v === 0 ? 0 : v;
+                return { css: `${clean}px`, label: `${clean}px` };
+              }
+              const v = Math.max(-0.2, Math.min(0.5, Number(parseFloat(numM[1]).toFixed(3))));
+              const clean = v === 0 ? 0 : v;
+              return { css: `${clean}em`, label: `${clean}em` };
+            }
+          }
+          return { css: fallbackStr, label: fallbackStr };
+        };
+
+        const lineHeightTitle = pickLineHeight(['font.line-height-title', 'font.line-height-heading', 'typography.line-height-title'], ['line-height-title', 'line-height-heading'], 1.3);
+        const lineHeightBody = pickLineHeight(['font.line-height-body', 'font.line-height-base', 'typography.line-height-body'], ['line-height-body', 'line-height-base'], 1.8);
+        const letterSpacingTitle = pickLetterSpacing(['font.letter-spacing-title', 'font.letter-spacing-heading', 'typography.letter-spacing-title'], ['letter-spacing-title', 'letter-spacing-heading'], '0em');
+        const letterSpacingBody = pickLetterSpacing(['font.letter-spacing-body', 'font.letter-spacing-base', 'typography.letter-spacing-body'], ['letter-spacing-body', 'letter-spacing-base'], '0.02em');
+        const letterSpacingLabel = pickLetterSpacing(['font.letter-spacing-label', 'font.letter-spacing-eyebrow', 'typography.letter-spacing-label'], ['letter-spacing-label', 'letter-spacing-eyebrow'], '0.12em');
+
         return {
           bg,
           bgSub,
@@ -4674,15 +5303,20 @@
           fontBody,
           fontSmall,
           fontButton,
+          lineHeightTitle,
+          lineHeightBody,
+          letterSpacingTitle,
+          letterSpacingBody,
+          letterSpacingLabel,
         };
       }
 
       let immediateFontLoadNext = true;
 
       function getFontDisplayLabel(desc) {
-        if (!desc.effective) return '系统字体';
+        if (!desc.effective) return tr('pv.systemFont');
         const key = desc.effective.toLowerCase();
-        if (fontLoadState.get(key) === 'failed') return '系统字体';
+        if (fontLoadState.get(key) === 'failed') return tr('pv.systemFont');
         return desc.effective;
       }
 
@@ -4720,6 +5354,11 @@
         s.setProperty('--pv-font-body', t.fontBody.css);
         s.setProperty('--pv-font-small', t.fontSmall.css);
         s.setProperty('--pv-font-button', t.fontButton.css);
+        s.setProperty('--pv-lh-title', t.lineHeightTitle.css);
+        s.setProperty('--pv-lh-body', t.lineHeightBody.css);
+        s.setProperty('--pv-ls-title', t.letterSpacingTitle.css);
+        s.setProperty('--pv-ls-body', t.letterSpacingBody.css);
+        s.setProperty('--pv-ls-label', t.letterSpacingLabel.css);
 
         const activeBrandObj = BRAND_PRESETS.find((p) => p.id === state.activePreset);
         const displayBrand = state.extractedSource
@@ -4743,14 +5382,14 @@
             if (seenNoteKeys.has(dedupeKey)) continue;
             seenNoteKeys.add(dedupeKey);
             if (fontLoadState.get(effKey) === 'failed') {
-              notes.push(`未找到「${desc.requested}」，已回退系统字体`);
+              notes.push(tr('pv.fontMissing', { name: desc.requested }));
             } else if (desc.substituted) {
-              notes.push(`${desc.effective}（替代 ${desc.requested}）`);
+              notes.push(tr('pv.fontSubstituted', { eff: desc.effective, req: desc.requested }));
             }
           }
           if (notes.length > 0) {
             els.pvFontNote.hidden = false;
-            els.pvFontNote.textContent = `渲染字体：${notes.join(' · ')}`;
+            els.pvFontNote.textContent = tr('pv.fontNotePrefix') + notes.join(' · ');
           } else {
             els.pvFontNote.hidden = true;
             els.pvFontNote.textContent = '';
@@ -4759,16 +5398,16 @@
 
         const enLabel = getFontDisplayLabel(t.fontEnDesc);
         const jpLabel = getFontDisplayLabel(t.fontJpDesc);
-        els.pvValTitle.textContent = `${jpLabel} · ${t.fontTitle.label}`;
+        els.pvValTitle.textContent = `${jpLabel} · ${t.fontTitle.label} / ${t.lineHeightTitle.label} / ${t.letterSpacingTitle.label}`;
         els.pvValTitle.title = els.pvValTitle.textContent;
-        els.pvValSubtitle.textContent = `${jpLabel} · ${t.fontSubtitle.label}`;
+        els.pvValSubtitle.textContent = `${jpLabel} · ${t.fontSubtitle.label} / ${t.lineHeightTitle.label} / ${t.letterSpacingTitle.label}`;
         els.pvValSubtitle.title = els.pvValSubtitle.textContent;
-        els.pvValBody.textContent = `${jpLabel} · ${t.fontBody.label}`;
+        els.pvValBody.textContent = `${jpLabel} · ${t.fontBody.label} / ${t.lineHeightBody.label} / ${t.letterSpacingBody.label}`;
         els.pvValBody.title = els.pvValBody.textContent;
-        els.pvValSmall.textContent = `${jpLabel} · ${t.fontSmall.label}`;
+        els.pvValSmall.textContent = `${jpLabel} · ${t.fontSmall.label} / ${t.lineHeightBody.label} / ${t.letterSpacingLabel.label}`;
         els.pvValSmall.title = els.pvValSmall.textContent;
         if (els.pvValEn) {
-          els.pvValEn.textContent = `${enLabel} · ${t.fontButton.label}`;
+          els.pvValEn.textContent = `${enLabel} · ${t.fontButton.label} / ${t.lineHeightTitle.label} / ${t.letterSpacingLabel.label}`;
           els.pvValEn.title = els.pvValEn.textContent;
         }
 
@@ -4777,19 +5416,19 @@
         if (colorTokens.length === 0) {
           const empty = document.createElement('div');
           empty.className = 'pv-empty';
-          empty.textContent = '暂无 color 令牌';
+          empty.textContent = tr('pv.noColors');
           els.pvSwatches.replaceChildren(empty);
         } else {
           const frag = document.createDocumentFragment();
           for (const tok of colorTokens) {
             const hex = normalizeHex(tok.value, true);
-            const displayHex = hex || String(tok.value || '无效');
+            const displayHex = hex || String(tok.value || tr('pv.invalid'));
             const copyVal = hex || String(tok.value || '');
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'pv-swatch';
-            btn.title = `点击复制 ${displayHex}`;
-            btn.setAttribute('aria-label', `复制 ${tok.name || '颜色'} 色值 ${displayHex}`);
+            btn.title = tr('pv.swatchCopyTitle', { hex: displayHex });
+            btn.setAttribute('aria-label', tr('pv.swatchCopyAria', { name: tok.name || tr('table.unnamedColor'), hex: displayHex }));
 
             const chip = document.createElement('span');
             chip.className = 'pv-swatch-chip';
@@ -4800,7 +5439,7 @@
 
             const nameEl = document.createElement('span');
             nameEl.className = 'pv-swatch-name';
-            nameEl.textContent = tok.name || '(未命名)';
+            nameEl.textContent = tok.name || tr('pv.unnamed');
 
             const hexEl = document.createElement('span');
             hexEl.className = 'pv-swatch-hex';
@@ -4813,13 +5452,13 @@
               if (!copyVal) return;
               const ok = await copyTextToClipboard(copyVal);
               if (ok) {
-                hexEl.textContent = '已复制';
+                hexEl.textContent = tr('pv.swatchCopied');
                 clearTimeout(swatchTimer);
                 swatchTimer = setTimeout(() => {
                   hexEl.textContent = displayHex;
                 }, 1200);
               }
-              showToast(ok ? `已复制色值 ${displayHex}` : '复制失败，请手动复制');
+              showToast(ok ? tr('toast.copiedColor', { hex: displayHex }) : tr('toast.copyFail'));
             });
             frag.appendChild(btn);
           }
@@ -4839,7 +5478,7 @@
         if (spacingTokens.length === 0) {
           const empty = document.createElement('div');
           empty.className = 'pv-empty';
-          empty.textContent = '暂无 spacing 令牌';
+          empty.textContent = tr('pv.noSpacing');
           els.pvSpacings.replaceChildren(empty);
         } else {
           const maxPx = Math.max(80, ...spacingTokens.map((i) => i.dim.pxEq));
@@ -4850,7 +5489,7 @@
 
             const nameEl = document.createElement('span');
             nameEl.className = 'pv-spacing-name';
-            nameEl.textContent = tok.name || '(未命名)';
+            nameEl.textContent = tok.name || tr('pv.unnamed');
 
             const track = document.createElement('div');
             track.className = 'pv-spacing-track';
@@ -4883,7 +5522,7 @@
         if (radiusTokens.length === 0) {
           const empty = document.createElement('div');
           empty.className = 'pv-empty';
-          empty.textContent = '暂无 radius 令牌';
+          empty.textContent = tr('pv.noRadius');
           els.pvRadii.replaceChildren(empty);
         } else {
           const frag = document.createDocumentFragment();
@@ -4897,7 +5536,7 @@
 
             const nameEl = document.createElement('span');
             nameEl.className = 'pv-radius-name';
-            nameEl.textContent = tok.name || '(未命名)';
+            nameEl.textContent = tok.name || tr('pv.unnamed');
 
             const valEl = document.createElement('span');
             valEl.className = 'pv-radius-val';
@@ -4937,7 +5576,7 @@
           dot.setAttribute('aria-hidden', 'true');
 
           const label = document.createElement('span');
-          label.textContent = preset.name;
+          label.textContent = preset.id === 'default' ? tr('preset.defaultName') : preset.name;
 
           btn.append(dot, label);
           btn.addEventListener('click', () => applyBrandPreset(preset.id));
@@ -4962,7 +5601,7 @@
         renderPresetBar();
         renderFilterTabs();
         renderTokenList();
-        showToast(`已载入 ${preset.name} 预设`, true);
+        showToast(tr('toast.presetLoaded', { name: preset.id === 'default' ? tr('preset.defaultName') : preset.name }), true);
       }
 
       // ---------- Token CRUD ----------
@@ -5008,7 +5647,7 @@
             nameInput.select();
           }
         }
-        showToast(`已新增「${group}.${candidate}」`);
+        showToast(tr('toast.added', { path: `${group}.${candidate}` }));
       }
 
       function duplicateToken(id) {
@@ -5047,7 +5686,7 @@
             nameInput.select();
           }
         }
-        showToast(`已复制「${copy.name}」`);
+        showToast(tr('toast.duplicated', { name: copy.name }));
       }
 
       function deleteToken(id) {
@@ -5061,7 +5700,7 @@
         renderPresetBar();
         renderFilterTabs();
         renderTokenList();
-        showToast(`已删除「${removed.group ? removed.group + '.' : ''}${removed.name || '未命名'}」`, true);
+        showToast(tr('toast.deleted', { path: `${removed.group ? removed.group + '.' : ''}${removed.name || tr('pv.unnamed')}` }), true);
       }
 
       function resetDefaults() {
@@ -5079,7 +5718,7 @@
         renderPresetBar();
         renderFilterTabs();
         renderTokenList();
-        showToast('已恢复默认示例（26 项）', true);
+        showToast(tr('toast.resetDefaults', { count: DEFAULT_TOKENS.length }), true);
       }
 
       function undoLastAction() {
@@ -5094,7 +5733,7 @@
         renderPresetBar();
         renderFilterTabs();
         renderTokenList();
-        showToast('已撤销');
+        showToast(tr('toast.undone'));
       }
 
       // ---------- Copy & Download ----------
@@ -5135,14 +5774,14 @@
 
         const copied = await copyTextToClipboard(jsonText);
         if (copied) {
-          els.btnCopyLabel.textContent = '已复制';
+          els.btnCopyLabel.textContent = tr('header.copied');
           clearTimeout(copyResetTimer);
           copyResetTimer = setTimeout(() => {
-            els.btnCopyLabel.textContent = '复制 JSON';
+            els.btnCopyLabel.textContent = tr('header.copyJson');
           }, 1800);
-          showToast('已复制 JSON 到剪贴板');
+          showToast(tr('toast.copiedJson'));
         } else {
-          showToast('复制失败，请手动选中右侧 JSON 复制');
+          showToast(tr('toast.copyJsonFail'));
         }
       }
 
@@ -5174,7 +5813,7 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`已下载 ${filename}`);
+        showToast(tr('toast.downloaded', { filename }));
       }
 
       function buildDesignMdOutput() {
@@ -5191,10 +5830,13 @@
         const spacings = [];
         const fonts = [];
         const fontSizes = [];
+        const fontLineHeights = [];
+        const fontLetterSpacings = [];
         const others = [];
 
         for (const t of validTokens) {
           const top = String(t.group || '').split(/[./]+/)[0].toLowerCase();
+          const lowName = String(t.name || '').toLowerCase();
           if (t.type === 'color') {
             const hex = normalizeHex(t.value, true);
             if (hex) colors.push({ ...t, hex });
@@ -5204,6 +5846,10 @@
             spacings.push({ ...t, out: `${t.value}${t.type === 'dimension' ? (t.unit || 'px') : 'px'}` });
           } else if (t.type === 'fontFamily') {
             fonts.push({ ...t, clean: sanitizeFontFamily(t.value) || String(t.value || '') });
+          } else if (top === 'font' && /line-height/i.test(lowName)) {
+            fontLineHeights.push({ ...t, out: String(t.value ?? '').trim() });
+          } else if (top === 'font' && /letter-spacing/i.test(lowName)) {
+            fontLetterSpacings.push({ ...t, out: String(t.value ?? '').trim() });
           } else if (top === 'font' && (t.type === 'dimension' || t.type === 'number')) {
             fontSizes.push({ ...t, out: `${t.value}${t.type === 'dimension' ? (t.unit || 'px') : 'px'}` });
           } else {
@@ -5240,7 +5886,7 @@
             lines.push(`  ${s.name}: ${s.out}`);
           }
         }
-        if (fonts.length > 0 || fontSizes.length > 0) {
+        if (fonts.length > 0 || fontSizes.length > 0 || fontLineHeights.length > 0 || fontLetterSpacings.length > 0) {
           lines.push('typography:');
           for (const f of fonts) {
             lines.push(`  ${f.name}:`);
@@ -5250,6 +5896,39 @@
             lines.push(`  ${fs.name}:`);
             lines.push(`    fontFamily: "${primaryFont.replace(/"/g, '\\"')}"`);
             lines.push(`    fontSize: ${fs.out}`);
+          }
+          const findLh = (n) => fontLineHeights.find((x) => x.name.toLowerCase() === n)?.out;
+          const findLs = (n) => fontLetterSpacings.find((x) => x.name.toLowerCase() === n)?.out;
+          const lhTitleOut = findLh('line-height-title');
+          const lsTitleOut = findLs('letter-spacing-title');
+          if (lhTitleOut !== undefined || lsTitleOut !== undefined) {
+            lines.push('  title:');
+            if (lhTitleOut !== undefined) lines.push(`    lineHeight: ${lhTitleOut}`);
+            if (lsTitleOut !== undefined) lines.push(`    letterSpacing: "${lsTitleOut}"`);
+          }
+          const lhBodyOut = findLh('line-height-body');
+          const lsBodyOut = findLs('letter-spacing-body');
+          if (lhBodyOut !== undefined || lsBodyOut !== undefined) {
+            lines.push('  body:');
+            if (lhBodyOut !== undefined) lines.push(`    lineHeight: ${lhBodyOut}`);
+            if (lsBodyOut !== undefined) lines.push(`    letterSpacing: "${lsBodyOut}"`);
+          }
+          const lsLabelOut = findLs('letter-spacing-label');
+          if (lsLabelOut !== undefined) {
+            lines.push('  label:');
+            lines.push(`    letterSpacing: "${lsLabelOut}"`);
+          }
+          for (const lh of fontLineHeights) {
+            if (lh.name.toLowerCase() !== 'line-height-title' && lh.name.toLowerCase() !== 'line-height-body') {
+              lines.push(`  ${lh.name}:`);
+              lines.push(`    lineHeight: ${lh.out}`);
+            }
+          }
+          for (const ls of fontLetterSpacings) {
+            if (!['letter-spacing-title', 'letter-spacing-body', 'letter-spacing-label'].includes(ls.name.toLowerCase())) {
+              lines.push(`  ${ls.name}:`);
+              lines.push(`    letterSpacing: "${ls.out}"`);
+            }
           }
         }
         lines.push('---');
@@ -5270,7 +5949,7 @@
           }
           lines.push('');
         }
-        if (fonts.length > 0 || fontSizes.length > 0) {
+        if (fonts.length > 0 || fontSizes.length > 0 || fontLineHeights.length > 0 || fontLetterSpacings.length > 0) {
           lines.push('## Typography');
           lines.push('');
           lines.push('| Token | Value |');
@@ -5280,6 +5959,12 @@
           }
           for (const fs of fontSizes) {
             lines.push(`| \`${fs.group ? fs.group + '.' : ''}${fs.name}\` | \`${fs.out}\` |`);
+          }
+          for (const lh of fontLineHeights) {
+            lines.push(`| \`${lh.group ? lh.group + '.' : ''}${lh.name}\` | \`${lh.out}\` |`);
+          }
+          for (const ls of fontLetterSpacings) {
+            lines.push(`| \`${ls.group ? ls.group + '.' : ''}${ls.name}\` | \`${ls.out}\` |`);
           }
           lines.push('');
         }
@@ -5330,7 +6015,7 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`已下载 ${filename}`);
+        showToast(tr('toast.downloaded', { filename }));
       }
 
       // ---------- Toast ----------
@@ -5359,7 +6044,7 @@
 
       function parseDesignMd(rawText) {
         const text = String(rawText || '').trim();
-        if (!text) throw new Error('内容为空。');
+        if (!text) throw new Error(tr('err.contentEmpty'));
 
         const colorMap = new Map(); // normalized key -> hex
         const extraColors = [];
@@ -5368,6 +6053,46 @@
         const spacingRaw = [];
         const fontFamilies = [];
         const fontSizes = new Map(); // role -> numeric px
+        const lineHeights = new Map(); // line-height-title / line-height-body -> numeric multiplier
+        const letterSpacings = new Map(); // letter-spacing-title / body / label -> em string
+
+        const assignLineHeight = (roleRaw, valRaw) => {
+          const r = String(roleRaw || '').toLowerCase();
+          const m = String(valRaw || '').trim().match(/^(\d+(?:\.\d+)?)(%?)$/);
+          if (!m) return;
+          const num = m[2] === '%' ? parseFloat(m[1]) / 100 : parseFloat(m[1]);
+          if (!Number.isFinite(num) || num < 0.8 || num > 3.5) return;
+          const clean = Number(num.toFixed(2));
+          if (/title|heading|display|hero|h1|h2/.test(r) && !lineHeights.has('line-height-title')) {
+            lineHeights.set('line-height-title', clean);
+          } else if (/body|base|paragraph|text/.test(r) && !lineHeights.has('line-height-body')) {
+            lineHeights.set('line-height-body', clean);
+          }
+        };
+
+        const assignLetterSpacing = (roleRaw, valRaw) => {
+          const r = String(roleRaw || '').toLowerCase();
+          const str = String(valRaw || '').trim();
+          const m = str.match(/^(-?\d+(?:\.\d+)?)\s*(em|px|rem|%)?$/i);
+          if (!m) return;
+          let num = parseFloat(m[1]);
+          if (!Number.isFinite(num)) return;
+          const unit = (m[2] || 'em').toLowerCase();
+          if (unit === '%') num = num / 100;
+          else if (unit === 'px') num = num / 16;
+          if (unit === 'em' || unit === '%' || unit === 'px') {
+            num = Number(num.toFixed(3));
+            if (num === 0) num = 0;
+          }
+          const out = unit === 'rem' ? `${num === 0 ? 0 : Number(num.toFixed(3))}rem` : `${num}em`;
+          if (/label|eyebrow|badge|button|btn|nav|caption|small|wide/.test(r) && !letterSpacings.has('letter-spacing-label')) {
+            letterSpacings.set('letter-spacing-label', out);
+          } else if (/title|heading|display|hero|h1|h2/.test(r) && !letterSpacings.has('letter-spacing-title')) {
+            letterSpacings.set('letter-spacing-title', out);
+          } else if (/body|base|paragraph|text/.test(r) && !letterSpacings.has('letter-spacing-body')) {
+            letterSpacings.set('letter-spacing-body', out);
+          }
+        };
 
         const pushUniqueFont = (raw) => {
           const first = String(raw || '').split(',')[0].replace(/["'`]/g, '').trim();
@@ -5473,6 +6198,10 @@
                   if (fmFont) pushUniqueFont(fmFont[1]);
                   const fmSize = rawLine.match(/fontSize:\s*["']?([0-9.]+(?:px|rem)?)["']?/i);
                   if (fmSize) assignFontSize(subKey, fmSize[1]);
+                  const fmLh = rawLine.match(/lineHeight:\s*["']?([0-9.]+%?)["']?/i);
+                  if (fmLh) assignLineHeight(subKey, fmLh[1]);
+                  const fmLs = rawLine.match(/letterSpacing:\s*["']?(-?[0-9.]+(?:em|px|rem|%)?)["']?/i);
+                  if (fmLs) assignLetterSpacing(subKey, fmLs[1]);
                 }
               }
             }
@@ -5534,12 +6263,20 @@
             const sizeMatch = trimmed.match(/([0-9]+(?:\.[0-9]+)?)\s*px/i);
             if (sizeMatch) assignFontSize(trimmed, sizeMatch[0]);
           }
+
+          // Line heights in Markdown tables/bullets
+          const lhTable = trimmed.match(/line-height[-_\s]*(title|heading|body|base)[^0-9\n]*?([0-9]+(?:\.[0-9]+)?%?)/i);
+          if (lhTable) assignLineHeight(lhTable[1], lhTable[2]);
+
+          // Letter spacings in Markdown tables/bullets
+          const lsTable = trimmed.match(/letter-spacing[-_\s]*(title|heading|body|base|label|eyebrow)[^-0-9\n]*?(-?[0-9]+(?:\.[0-9]+)?\s*(?:em|px|rem|%)?)/i);
+          if (lsTable) assignLetterSpacing(lsTable[1], lsTable[2]);
         }
 
         const totalDetected =
-          colorMap.size + extraColors.length + fontFamilies.length + radiiRaw.length + spacingRaw.length + fontSizes.size;
+          colorMap.size + extraColors.length + fontFamilies.length + radiiRaw.length + spacingRaw.length + fontSizes.size + lineHeights.size + letterSpacings.size;
         if (totalDetected === 0) {
-          throw new Error('未检测到可解析的颜色、字体或尺寸令牌。');
+          throw new Error(tr('err.mdEmpty'));
         }
 
         const tokens = [];
@@ -5573,9 +6310,9 @@
           tokens.push(createToken({ group: 'color', name: key, type: 'color', value: hex }));
         }
         if (missingColors.length > 0 && colorMap.size + extraColors.length > 0) {
-          fallbacksUsed.push(`未匹配色槽 ${missingColors.length} 项`);
+          fallbacksUsed.push(tr('fb.missingColors', { count: missingColors.length }));
         } else if (colorMap.size + extraColors.length === 0) {
-          fallbacksUsed.push('颜色');
+          fallbacksUsed.push(tr('fb.colors'));
         }
 
         const usedCoreHexes = new Set(tokens.map((t) => t.value));
@@ -5600,7 +6337,7 @@
         } else {
           tokens.push(createToken({ group: 'radius', name: 'default', type: 'dimension', value: '4', unit: 'px' }));
           tokens.push(createToken({ group: 'radius', name: 'image', type: 'dimension', value: '8', unit: 'px' }));
-          fallbacksUsed.push('圆角');
+          fallbacksUsed.push(tr('fb.radii'));
         }
 
         // Spacing
@@ -5613,7 +6350,7 @@
           for (const sp of [4, 8, 12, 16, 24, 32, 48]) {
             tokens.push(createToken({ group: 'spacing', name: String(sp), type: 'dimension', value: String(sp), unit: 'px' }));
           }
-          fallbacksUsed.push('间距');
+          fallbacksUsed.push(tr('fb.spacing'));
         }
 
         // Fonts
@@ -5625,7 +6362,7 @@
         } else {
           tokens.push(createToken({ group: 'font', name: 'family-jp', type: 'fontFamily', value: 'Noto Sans JP' }));
           tokens.push(createToken({ group: 'font', name: 'family-en', type: 'fontFamily', value: 'Inter' }));
-          fallbacksUsed.push('字体');
+          fallbacksUsed.push(tr('fb.fonts'));
         }
 
         const defaultSizes = [
@@ -5637,10 +6374,29 @@
           ['size-button', 15],
         ];
         if (fontSizes.size === 0) {
-          fallbacksUsed.push('字号');
+          fallbacksUsed.push(tr('fb.fontSizes'));
         }
         for (const [k, fb] of defaultSizes) {
           tokens.push(createToken({ group: 'font', name: k, type: 'dimension', value: String(fontSizes.get(k) || fb), unit: 'px' }));
+        }
+
+        const defaultLineHeights = [
+          ['line-height-title', 1.3],
+          ['line-height-body', 1.8],
+        ];
+        for (const [k, fb] of defaultLineHeights) {
+          const v = lineHeights.has(k) ? lineHeights.get(k) : fb;
+          tokens.push(createToken({ group: 'font', name: k, type: 'number', value: String(v) }));
+        }
+
+        const defaultLetterSpacings = [
+          ['letter-spacing-title', '0em'],
+          ['letter-spacing-body', '0.02em'],
+          ['letter-spacing-label', '0.12em'],
+        ];
+        for (const [k, fb] of defaultLetterSpacings) {
+          const v = letterSpacings.has(k) ? letterSpacings.get(k) : fb;
+          tokens.push(createToken({ group: 'font', name: k, type: 'string', value: String(v) }));
         }
 
         return {
@@ -5651,6 +6407,8 @@
             radii: radiiRaw.length,
             spacings: uniqSpacings.length,
             fontSizes: fontSizes.size,
+            lineHeights: lineHeights.size,
+            letterSpacings: letterSpacings.size,
             fallbacksUsed,
           },
         };
@@ -6252,6 +7010,236 @@
         const radiusDetected = rDefRaw !== null || rImgRaw !== null;
         const finalRadiusDef = rDefRaw !== null ? Math.max(0, Math.min(48, Math.round(rDefRaw))) : 4;
         const finalRadiusImg = rImgRaw !== null ? Math.max(0, Math.min(48, Math.round(rImgRaw))) : (rDefRaw !== null ? finalRadiusDef : 8);
+        const expandVars = function (raw, varLookup, depth) {
+          let cur = String(raw || '').replace(/!important/gi, '').trim();
+          for (let pass = 0; pass < (depth || 3) && /var\(/i.test(cur); pass++) {
+            const next = cur.replace(/var\(\s*--([a-zA-Z0-9_-]+)(?:\s*,\s*([^)]+))?\)/gi, function (_, name, fb) {
+              const key = name.toLowerCase();
+              if (varLookup && Object.prototype.hasOwnProperty.call(varLookup, key) && varLookup[key] !== '') {
+                return varLookup[key];
+              }
+              return fb ? fb.trim() : '';
+            });
+            if (next === cur) break;
+            cur = next;
+          }
+          return cur;
+        };
+        const evalSafeMath = function (expr, unitConv) {
+          const src = String(expr || '').trim();
+          if (!src) return null;
+          const toks = [];
+          let i = 0;
+          while (i < src.length) {
+            const ch = src[i];
+            if (/\s/.test(ch)) { i++; continue; }
+            if ('+-*/(),'.indexOf(ch) !== -1) { toks.push({ t: ch, v: ch }); i++; continue; }
+            const fnM = src.slice(i).match(/^(calc|min|max)(?=\s*\()/i);
+            if (fnM) { toks.push({ t: 'fn', v: fnM[1].toLowerCase() }); i += fnM[1].length; continue; }
+            const numM = src.slice(i).match(/^(\d+(?:\.\d+)?|\.\d+)(px|rem|em|%)?/i);
+            if (numM) {
+              const rawN = parseFloat(numM[1]);
+              const u = (numM[2] || '').toLowerCase();
+              toks.push({ t: 'num', v: unitConv(rawN, u) });
+              i += numM[0].length;
+              continue;
+            }
+            return null;
+          }
+          let pos = 0;
+          const peek = function () { return pos < toks.length ? toks[pos] : null; };
+          const consume = function () { return toks[pos++]; };
+          const parseExpr = function () {
+            let left = parseTerm();
+            if (left === null) return null;
+            while (peek() && (peek().t === '+' || peek().t === '-')) {
+              const op = consume().t;
+              const right = parseTerm();
+              if (right === null) return null;
+              left = op === '+' ? left + right : left - right;
+            }
+            return left;
+          };
+          const parseTerm = function () {
+            let left = parseFactor();
+            if (left === null) return null;
+            while (peek() && (peek().t === '*' || peek().t === '/')) {
+              const op = consume().t;
+              const right = parseFactor();
+              if (right === null) return null;
+              if (op === '/') { if (right === 0) return null; left = left / right; }
+              else { left = left * right; }
+            }
+            return left;
+          };
+          const parseFactor = function () {
+            const tk = peek();
+            if (!tk) return null;
+            if (tk.t === '+' || tk.t === '-') {
+              consume();
+              const sub = parseFactor();
+              if (sub === null) return null;
+              return tk.t === '-' ? -sub : sub;
+            }
+            if (tk.t === 'num') { consume(); return tk.v; }
+            if (tk.t === '(') {
+              consume();
+              const val = parseExpr();
+              if (!peek() || peek().t !== ')') return null;
+              consume();
+              return val;
+            }
+            if (tk.t === 'fn') {
+              const fn = consume().v;
+              if (!peek() || peek().t !== '(') return null;
+              consume();
+              const args = [];
+              const first = parseExpr();
+              if (first === null) return null;
+              args.push(first);
+              while (peek() && peek().t === ',') {
+                consume();
+                const nextA = parseExpr();
+                if (nextA === null) return null;
+                args.push(nextA);
+              }
+              if (!peek() || peek().t !== ')') return null;
+              consume();
+              if (fn === 'calc') return args[0];
+              if (fn === 'min') return Math.min.apply(null, args);
+              if (fn === 'max') return Math.max.apply(null, args);
+            }
+            return null;
+          };
+          const res = parseExpr();
+          if (pos !== toks.length || res === null || !isFinite(res)) return null;
+          return res;
+        };
+        const parseLineHeightVal = function (raw, fontSizePx, varLookup) {
+          if (raw === undefined || raw === null) return null;
+          const str = expandVars(raw, varLookup, 3);
+          if (!str || /^(normal|inherit|initial|unset|revert)$/i.test(str)) return null;
+          const fs = fontSizePx && fontSizePx > 0 ? fontSizePx : 16;
+          const conv = function (n, u) {
+            if (u === 'px') return n / fs;
+            if (u === 'rem') return (n * 16) / fs;
+            if (u === '%') return n / 100;
+            return n;
+          };
+          const val = evalSafeMath(str, conv);
+          if (val === null || val < 0.85 || val > 3.0) return null;
+          return Number(val.toFixed(2));
+        };
+        const parseLetterSpacingVal = function (raw, fontSizePx, varLookup) {
+          if (raw === undefined || raw === null) return null;
+          const str = expandVars(raw, varLookup, 3);
+          if (!str || /^(inherit|initial|unset|revert)$/i.test(str)) return null;
+          if (/^normal$/i.test(str)) return null;
+          const fs = fontSizePx && fontSizePx > 0 ? fontSizePx : 16;
+          const conv = function (n, u) {
+            if (u === 'px') return n / fs;
+            if (u === 'rem') return (n * 16) / fs;
+            if (u === '%') return n / 100;
+            return n;
+          };
+          const val = evalSafeMath(str, conv);
+          if (val === null || val < -0.2 || val > 0.5) return null;
+          const rounded = Number(val.toFixed(3));
+          return rounded === 0 ? 0 : rounded;
+        };
+        const formatEm = function (n) {
+          const clean = n === 0 ? 0 : Number(Number(n).toFixed(3));
+          return String(clean) + 'em';
+        };
+        const lhVarKeyRe = /line-height|leading|(?:^|[-_])lh(?:$|[-_])/i;
+        const lsVarKeyRe = /letter-spacing|tracking|(?:^|[-_])ls(?:$|[-_])/i;
+        const resolvedLhVars = {};
+        const resolvedLsVars = {};
+        for (let i = 0; i < varKeys.length; i++) {
+          const rk = String(varKeys[i]).replace(/^--/, '').toLowerCase().trim();
+          if (!rk) continue;
+          if (lhVarKeyRe.test(rk)) {
+            const refFs = /head|title|display|h1|h2/i.test(rk) ? 28 : 16;
+            const lhV = parseLineHeightVal(rawVars[rk], refFs, rawVars);
+            if (lhV !== null) resolvedLhVars[rk] = lhV;
+          }
+          if (lsVarKeyRe.test(rk)) {
+            const refFsLs = /head|title|display|h1|h2/i.test(rk) ? 28 : (/label|eyebrow|badge|button|btn|nav|caption|small/i.test(rk) ? 12 : 16);
+            const lsV = parseLetterSpacingVal(rawVars[rk], refFsLs, rawVars);
+            if (lsV !== null) resolvedLsVars[rk] = lsV;
+          }
+        }
+        const pickFromMap = function (map, exactNames, patternRe, excludeRe) {
+          const entries = Object.entries(map);
+          for (let i = 0; i < exactNames.length; i++) {
+            const ek = exactNames[i];
+            if (Object.prototype.hasOwnProperty.call(map, ek)) return map[ek];
+          }
+          for (let j = 0; j < entries.length; j++) {
+            const pk = entries[j][0];
+            if (patternRe.test(pk) && !excludeRe.test(pk)) return entries[j][1];
+          }
+          return null;
+        };
+        const topNumeric = function (countsObj, filterFn) {
+          const entries = Object.entries(countsObj || {})
+            .map(function (e) { return [Number(e[0]), Number(e[1])]; })
+            .filter(function (e) { return isFinite(e[0]) && isFinite(e[1]) && e[1] > 0 && (!filterFn || filterFn(e[0])); })
+            .sort(function (a, b) {
+              const diff = b[1] - a[1];
+              if (diff !== 0) return diff;
+              return a[0] - b[0];
+            });
+          return entries.length > 0 ? entries[0][0] : null;
+        };
+        const lhTitleVar = pickFromMap(
+          resolvedLhVars,
+          ['font-heading-line-height', 'line-height-heading', 'line-height-title', 'heading-line-height', 'title-line-height', 'font-title-line-height', 'lh-heading', 'lh-title', 'leading-heading', 'leading-title', 'leading-tight', 'leading-snug'],
+          /(?:^|-)(?:heading|title|display)(?:-line-height|-lh)$|^(?:line-height|lh|leading)-(?:heading|title|display|tight|snug)$/,
+          /body|base|text|small|label|button|btn/
+        );
+        const lhBodyVar = pickFromMap(
+          resolvedLhVars,
+          ['font-body-line-height', 'line-height-body', 'body-line-height', 'line-height-base', 'base-line-height', 'line-height-text', 'text-line-height', 'line-height', 'font-line-height', 'lh-body', 'lh-base', 'leading-body', 'leading-normal', 'leading-relaxed'],
+          /(?:^|-)(?:body|base|text)?(?:-line-height|-lh)$|^(?:line-height|lh|leading)(?:-(?:body|base|text|normal|relaxed))?$/,
+          /heading|title|display|small|button|btn|label/
+        );
+        const lsTitleVar = pickFromMap(
+          resolvedLsVars,
+          ['font-heading-letter-spacing', 'letter-spacing-heading', 'letter-spacing-title', 'heading-letter-spacing', 'title-letter-spacing', 'tracking-heading', 'tracking-title', 'tracking-tight', 'ls-heading', 'ls-title'],
+          /(?:^|-)(?:heading|title|display)(?:-letter-spacing|-tracking|-ls)$|^(?:letter-spacing|tracking|ls)-(?:heading|title|display|tight)$/,
+          /body|base|text|label|eyebrow|badge|button|btn|wide/
+        );
+        const lsBodyVar = pickFromMap(
+          resolvedLsVars,
+          ['font-body-letter-spacing', 'letter-spacing-body', 'body-letter-spacing', 'letter-spacing-base', 'base-letter-spacing', 'letter-spacing-text', 'letter-spacing', 'font-letter-spacing', 'tracking-body', 'tracking-normal', 'tracking', 'ls-body'],
+          /(?:^|-)(?:body|base|text)?(?:-letter-spacing|-tracking|-ls)$|^(?:letter-spacing|tracking|ls)(?:-(?:body|base|text|normal))?$/,
+          /heading|title|display|label|eyebrow|badge|button|btn|wide|wider|widest/
+        );
+        const lsLabelVar = pickFromMap(
+          resolvedLsVars,
+          ['font-label-letter-spacing', 'letter-spacing-label', 'label-letter-spacing', 'eyebrow-letter-spacing', 'letter-spacing-eyebrow', 'button-letter-spacing', 'letter-spacing-button', 'badge-letter-spacing', 'tracking-label', 'tracking-eyebrow', 'tracking-wide', 'tracking-wider', 'tracking-widest', 'ls-label'],
+          /(?:^|-)(?:label|eyebrow|badge|button|btn|nav|caption)(?:-letter-spacing|-tracking|-ls)$|^(?:letter-spacing|tracking|ls)-(?:label|eyebrow|badge|button|btn|wide|wider|widest)$/,
+          /heading|title|body/
+        );
+        const lhTitleTop = lhTitleVar !== null ? lhTitleVar : (topNumeric(s.lineHeightTitleCounts) !== null ? topNumeric(s.lineHeightTitleCounts) : topNumeric(s.lineHeightAllCounts, function (v) { return v <= 1.45; }));
+        const lhBodyTop = lhBodyVar !== null ? lhBodyVar : (topNumeric(s.lineHeightBodyCounts) !== null ? topNumeric(s.lineHeightBodyCounts) : (topNumeric(s.lineHeightAllCounts, function (v) { return v >= 1.35; }) !== null ? topNumeric(s.lineHeightAllCounts, function (v) { return v >= 1.35; }) : topNumeric(s.lineHeightAllCounts)));
+        const lsTitleTop = lsTitleVar !== null ? lsTitleVar : topNumeric(s.letterSpacingTitleCounts);
+        const lsBodyTop = lsBodyVar !== null ? lsBodyVar : (topNumeric(s.letterSpacingBodyCounts) !== null ? topNumeric(s.letterSpacingBodyCounts) : topNumeric(s.letterSpacingAllCounts, function (v) { return Math.abs(v) <= 0.08; }));
+        let lsLabelTop = lsLabelVar !== null ? lsLabelVar : topNumeric(s.letterSpacingLabelCounts);
+        if (lsLabelTop === null) {
+          const wideCandidates = Object.entries(s.letterSpacingAllCounts || {})
+            .map(function (e) { return Number(e[0]); })
+            .filter(function (v) { return isFinite(v) && v >= 0.04 && v <= 0.35; })
+            .sort(function (a, b) { return b - a; });
+          if (wideCandidates.length > 0) lsLabelTop = wideCandidates[0];
+        }
+        const typoDetected = lhTitleTop !== null || lhBodyTop !== null || lsTitleTop !== null || lsBodyTop !== null || lsLabelTop !== null;
+        const finalLhTitle = lhTitleTop !== null ? Number(lhTitleTop.toFixed(2)) : 1.3;
+        const finalLhBody = lhBodyTop !== null ? Number(lhBodyTop.toFixed(2)) : 1.8;
+        const finalLsTitle = lsTitleTop !== null ? lsTitleTop : 0;
+        const finalLsBody = lsBodyTop !== null ? lsBodyTop : 0.02;
+        const finalLsLabel = lsLabelTop !== null ? lsLabelTop : 0.12;
         return {
           colors: {
             bg: bg,
@@ -6267,6 +7255,14 @@
             image: finalRadiusImg,
             detected: radiusDetected,
           },
+          typography: {
+            lineHeightTitle: finalLhTitle,
+            lineHeightBody: finalLhBody,
+            letterSpacingTitle: formatEm(finalLsTitle),
+            letterSpacingBody: formatEm(finalLsBody),
+            letterSpacingLabel: formatEm(finalLsLabel),
+            detected: typoDetected,
+          },
           title: cleanTitle(s.rawTitle, s.fallbackTitle),
           detectedCount: dedupedAll.length + resolvedEntries.length + resolvedRadiusEntries.length,
           dedupedPalette: dedupedAll,
@@ -6275,6 +7271,128 @@
 
       function cleanExtractedTitle(raw, fallback) {
         return extractPaletteAndTitle({ rawTitle: raw, fallbackTitle: fallback }).title;
+      }
+
+      function evalCssMathExpr(expr, unitConv) {
+        const src = String(expr || '').trim();
+        if (!src) return null;
+        const toks = [];
+        let i = 0;
+        while (i < src.length) {
+          const ch = src[i];
+          if (/\s/.test(ch)) { i++; continue; }
+          if ('+-*/(),'.includes(ch)) { toks.push({ t: ch, v: ch }); i++; continue; }
+          const fnM = src.slice(i).match(/^(calc|min|max)(?=\s*\()/i);
+          if (fnM) { toks.push({ t: 'fn', v: fnM[1].toLowerCase() }); i += fnM[1].length; continue; }
+          const numM = src.slice(i).match(/^(\d+(?:\.\d+)?|\.\d+)(px|rem|em|%)?/i);
+          if (numM) {
+            toks.push({ t: 'num', v: unitConv(parseFloat(numM[1]), (numM[2] || '').toLowerCase()) });
+            i += numM[0].length;
+            continue;
+          }
+          return null;
+        }
+        let pos = 0;
+        const peek = () => (pos < toks.length ? toks[pos] : null);
+        const consume = () => toks[pos++];
+        const parseExpr = () => {
+          let left = parseTerm();
+          if (left === null) return null;
+          while (peek() && (peek().t === '+' || peek().t === '-')) {
+            const op = consume().t;
+            const right = parseTerm();
+            if (right === null) return null;
+            left = op === '+' ? left + right : left - right;
+          }
+          return left;
+        };
+        const parseTerm = () => {
+          let left = parseFactor();
+          if (left === null) return null;
+          while (peek() && (peek().t === '*' || peek().t === '/')) {
+            const op = consume().t;
+            const right = parseFactor();
+            if (right === null) return null;
+            if (op === '/') { if (right === 0) return null; left /= right; }
+            else { left *= right; }
+          }
+          return left;
+        };
+        const parseFactor = () => {
+          const tk = peek();
+          if (!tk) return null;
+          if (tk.t === '+' || tk.t === '-') {
+            consume();
+            const sub = parseFactor();
+            return sub === null ? null : (tk.t === '-' ? -sub : sub);
+          }
+          if (tk.t === 'num') { consume(); return tk.v; }
+          if (tk.t === '(') {
+            consume();
+            const v = parseExpr();
+            if (!peek() || peek().t !== ')') return null;
+            consume();
+            return v;
+          }
+          if (tk.t === 'fn') {
+            const fn = consume().v;
+            if (!peek() || peek().t !== '(') return null;
+            consume();
+            const args = [];
+            const first = parseExpr();
+            if (first === null) return null;
+            args.push(first);
+            while (peek() && peek().t === ',') {
+              consume();
+              const na = parseExpr();
+              if (na === null) return null;
+              args.push(na);
+            }
+            if (!peek() || peek().t !== ')') return null;
+            consume();
+            if (fn === 'calc') return args[0];
+            if (fn === 'min') return Math.min(...args);
+            if (fn === 'max') return Math.max(...args);
+          }
+          return null;
+        };
+        const out = parseExpr();
+        return pos === toks.length && out !== null && Number.isFinite(out) ? out : null;
+      }
+
+      function expandCssVars(raw, varLookup, depth = 3) {
+        let cur = String(raw || '').replace(/!important/gi, '').trim();
+        for (let pass = 0; pass < depth && /var\(/i.test(cur); pass++) {
+          const next = cur.replace(/var\(\s*--([a-zA-Z0-9_-]+)(?:\s*,\s*([^)]+))?\)/gi, (_, name, fb) => {
+            const key = name.toLowerCase();
+            if (varLookup && Object.prototype.hasOwnProperty.call(varLookup, key) && varLookup[key] !== '') {
+              return varLookup[key];
+            }
+            return fb ? fb.trim() : '';
+          });
+          if (next === cur) break;
+          cur = next;
+        }
+        return cur;
+      }
+
+      function parseLineHeightToken(raw, fontSizePx, varLookup) {
+        const str = expandCssVars(raw, varLookup, 3);
+        if (!str || /^(normal|inherit|initial|unset|revert)$/i.test(str)) return null;
+        const fs = fontSizePx && fontSizePx > 0 ? fontSizePx : 16;
+        const val = evalCssMathExpr(str, (n, u) => (u === 'px' ? n / fs : u === 'rem' ? (n * 16) / fs : u === '%' ? n / 100 : n));
+        if (val === null || val < 0.85 || val > 3.0) return null;
+        return Number(val.toFixed(2));
+      }
+
+      function parseLetterSpacingToken(raw, fontSizePx, varLookup) {
+        const str = expandCssVars(raw, varLookup, 3);
+        if (!str || /^(normal|inherit|initial|unset|revert)$/i.test(str)) return null;
+        const fs = fontSizePx && fontSizePx > 0 ? fontSizePx : 16;
+        const val = evalCssMathExpr(str, (n, u) => (u === 'px' ? n / fs : u === 'rem' ? (n * 16) / fs : u === '%' ? n / 100 : n));
+        if (val === null || val < -0.2 || val > 0.5) return null;
+        const rounded = Number(val.toFixed(3));
+        return rounded === 0 ? 0 : rounded;
       }
 
       function parseRadiusToken(raw, varLookup, depth = 0) {
@@ -6533,7 +7651,7 @@
 
       function parseHtmlCss(rawText) {
         const source = String(rawText || '').trim();
-        if (!source) throw new Error('内容为空。');
+        if (!source) throw new Error(tr('err.contentEmpty'));
 
         const titleMatch = source.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
         const rawTitle = titleMatch ? titleMatch[1] : '';
@@ -6591,6 +7709,13 @@
         const radiusDefaultCounts = {};
         const radiusImageCounts = {};
         const radiusAllCounts = {};
+        const lineHeightTitleCounts = {};
+        const lineHeightBodyCounts = {};
+        const lineHeightAllCounts = {};
+        const letterSpacingTitleCounts = {};
+        const letterSpacingBodyCounts = {};
+        const letterSpacingLabelCounts = {};
+        const letterSpacingAllCounts = {};
         const spacings = [];
         const sizes = [];
 
@@ -6610,6 +7735,12 @@
         const incRadius = (map, px) => {
           if (px === null || px === undefined || !Number.isFinite(px) || px < 0 || px >= 100) return;
           const k = String(Math.round(px));
+          map[k] = (map[k] || 0) + 1;
+        };
+
+        const incNum = (map, val) => {
+          if (val === null || val === undefined || !Number.isFinite(val)) return;
+          const k = String(val === 0 ? 0 : val);
           map[k] = (map[k] || 0) + 1;
         };
 
@@ -6638,7 +7769,10 @@
           const isMediaOrCardSel = !isBadgeSel && /(?:^|[\s,>+~.(])(?:img|media|card|product-card|collection-card|article|figure|thumbnail|gallery)\b/i.test(sel);
           const isLinkSel = !isBadgeSel && /(?:^|[\s,>+~])a(?:[:.\s\[,#>+~]|$)/i.test(sel);
           const isBodySel = !isDarkOrAltScheme && /(?:^|[\s,])(?:body|html)(?:[:.\s\[,#]|$)/i.test(sel);
-          return { isDarkOrAltScheme, isRootScope, isBadgeSel, isPillOrCircleSel, isButtonSel, isInputSel, isMediaOrCardSel, isLinkSel, isBodySel };
+          const isHeadingSel = /(?:^|[\s,>+~.(])(?:h[1-3]|title|heading|hero-title|display)\b/i.test(sel);
+          const isTextBodySel = !isDarkOrAltScheme && /(?:^|[\s,>+~.(])(?:body|html|p|main|article|rte|content|description|prose)\b/i.test(sel);
+          const isLabelSel = isBadgeSel || isButtonSel || /(?:^|[\s,>+~.(])(?:label|eyebrow|kicker|overline|caption|nav|tag|small|uppercase|meta)\b/i.test(sel);
+          return { isDarkOrAltScheme, isRootScope, isBadgeSel, isPillOrCircleSel, isButtonSel, isInputSel, isMediaOrCardSel, isLinkSel, isBodySel, isHeadingSel, isTextBodySel, isLabelSel };
         };
 
         // Pass 1: collect custom properties & token dimensions from custom vars
@@ -6674,6 +7808,17 @@
         // Pass 2: evaluate standard CSS declarations with var() resolution
         for (const rule of rules) {
           const cls = classifyRule(rule);
+          let ruleFs = cls.isHeadingSel ? 28 : (cls.isLabelSel ? 12 : 16);
+          let ruleIsUpper = false;
+          for (const d of rule.decls) {
+            if (d.prop === 'font-size') {
+              const px = parsePxVal(expandCssVars(d.val, cssVars, 3));
+              if (px !== null && px >= 10 && px <= 96) ruleFs = px;
+            } else if (d.prop === 'text-transform' && /uppercase/i.test(d.val)) {
+              ruleIsUpper = true;
+            }
+          }
+          const isLabelRule = cls.isLabelSel || ruleIsUpper;
           for (const { prop, val } of rule.decls) {
             if (prop.startsWith('--')) continue;
             if (prop === 'font-family') {
@@ -6683,6 +7828,38 @@
             if (prop === 'font-size') {
               const px = parsePxVal(val);
               if (px !== null && px >= 10 && px <= 96) sizes.push(px);
+              continue;
+            }
+            if (prop === 'line-height') {
+              const lh = parseLineHeightToken(val, ruleFs, cssVars);
+              if (lh !== null) {
+                incNum(lineHeightAllCounts, lh);
+                if (cls.isHeadingSel) incNum(lineHeightTitleCounts, lh);
+                else if (cls.isTextBodySel) incNum(lineHeightBodyCounts, lh);
+              }
+              continue;
+            }
+            if (prop === 'letter-spacing') {
+              const ls = parseLetterSpacingToken(val, ruleFs, cssVars);
+              if (ls !== null) {
+                incNum(letterSpacingAllCounts, ls);
+                if (isLabelRule) incNum(letterSpacingLabelCounts, ls);
+                else if (cls.isHeadingSel) incNum(letterSpacingTitleCounts, ls);
+                else if (cls.isTextBodySel) incNum(letterSpacingBodyCounts, ls);
+              }
+              continue;
+            }
+            if (prop === 'font') {
+              const fontShort = expandCssVars(val, cssVars, 3).match(/(\d+(?:\.\d+)?(?:px|rem))\s*\/\s*([^\s]+)/i);
+              if (fontShort) {
+                const sfPx = parsePxVal(fontShort[1]) || ruleFs;
+                const slh = parseLineHeightToken(fontShort[2], sfPx, cssVars);
+                if (slh !== null) {
+                  incNum(lineHeightAllCounts, slh);
+                  if (cls.isHeadingSel) incNum(lineHeightTitleCounts, slh);
+                  else if (cls.isTextBodySel) incNum(lineHeightBodyCounts, slh);
+                }
+              }
               continue;
             }
             if (prop === 'border-radius') {
@@ -6738,11 +7915,18 @@
           radiusDefaultCounts,
           radiusImageCounts,
           radiusAllCounts,
+          lineHeightTitleCounts,
+          lineHeightBodyCounts,
+          lineHeightAllCounts,
+          letterSpacingTitleCounts,
+          letterSpacingBodyCounts,
+          letterSpacingLabelCounts,
+          letterSpacingAllCounts,
         });
 
         const hasColors = Object.keys(allColors).length > 0 || Object.keys(cssVars).some((k) => Boolean(parseCssColorToken(cssVars[k], cssVars, true, 0)));
-        if (!hasColors && fonts.length === 0 && !extracted.radii.detected && spacings.length === 0 && sizes.length === 0) {
-          throw new Error('未在 HTML/CSS 中检测到颜色、字体、圆角或间距声明。');
+        if (!hasColors && fonts.length === 0 && !extracted.radii.detected && !extracted.typography.detected && spacings.length === 0 && sizes.length === 0) {
+          throw new Error(tr('err.cssEmpty'));
         }
 
         const colorsObj = extracted.colors;
@@ -6764,30 +7948,30 @@
           for (const sp of uniqSpacings) mdLines.push(`  ${sp}: ${sp}px`);
         }
         const uniqSizes = [...new Set(sizes)].sort((a, b) => b - a);
-        if (fonts.length > 0 || uniqSizes.length > 0) {
-          mdLines.push('typography:');
-          if (fonts.length > 0) {
-            mdLines.push('  en:');
-            mdLines.push(`    fontFamily: "${fonts[0]}"`);
-            if (fonts[1]) {
-              mdLines.push('  jp:');
-              mdLines.push(`    fontFamily: "${fonts[1]}"`);
-            }
+        const bodyCandidate = uniqSizes.find((sz) => sz >= 14 && sz <= 18);
+        const smallCandidate = uniqSizes.find((sz) => sz >= 11 && sz <= 13);
+        mdLines.push('typography:');
+        if (fonts.length > 0) {
+          mdLines.push('  en:');
+          mdLines.push(`    fontFamily: "${fonts[0]}"`);
+          if (fonts[1]) {
+            mdLines.push('  jp:');
+            mdLines.push(`    fontFamily: "${fonts[1]}"`);
           }
-          if (uniqSizes[0]) {
-            mdLines.push('  title:');
-            mdLines.push(`    fontSize: ${uniqSizes[0]}px`);
-          }
-          const bodyCandidate = uniqSizes.find((s) => s >= 14 && s <= 18);
-          if (bodyCandidate) {
-            mdLines.push('  body:');
-            mdLines.push(`    fontSize: ${bodyCandidate}px`);
-          }
-          const smallCandidate = uniqSizes.find((s) => s >= 11 && s <= 13);
-          if (smallCandidate) {
-            mdLines.push('  small:');
-            mdLines.push(`    fontSize: ${smallCandidate}px`);
-          }
+        }
+        mdLines.push('  title:');
+        if (uniqSizes[0]) mdLines.push(`    fontSize: ${uniqSizes[0]}px`);
+        mdLines.push(`    lineHeight: ${extracted.typography.lineHeightTitle}`);
+        mdLines.push(`    letterSpacing: "${extracted.typography.letterSpacingTitle}"`);
+        mdLines.push('  body:');
+        if (bodyCandidate) mdLines.push(`    fontSize: ${bodyCandidate}px`);
+        mdLines.push(`    lineHeight: ${extracted.typography.lineHeightBody}`);
+        mdLines.push(`    letterSpacing: "${extracted.typography.letterSpacingBody}"`);
+        mdLines.push('  label:');
+        mdLines.push(`    letterSpacing: "${extracted.typography.letterSpacingLabel}"`);
+        if (smallCandidate) {
+          mdLines.push('  small:');
+          mdLines.push(`    fontSize: ${smallCandidate}px`);
         }
         mdLines.push('---');
 
@@ -6806,7 +7990,7 @@
 
       function normalizeApiTokens(data) {
         if (!data || typeof data !== 'object') {
-          throw new Error('服务返回的数据格式无法识别。');
+          throw new Error(tr('err.apiFormat'));
         }
         if (data.error) {
           throw new Error(String(data.error));
@@ -6850,6 +8034,8 @@
             const isZeroBare = /^0$/.test(trimmed) && (type === 'dimension' || group.toLowerCase() === 'radius' || /radius/i.test(name));
             if (!type) {
               if (/^#[0-9a-fA-F]{3,6}$/.test(trimmed) || rgbM) type = 'color';
+              else if (/line-height/i.test(name) && /^\d+(?:\.\d+)?$/.test(trimmed)) type = 'number';
+              else if (/letter-spacing/i.test(name)) type = 'string';
               else if (dimM || isZeroBare) type = 'dimension';
               else if (group.startsWith('font') && /family/i.test(name)) type = 'fontFamily';
               else type = 'string';
@@ -6881,7 +8067,7 @@
         if (typeof data.designMd === 'string' && data.designMd.trim()) {
           return parseDesignMd(data.designMd).tokens;
         }
-        throw new Error('服务未返回可用的设计令牌。');
+        throw new Error(tr('err.apiEmpty'));
       }
 
       function renderExtractStatus(kind, message, showCssFallback = false) {
@@ -6895,7 +8081,7 @@
           btn.type = 'button';
           btn.className = 'btn btn-sm';
           btn.id = 'btn-cors-to-css';
-          btn.textContent = '改用粘贴 HTML / CSS';
+          btn.textContent = tr('extract.fallbackCssBtn');
           btn.addEventListener('click', () => {
             els.extractDialog.close();
             openImportModal('css');
@@ -6907,16 +8093,16 @@
 
       function normalizeTargetUrl(raw) {
         const trimmed = String(raw || '').trim();
-        if (!trimmed) throw new Error('请输入网页地址（如 https://linear.app）。');
+        if (!trimmed) throw new Error(tr('err.urlEmpty'));
         const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
         let parsed;
         try {
           parsed = new URL(withProto);
         } catch {
-          throw new Error('网址格式不正确，请输入完整网址。');
+          throw new Error(tr('err.urlInvalid'));
         }
         if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-          throw new Error('仅支持 http:// 或 https:// 网页地址。');
+          throw new Error(tr('err.urlProto'));
         }
         return parsed;
       }
@@ -6935,8 +8121,8 @@
         els.extractUrlInput.setAttribute('aria-invalid', 'false');
         els.btnExtractUrl.disabled = true;
         const prevBtnLabel = els.btnExtractUrl.textContent;
-        els.btnExtractUrl.textContent = '提取中…';
-        renderExtractStatus('info', `正在请求提取服务分析 ${parsedUrl.hostname}…`, false);
+        els.btnExtractUrl.textContent = tr('extract.urlBusy');
+        renderExtractStatus('info', tr('extract.urlInfo', { host: parsedUrl.hostname }), false);
 
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 15000);
@@ -6959,7 +8145,7 @@
           }
 
           if (!resp.ok) {
-            const apiMsg = data && data.error ? String(data.error) : `服务返回 HTTP ${resp.status}`;
+            const apiMsg = data && data.error ? String(data.error) : tr('err.httpStatus', { status: resp.status });
             throw new Error(apiMsg);
           }
 
@@ -6981,17 +8167,17 @@
           renderFilterTabs();
           renderTokenList();
           els.extractDialog.close();
-          showToast(`已从 ${sourceTitle} 提取 ${tokens.length} 项令牌`, true);
+          showToast(tr('toast.extractedUrl', { source: sourceTitle, count: tokens.length }), true);
         } catch (err) {
           clearTimeout(timeoutId);
           const isTimeout = err && err.name === 'AbortError';
           const isNetwork = err instanceof TypeError;
           const detail = isTimeout
-            ? '提取服务响应超时（15 秒）。'
+            ? tr('extract.urlTimeout')
             : isNetwork
-              ? '暂无法连接提取服务（可能正在部署、网络不可达或跨域未放行）。'
-              : `提取失败：${err.message || '未知错误'}`;
-          renderExtractStatus('error', `${detail} 你可以改用下方「书签工具」在目标网页本地采样，或粘贴 HTML / CSS。`, true);
+              ? tr('extract.urlNetwork')
+              : tr('extract.urlFail', { msg: err.message || tr('fb.unknown') });
+          renderExtractStatus('error', tr('extract.urlHint', { detail }), true);
         } finally {
           els.btnExtractUrl.disabled = false;
           els.btnExtractUrl.textContent = prevBtnLabel;
@@ -7012,7 +8198,7 @@
           .replace(/\/\*[\s\S]*?\*\//g, '')
           .replace(/\r?\n\s*/g, ' ')
           .trim();
-        const sampler = `(()=>{${algoSrc};const T=${toolUrl};const normC=c=>{const m=(c||'').match(/rgba?\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)(?:\\s*[,/]\\s*([\\d.]+%?))?/i);if(!m)return null;if(m[4]!==undefined){const a=m[4].endsWith('%')?parseFloat(m[4])/100:+m[4];if(a<.08)return null}return'#'+[m[1],m[2],m[3]].map(v=>Math.max(0,Math.min(255,Math.round(+v))).toString(16).padStart(2,'0')).join('').toUpperCase()};const inc=(o,k,w=1)=>{if(k!==null&&k!==undefined&&k!=='')o[k]=(o[k]||0)+w};const incM=(m,k,w=1)=>{if(k!==null&&k!==undefined&&k!=='')m.set(k,(m.get(k)||0)+w)};const incA=(o,k,kind)=>{if(!k)return;if(!o[k])o[k]={btn:0,link:0};o[k][kind]+=1};const top=(m,f)=>{const a=[...m.entries()].sort((x,y)=>y[1]-x[1]);return a.length?a[0][0]:f};const cssVars={},varPri={};const walkRules=(list,inDark)=>{if(!list)return;for(const r of list){if(r.style&&r.selectorText){const sel=r.selectorText;const alt=inDark||/\\.dark\\b|data-theme\\s*=\\s*["']?dark|color-scheme-(?:[2-9]|1[0-9])\\b/i.test(sel);if(alt)continue;const root=/:root\\b|\\bhtml\\b|\\bbody\\b|color-scheme-1\\b|theme-light/i.test(sel);const pri=root?2:1;for(let i=0;i<r.style.length;i++){const pr=r.style[i];if(pr&&pr.startsWith('--')){const k=pr.slice(2).toLowerCase();const v=r.style.getPropertyValue(pr).trim();if(v!==''&&(!Object.prototype.hasOwnProperty.call(varPri,k)||pri>varPri[k])){cssVars[k]=v;varPri[k]=pri}}}}else if(r.cssRules){const dk=inDark||(/prefers-color-scheme\\s*:\\s*dark/i.test(r.conditionText||r.media?.mediaText||''));if(!/^@(-webkit-)?keyframes/i.test(r.cssText||''))walkRules(r.cssRules,dk)}}};for(const ss of document.styleSheets){try{walkRules(ss.cssRules,false)}catch(e){}}const probeVars=['--color-button','--color-primary','--primary','--accent','--brand','--color-accent','--color-brand','--color-cta','--cta','--color-base-accent-1','--color-background','--color-bg','--background','--bg','--color-base-background-1','--color-bg-sub','--bg-sub','--color-surface','--surface','--color-base-background-2','--color-foreground','--color-text','--foreground','--text','--ink','--color-text-sub','--text-sub','--color-muted','--muted','--color-line','--line','--color-border','--border','--color-disabled','--disabled','--buttons-radius','--inputs-radius','--button-radius','--input-radius','--buttons-radius-outset','--inputs-radius-outset','--radius-default','--border-radius','--radius','--media-radius','--product-card-corner-radius','--collection-card-corner-radius','--card-corner-radius','--blog-card-corner-radius','--popup-corner-radius','--radius-image','--card-radius','--image-radius'];const probeEls=[document.body,document.querySelector('[class*="color-scheme"]'),document.documentElement].filter(Boolean);for(const pe of probeEls){const pcs=getComputedStyle(pe);for(const pv of probeVars){const k=pv.slice(2).toLowerCase();if(!Object.prototype.hasOwnProperty.call(cssVars,k)){const val=pcs.getPropertyValue(pv).trim();if(val!=='')cssVars[k]=val}}}const allColors={},bgColors={},textColors={},lineColors={},actionColors={},radiusDefaultCounts={},radiusImageCounts={},radiusAllCounts={},sps=new Map,fEn=new Map,fBd=new Map,szH=new Map,szB=new Map;let sh=0;const bcs=getComputedStyle(document.body),hcs=getComputedStyle(document.documentElement);const bodyBg=normC(bcs.backgroundColor)||normC(hcs.backgroundColor)||'';const bodyText=normC(bcs.color)||normC(hcs.color)||'';if(bodyBg){inc(allColors,bodyBg,2);inc(bgColors,bodyBg,2)}if(bodyText){inc(allColors,bodyText,2);inc(textColors,bodyText,3)}const bff=(bcs.fontFamily||'').split(',')[0].replace(/["']/g,'').trim();if(bff)incM(fBd,bff,2);const bfs=Math.round(parseFloat(bcs.fontSize)||0);if(bfs>=10&&bfs<=28)incM(szB,bfs,2);const nodes=[...document.querySelectorAll('header,nav,main,section,article,footer,h1,h2,h3,p,a,button,input,select,textarea,img,figure,[role=button],.btn,.button,[class*="card"],[class*="media"],[class*="badge"],[class*="bubble"],[class*="cart-count"]')].slice(0,220);for(const e of nodes){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')continue;const tg=e.tagName,cls=String(e.className||''),rc=e.getBoundingClientRect();const isBadge=/badge|cart-count|bubble|pill|dot|alert|toast|notice|ribbon|flag|tag-new|notification/i.test(cls);const isPill=/avatar|circle|rounded-full|switch|toggle|spinner|loader/i.test(cls);const isTiny=rc.width>0&&rc.height>0&&rc.width<28&&rc.height<28;const isBtn=!isBadge&&!isTiny&&(tg==='BUTTON'||e.getAttribute('role')==='button'||/(?:^|\\s)(?:btn|button|cta)(?:\\s|$)/i.test(cls)||(tg==='INPUT'&&e.type==='submit'));const isInput=!isBadge&&!isTiny&&(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA');const isMedia=!isBadge&&!isTiny&&(tg==='IMG'||tg==='FIGURE'||tg==='ARTICLE'||tg==='SECTION'||/card|media|product-card|collection-card/i.test(cls));const isLink=!isBadge&&!isTiny&&tg==='A';const bgc=normC(cs.backgroundColor),txc=normC(cs.color),bdc=parseFloat(cs.borderTopWidth)>0?normC(cs.borderTopColor):null;if(bgc){inc(allColors,bgc,1);if(!isBtn&&!isBadge)inc(bgColors,bgc,1);if(isBtn)incA(actionColors,bgc,'btn');else if(isLink)incA(actionColors,bgc,'link')}if(txc){inc(allColors,txc,1);if(!isBadge)inc(textColors,txc,tg==='P'||tg==='H1'?3:1);if(isLink)incA(actionColors,txc,'link')}if(bdc){inc(allColors,bdc,1);inc(lineColors,bdc,1)}const ff=(cs.fontFamily||'').split(',')[0].replace(/["']/g,'').trim();if(ff){if(tg==='BUTTON'||tg==='H1'||tg==='NAV')incM(fEn,ff);else incM(fBd,ff)}const fs=Math.round(parseFloat(cs.fontSize)||0);if(fs>=10&&fs<=64){if(tg==='H1'||tg==='H2')incM(szH,fs);else if(tg==='P'||tg==='BODY')incM(szB,fs)}if(!isBadge&&!isPill&&!isTiny){const brRaw=String(cs.borderRadius||'').trim();if(!(/%/.test(brRaw)&&parseFloat(brRaw)>0)){const br=Math.round(parseFloat(brRaw));const minDim=Math.min(rc.width||0,rc.height||0);const isRenderedRound=br>0&&minDim>=16&&br>=minDim/2-1&&(br>=20||Math.abs((rc.width||0)-(rc.height||0))<=2);if(Number.isFinite(br)&&br>=0&&br<100&&!isRenderedRound){const bk=String(br);inc(radiusAllCounts,bk,1);if(isBtn||isInput)inc(radiusDefaultCounts,bk,1);if(isMedia)inc(radiusImageCounts,bk,1)}}}for(const v of [cs.paddingTop,cs.paddingLeft,cs.gap]){const n=Math.round(parseFloat(v)||0);if(n>=4&&n<=80)incM(sps,n)}if(cs.boxShadow&&cs.boxShadow!=='none')sh=1}const fbTitle=location.hostname||'page';const res=extractPaletteAndTitle({rawTitle:document.title||'',fallbackTitle:fbTitle,cssVars,allColors,bgColors,textColors,lineColors,actionColors,bodyBg,bodyText,radiusDefaultCounts,radiusImageCounts,radiusAllCounts});const cc=res.colors,fe=top(fEn,top(fBd,'Inter')),fb=top(fBd,fe),rd=res.radii.default,ri=res.radii.image,sp=[...sps.entries()].sort((a,b)=>b[1]-a[1]).slice(0,7).map(x=>x[0]).sort((a,b)=>a-b);const h1=top(szH,28),bd=top(szB,14),src=res.title||fbTitle,d={v:1,src,c:cc,r:[rd,ri],s:sp.length?sp:[4,8,12,16,24,32],f:[fe,fb],sz:[Math.max(16,Math.round(h1*.72)),h1,Math.max(16,Math.round(h1*.82)),bd,Math.max(11,bd-2),Math.max(13,bd)],sh};const md='---\\ntitle: "'+src.replace(/"/g,'\\"')+'"\\ncolors:\\n  bg: "'+cc.bg+'"\\n  bg-sub: "'+cc['bg-sub']+'"\\n  text: "'+cc.text+'"\\n  text-sub: "'+cc['text-sub']+'"\\n  line: "'+cc.line+'"\\n  accent: "'+cc.accent+'"\\n  disabled: "'+cc.disabled+'"\\nrounded:\\n  default: '+rd+'px\\n  image: '+ri+'px\\nspacing:\\n'+d.s.map(v=>'  '+v+': '+v+'px').join('\\n')+'\\ntypography:\\n  en:\\n    fontFamily: "'+fe+'"\\n  jp:\\n    fontFamily: "'+fb+'"\\n---\\n';try{navigator.clipboard&&navigator.clipboard.writeText(md)}catch(e){}const bytes=new TextEncoder().encode(JSON.stringify(d));let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));const b64=btoa(bin).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');const u=T+'#extract='+b64;const w=window.open(u,'_blank','noopener');if(!w)location.href=u})()`;
+        const sampler = `(()=>{${algoSrc};const T=${toolUrl};const normC=c=>{const m=(c||'').match(/rgba?\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)(?:\\s*[,/]\\s*([\\d.]+%?))?/i);if(!m)return null;if(m[4]!==undefined){const a=m[4].endsWith('%')?parseFloat(m[4])/100:+m[4];if(a<.08)return null}return'#'+[m[1],m[2],m[3]].map(v=>Math.max(0,Math.min(255,Math.round(+v))).toString(16).padStart(2,'0')).join('').toUpperCase()};const inc=(o,k,w=1)=>{if(k!==null&&k!==undefined&&k!=='')o[k]=(o[k]||0)+w};const incM=(m,k,w=1)=>{if(k!==null&&k!==undefined&&k!=='')m.set(k,(m.get(k)||0)+w)};const incA=(o,k,kind)=>{if(!k)return;if(!o[k])o[k]={btn:0,link:0};o[k][kind]+=1};const top=(m,f)=>{const a=[...m.entries()].sort((x,y)=>y[1]-x[1]);return a.length?a[0][0]:f};const cssVars={},varPri={};const walkRules=(list,inDark)=>{if(!list)return;for(const r of list){if(r.style&&r.selectorText){const sel=r.selectorText;const alt=inDark||/\\.dark\\b|data-theme\\s*=\\s*["']?dark|color-scheme-(?:[2-9]|1[0-9])\\b/i.test(sel);if(alt)continue;const root=/:root\\b|\\bhtml\\b|\\bbody\\b|color-scheme-1\\b|theme-light/i.test(sel);const pri=root?2:1;for(let i=0;i<r.style.length;i++){const pr=r.style[i];if(pr&&pr.startsWith('--')){const k=pr.slice(2).toLowerCase();const v=r.style.getPropertyValue(pr).trim();if(v!==''&&(!Object.prototype.hasOwnProperty.call(varPri,k)||pri>varPri[k])){cssVars[k]=v;varPri[k]=pri}}}}else if(r.cssRules){const dk=inDark||(/prefers-color-scheme\\s*:\\s*dark/i.test(r.conditionText||r.media?.mediaText||''));if(!/^@(-webkit-)?keyframes/i.test(r.cssText||''))walkRules(r.cssRules,dk)}}};for(const ss of document.styleSheets){try{walkRules(ss.cssRules,false)}catch(e){}}const probeVars=['--color-button','--color-primary','--primary','--accent','--brand','--color-accent','--color-brand','--color-cta','--cta','--color-base-accent-1','--color-background','--color-bg','--background','--bg','--color-base-background-1','--color-bg-sub','--bg-sub','--color-surface','--surface','--color-base-background-2','--color-foreground','--color-text','--foreground','--text','--ink','--color-text-sub','--text-sub','--color-muted','--muted','--color-line','--line','--color-border','--border','--color-disabled','--disabled','--buttons-radius','--inputs-radius','--button-radius','--input-radius','--buttons-radius-outset','--inputs-radius-outset','--radius-default','--border-radius','--radius','--media-radius','--product-card-corner-radius','--collection-card-corner-radius','--card-corner-radius','--blog-card-corner-radius','--popup-corner-radius','--radius-image','--card-radius','--image-radius','--font-body-scale','--font-heading-scale','--font-heading-line-height','--line-height-heading','--line-height-title','--heading-line-height','--font-body-line-height','--line-height-body','--body-line-height','--line-height-base','--line-height','--font-heading-letter-spacing','--letter-spacing-heading','--letter-spacing-title','--font-body-letter-spacing','--letter-spacing-body','--letter-spacing','--font-label-letter-spacing','--letter-spacing-label','--eyebrow-letter-spacing','--tracking-wide'];const probeEls=[document.body,document.querySelector('[class*="color-scheme"]'),document.documentElement].filter(Boolean);for(const pe of probeEls){const pcs=getComputedStyle(pe);for(const pv of probeVars){const k=pv.slice(2).toLowerCase();if(!Object.prototype.hasOwnProperty.call(cssVars,k)){const val=pcs.getPropertyValue(pv).trim();if(val!=='')cssVars[k]=val}}}const allColors={},bgColors={},textColors={},lineColors={},actionColors={},radiusDefaultCounts={},radiusImageCounts={},radiusAllCounts={},lineHeightTitleCounts={},lineHeightBodyCounts={},lineHeightAllCounts={},letterSpacingTitleCounts={},letterSpacingBodyCounts={},letterSpacingLabelCounts={},letterSpacingAllCounts={},sps=new Map,fEn=new Map,fBd=new Map,szH=new Map,szB=new Map;let sh=0;const bcs=getComputedStyle(document.body),hcs=getComputedStyle(document.documentElement);const bodyBg=normC(bcs.backgroundColor)||normC(hcs.backgroundColor)||'';const bodyText=normC(bcs.color)||normC(hcs.color)||'';if(bodyBg){inc(allColors,bodyBg,2);inc(bgColors,bodyBg,2)}if(bodyText){inc(allColors,bodyText,2);inc(textColors,bodyText,3)}const bff=(bcs.fontFamily||'').split(',')[0].replace(/["']/g,'').trim();if(bff)incM(fBd,bff,2);const bfs=Math.round(parseFloat(bcs.fontSize)||0);if(bfs>=10&&bfs<=28)incM(szB,bfs,2);const sampTypo=(cs,isH,isB,isL)=>{const fs=parseFloat(cs.fontSize)||0;if(fs<8)return;if(cs.lineHeight&&cs.lineHeight!=='normal'){const r=Number((parseFloat(cs.lineHeight)/fs).toFixed(2));if(isFinite(r)&&r>=.85&&r<=3){inc(lineHeightAllCounts,String(r),1);if(isH)inc(lineHeightTitleCounts,String(r),1);else if(isB)inc(lineHeightBodyCounts,String(r),1)}}if(cs.letterSpacing&&cs.letterSpacing!=='normal'){let em=Number((parseFloat(cs.letterSpacing)/fs).toFixed(3));if(em===0)em=0;if(isFinite(em)&&em>=-.2&&em<=.5){inc(letterSpacingAllCounts,String(em),1);if(isL)inc(letterSpacingLabelCounts,String(em),1);else if(isH)inc(letterSpacingTitleCounts,String(em),1);else if(isB)inc(letterSpacingBodyCounts,String(em),1)}}};sampTypo(bcs,false,true,false);const nodes=[...document.querySelectorAll('header,nav,main,section,article,footer,h1,h2,h3,p,a,button,input,select,textarea,img,figure,[role=button],.btn,.button,[class*="card"],[class*="media"],[class*="badge"],[class*="bubble"],[class*="cart-count"],label,small,[class*="eyebrow"],[class*="label"],[class*="kicker"],[class*="caption"],[class*="meta"]')].slice(0,220);for(const e of nodes){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')continue;const tg=e.tagName,cls=String(e.className||''),rc=e.getBoundingClientRect();const isBadge=/badge|cart-count|bubble|pill|dot|alert|toast|notice|ribbon|flag|tag-new|notification/i.test(cls);const isPill=/avatar|circle|rounded-full|switch|toggle|spinner|loader/i.test(cls);const isTiny=rc.width>0&&rc.height>0&&rc.width<28&&rc.height<28;const isBtn=!isBadge&&!isTiny&&(tg==='BUTTON'||e.getAttribute('role')==='button'||/(?:^|\\s)(?:btn|button|cta)(?:\\s|$)/i.test(cls)||(tg==='INPUT'&&e.type==='submit'));const isInput=!isBadge&&!isTiny&&(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA');const isMedia=!isBadge&&!isTiny&&(tg==='IMG'||tg==='FIGURE'||tg==='ARTICLE'||tg==='SECTION'||/card|media|product-card|collection-card/i.test(cls));const isLink=!isBadge&&!isTiny&&tg==='A';const bgc=normC(cs.backgroundColor),txc=normC(cs.color),bdc=parseFloat(cs.borderTopWidth)>0?normC(cs.borderTopColor):null;if(bgc){inc(allColors,bgc,1);if(!isBtn&&!isBadge)inc(bgColors,bgc,1);if(isBtn)incA(actionColors,bgc,'btn');else if(isLink)incA(actionColors,bgc,'link')}if(txc){inc(allColors,txc,1);if(!isBadge)inc(textColors,txc,tg==='P'||tg==='H1'?3:1);if(isLink)incA(actionColors,txc,'link')}if(bdc){inc(allColors,bdc,1);inc(lineColors,bdc,1)}const ff=(cs.fontFamily||'').split(',')[0].replace(/["']/g,'').trim();if(ff){if(tg==='BUTTON'||tg==='H1'||tg==='NAV')incM(fEn,ff);else incM(fBd,ff)}const fs=Math.round(parseFloat(cs.fontSize)||0);if(fs>=10&&fs<=64){if(tg==='H1'||tg==='H2')incM(szH,fs);else if(tg==='P'||tg==='BODY')incM(szB,fs)}if(!isBadge&&!isPill&&!isTiny){const brRaw=String(cs.borderRadius||'').trim();if(!(/%/.test(brRaw)&&parseFloat(brRaw)>0)){const br=Math.round(parseFloat(brRaw));const minDim=Math.min(rc.width||0,rc.height||0);const isRenderedRound=br>0&&minDim>=16&&br>=minDim/2-1&&(br>=20||Math.abs((rc.width||0)-(rc.height||0))<=2);if(Number.isFinite(br)&&br>=0&&br<100&&!isRenderedRound){const bk=String(br);inc(radiusAllCounts,bk,1);if(isBtn||isInput)inc(radiusDefaultCounts,bk,1);if(isMedia)inc(radiusImageCounts,bk,1)}}}for(const v of [cs.paddingTop,cs.paddingLeft,cs.gap]){const n=Math.round(parseFloat(v)||0);if(n>=4&&n<=80)incM(sps,n)}const isHNode=tg==='H1'||tg==='H2'||tg==='H3';const isBNode=tg==='P'||tg==='MAIN'||tg==='ARTICLE';const isLNode=isBadge||isBtn||tg==='LABEL'||tg==='SMALL'||cs.textTransform==='uppercase'||/eyebrow|label|kicker|caption|meta/i.test(cls)||(isLink&&e.closest('nav,header'));sampTypo(cs,isHNode,isBNode,isLNode);if(cs.boxShadow&&cs.boxShadow!=='none')sh=1}const fbTitle=location.hostname||'page';const res=extractPaletteAndTitle({rawTitle:document.title||'',fallbackTitle:fbTitle,cssVars,allColors,bgColors,textColors,lineColors,actionColors,bodyBg,bodyText,radiusDefaultCounts,radiusImageCounts,radiusAllCounts,lineHeightTitleCounts,lineHeightBodyCounts,lineHeightAllCounts,letterSpacingTitleCounts,letterSpacingBodyCounts,letterSpacingLabelCounts,letterSpacingAllCounts});const cc=res.colors,ty=res.typography,fe=top(fEn,top(fBd,'Inter')),fb=top(fBd,fe),rd=res.radii.default,ri=res.radii.image,sp=[...sps.entries()].sort((a,b)=>b[1]-a[1]).slice(0,7).map(x=>x[0]).sort((a,b)=>a-b);const h1=top(szH,28),bd=top(szB,14),src=res.title||fbTitle,d={v:1,src,c:cc,r:[rd,ri],s:sp.length?sp:[4,8,12,16,24,32],f:[fe,fb],sz:[Math.max(16,Math.round(h1*.72)),h1,Math.max(16,Math.round(h1*.82)),bd,Math.max(11,bd-2),Math.max(13,bd)],lh:[ty.lineHeightTitle,ty.lineHeightBody],ls:[ty.letterSpacingTitle,ty.letterSpacingBody,ty.letterSpacingLabel],sh};const md='---\\ntitle: "'+src.replace(/"/g,'\\"')+'"\\ncolors:\\n  bg: "'+cc.bg+'"\\n  bg-sub: "'+cc['bg-sub']+'"\\n  text: "'+cc.text+'"\\n  text-sub: "'+cc['text-sub']+'"\\n  line: "'+cc.line+'"\\n  accent: "'+cc.accent+'"\\n  disabled: "'+cc.disabled+'"\\nrounded:\\n  default: '+rd+'px\\n  image: '+ri+'px\\nspacing:\\n'+d.s.map(v=>'  '+v+': '+v+'px').join('\\n')+'\\ntypography:\\n  en:\\n    fontFamily: "'+fe+'"\\n  jp:\\n    fontFamily: "'+fb+'"\\n  title:\\n    lineHeight: '+ty.lineHeightTitle+'\\n    letterSpacing: "'+ty.letterSpacingTitle+'"\\n  body:\\n    lineHeight: '+ty.lineHeightBody+'\\n    letterSpacing: "'+ty.letterSpacingBody+'"\\n  label:\\n    letterSpacing: "'+ty.letterSpacingLabel+'"\\n---\\n';try{navigator.clipboard&&navigator.clipboard.writeText(md)}catch(e){}const bytes=new TextEncoder().encode(JSON.stringify(d));let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));const b64=btoa(bin).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');const u=T+'#extract='+b64;const w=window.open(u,'_blank','noopener');if(!w)location.href=u})()`;
         return sampler;
       }
 
@@ -7022,7 +8208,7 @@
 
       function tokensFromExtractedPayload(payload) {
         if (!payload || typeof payload !== 'object') {
-          throw new Error('提取数据格式无效。');
+          throw new Error(tr('err.payloadInvalid'));
         }
         const colors = payload.c || {};
         const fallbackColors = [
@@ -7076,9 +8262,25 @@
           tokens.push(createToken({ group: 'font', name: k, type: 'dimension', value: String(clamped), unit: 'px' }));
         });
 
+        const lhArr = Array.isArray(payload.lh) ? payload.lh : [1.3, 1.8];
+        const lhDefs = [['line-height-title', 1.3], ['line-height-body', 1.8]];
+        lhDefs.forEach(([k, fb], idx) => {
+          const n = Number(lhArr[idx]);
+          const val = Number.isFinite(n) && n >= 0.8 && n <= 3.5 ? Number(n.toFixed(2)) : fb;
+          tokens.push(createToken({ group: 'font', name: k, type: 'number', value: String(val) }));
+        });
+
+        const lsArr = Array.isArray(payload.ls) ? payload.ls : ['0em', '0.02em', '0.12em'];
+        const lsDefs = [['letter-spacing-title', '0em'], ['letter-spacing-body', '0.02em'], ['letter-spacing-label', '0.12em']];
+        lsDefs.forEach(([k, fb], idx) => {
+          const rawLs = lsArr[idx];
+          const val = typeof rawLs === 'string' && /^-?\d+(?:\.\d+)?(?:em|px|rem|%)$/i.test(rawLs.trim()) ? rawLs.trim() : fb;
+          tokens.push(createToken({ group: 'font', name: k, type: 'string', value: val }));
+        });
+
         return {
           tokens,
-          source: sanitizeSourceLabel(payload.src || '网页提取'),
+          source: sanitizeSourceLabel(payload.src || (state.lang === 'zh' ? '网页提取' : 'Extracted')),
           hasShadow: Boolean(payload.sh),
         };
       }
@@ -7114,13 +8316,13 @@
           renderTokenList();
           history.replaceState(null, '', location.pathname + location.search);
           showToast(
-            `已从 ${source} 载入 ${tokens.length} 项网页令牌${hasShadow ? '（检测到阴影样式）' : ''}`,
+            tr('toast.extractedHash', { source, count: tokens.length, shadow: hasShadow ? tr('toast.shadowNote') : '' }),
             true
           );
           return true;
         } catch {
           history.replaceState(null, '', location.pathname + location.search);
-          showToast('书签提取数据解析失败，请重新点击书签或使用粘贴导入');
+          showToast(tr('toast.hashFail'));
           return false;
         }
       }
@@ -7142,13 +8344,13 @@
         els.importFmtMd.setAttribute('aria-pressed', String(next === 'md'));
         els.importFmtCss.setAttribute('aria-pressed', String(next === 'css'));
         if (next === 'md') {
-          els.importTextareaLabel.textContent = '粘贴 DESIGN.md';
+          els.importTextareaLabel.textContent = tr('import.labelMd');
           els.importTextarea.placeholder = '---\ncolors:\n  primary: "#533AFD"\n  canvas: "#FFFFFF"\n  ink: "#0D253D"\nrounded:\n  sm: 6px\nspacing:\n  sm: 8px\n  md: 16px\n---';
         } else if (next === 'css') {
-          els.importTextareaLabel.textContent = '粘贴 HTML / CSS';
+          els.importTextareaLabel.textContent = tr('import.labelCss');
           els.importTextarea.placeholder = ':root {\n  --bg: rgb(15, 23, 42);\n  --accent: #38BDF8;\n}\nbody {\n  color: rgb(248, 250, 252);\n  font-family: "Space Grotesk", sans-serif;\n  font-size: 16px;\n}\nbutton {\n  border-radius: 10px;\n  padding: 12px 24px;\n}';
         } else {
-          els.importTextareaLabel.textContent = '粘贴 JSON';
+          els.importTextareaLabel.textContent = tr('import.labelJson');
           els.importTextarea.placeholder = '{\n  "color": {\n    "accent": {\n      "$type": "color",\n      "$value": {\n        "colorSpace": "srgb",\n        "components": [1, 0.302, 0],\n        "alpha": 1,\n        "hex": "#FF4D00"\n      }\n    }\n  }\n}';
         }
       }
@@ -7178,15 +8380,15 @@
             const { tokens, summary, title } = parseHtmlCss(text);
             state.pendingImportTitle = title || null;
             const parts = [
-              `色 ${summary.colors}`,
-              `字 ${summary.fonts}`,
-              `圆角 ${summary.radii}`,
-              `间距 ${summary.spacings}`,
+              tr('import.statColors', { n: summary.colors }),
+              tr('import.statFonts', { n: summary.fonts }),
+              tr('import.statRadii', { n: summary.radii }),
+              tr('import.statSpacings', { n: summary.spacings }),
             ];
             const fbNote = summary.fallbacksUsed.length > 0
-              ? `；${summary.fallbacksUsed.join('、')}已用回退值`
+              ? tr('import.fbNote', { items: summary.fallbacksUsed.join(', ') })
               : '';
-            els.importStatus.textContent = `解析成功（HTML/CSS）：生成 ${tokens.length} 项（${parts.join(' / ')}）${fbNote}`;
+            els.importStatus.textContent = tr('import.okCss', { count: tokens.length, parts: parts.join(' / '), fb: fbNote });
             els.importStatus.className = 'import-status is-ok';
             els.importTextarea.setAttribute('aria-invalid', 'false');
             els.importTextarea.setAttribute('aria-describedby', 'import-status');
@@ -7198,15 +8400,15 @@
             state.pendingImportTitle = null;
             const { tokens, summary } = parseDesignMd(text);
             const parts = [
-              `色 ${summary.colors}`,
-              `字 ${summary.fonts}`,
-              `圆角 ${summary.radii}`,
-              `间距 ${summary.spacings}`,
+              tr('import.statColors', { n: summary.colors }),
+              tr('import.statFonts', { n: summary.fonts }),
+              tr('import.statRadii', { n: summary.radii }),
+              tr('import.statSpacings', { n: summary.spacings }),
             ];
             const fbNote = summary.fallbacksUsed.length > 0
-              ? `；${summary.fallbacksUsed.join('、')}已用回退值`
+              ? tr('import.fbNote', { items: summary.fallbacksUsed.join(', ') })
               : '';
-            els.importStatus.textContent = `解析成功（DESIGN.md）：生成 ${tokens.length} 项（${parts.join(' / ')}）${fbNote}`;
+            els.importStatus.textContent = tr('import.okMd', { count: tokens.length, parts: parts.join(' / '), fb: fbNote });
             els.importStatus.className = 'import-status is-ok';
             els.importTextarea.setAttribute('aria-invalid', 'false');
             els.importTextarea.setAttribute('aria-describedby', 'import-status');
@@ -7217,14 +8419,14 @@
           state.pendingImportTitle = null;
           const parsed = parseDtcgJson(text);
           const groups = new Set(parsed.map((t) => t.group));
-          els.importStatus.textContent = `解析成功：${parsed.length} 项令牌 · ${groups.size} 个分组`;
+          els.importStatus.textContent = tr('import.okJson', { count: parsed.length, groups: groups.size });
           els.importStatus.className = 'import-status is-ok';
           els.importTextarea.setAttribute('aria-invalid', 'false');
           els.importTextarea.setAttribute('aria-describedby', 'import-status');
           els.btnConfirmImport.disabled = false;
           return parsed;
         } catch (err) {
-          els.importStatus.textContent = `解析失败：${err.message}`;
+          els.importStatus.textContent = tr('import.fail', { msg: err.message });
           els.importStatus.className = 'import-status is-error';
           els.importTextarea.setAttribute('aria-invalid', 'true');
           els.importTextarea.setAttribute('aria-describedby', 'import-status');
@@ -7249,7 +8451,7 @@
           validateImportInput();
         };
         reader.onerror = () => {
-          els.importStatus.textContent = '读取文件失败，请重试。';
+          els.importStatus.textContent = tr('import.readError');
           els.importStatus.className = 'import-status is-error';
           els.importTextarea.setAttribute('aria-invalid', 'true');
           els.btnConfirmImport.disabled = true;
@@ -7354,12 +8556,12 @@
 
       els.bookmarkletLink.addEventListener('click', (e) => {
         e.preventDefault();
-        showToast('请将此按钮拖到书签栏使用，或点击「复制脚本」');
+        showToast(tr('toast.bmDragHint'));
       });
 
       els.btnCopyBookmarklet.addEventListener('click', async () => {
         const ok = await copyTextToClipboard(buildBookmarkletCode());
-        showToast(ok ? '已复制书签脚本，可新建书签并粘贴到网址栏' : '复制失败，请拖动按钮到书签栏');
+        showToast(ok ? tr('toast.bmCopied') : tr('toast.bmCopyFail'));
       });
 
       els.btnOpenCssImport.addEventListener('click', () => {
@@ -7395,7 +8597,7 @@
         const imported = validateImportInput();
         if (!imported) {
           if (!els.importTextarea.value.trim()) {
-            els.importStatus.textContent = '请先选择文件或粘贴要导入的内容。';
+            els.importStatus.textContent = tr('import.emptySubmit');
             els.importStatus.className = 'import-status is-error';
             els.importTextarea.setAttribute('aria-invalid', 'true');
             els.importTextarea.setAttribute('aria-describedby', 'import-status');
@@ -7428,8 +8630,8 @@
         els.importDialog.close();
         showToast(
           mode === 'append'
-            ? `已追加 ${imported.length} 项令牌`
-            : `已导入 ${imported.length} 项令牌`,
+            ? tr('toast.appended', { count: imported.length })
+            : tr('toast.imported', { count: imported.length }),
           true
         );
       });
@@ -7476,7 +8678,7 @@
       els.btnTogglePreview.addEventListener('click', () => {
         const collapsed = els.previewPane.classList.toggle('is-collapsed');
         els.btnTogglePreview.setAttribute('aria-expanded', String(!collapsed));
-        els.btnTogglePreview.setAttribute('aria-label', collapsed ? '展开预览' : '收起预览');
+        els.btnTogglePreview.setAttribute('aria-label', collapsed ? tr('preview.expand') : tr('preview.collapse'));
       });
 
       // Interactive switch inside mini webpage form
@@ -7501,16 +8703,69 @@
 
       window.addEventListener('hashchange', tryImportFromHash);
 
+      function applyI18n() {
+        document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+        document.title = tr('docTitle');
+        const descMeta = document.querySelector('meta[name="description"]');
+        if (descMeta) descMeta.setAttribute('content', tr('docDesc'));
+
+        if (els.langEn && els.langZh) {
+          els.langEn.setAttribute('aria-pressed', String(state.lang === 'en'));
+          els.langZh.setAttribute('aria-pressed', String(state.lang === 'zh'));
+        }
+        for (const el of document.querySelectorAll('[data-i18n]')) {
+          el.textContent = tr(el.dataset.i18n);
+        }
+        for (const el of document.querySelectorAll('[data-i18n-html]')) {
+          el.innerHTML = tr(el.dataset.i18nHtml);
+        }
+        for (const el of document.querySelectorAll('[data-i18n-placeholder]')) {
+          el.setAttribute('placeholder', tr(el.dataset.i18nPlaceholder));
+        }
+        for (const el of document.querySelectorAll('[data-i18n-aria]')) {
+          el.setAttribute('aria-label', tr(el.dataset.i18nAria));
+        }
+        for (const el of document.querySelectorAll('[data-i18n-value]')) {
+          el.value = tr(el.dataset.i18nValue);
+        }
+        if (els.btnCopyLabel) {
+          els.btnCopyLabel.textContent = tr('header.copyJson');
+        }
+        if (els.btnTogglePreview) {
+          const collapsed = els.previewPane.classList.contains('is-collapsed');
+          els.btnTogglePreview.setAttribute('aria-label', collapsed ? tr('preview.expand') : tr('preview.collapse'));
+        }
+        setImportFormat(state.importFormat);
+        if (els.importTextarea && els.importTextarea.value.trim()) {
+          validateImportInput();
+        }
+        renderPresetBar();
+        renderFilterTabs();
+        renderTokenList();
+      }
+
+      function setLanguage(nextLang) {
+        const normalized = nextLang === 'zh' ? 'zh' : 'en';
+        state.lang = normalized;
+        try {
+          localStorage.setItem(LANG_STORAGE_KEY, normalized);
+        } catch {
+          // ignore storage errors
+        }
+        applyI18n();
+      }
+
+      if (els.langEn) els.langEn.addEventListener('click', () => setLanguage('en'));
+      if (els.langZh) els.langZh.addEventListener('click', () => setLanguage('zh'));
+
       // ---------- Init ----------
       state.tokens = loadInitialTokens();
       if (isAtDefaultTokens()) {
         state.activePreset = 'default';
       }
       els.bookmarkletLink.href = buildBookmarkletCode();
-      renderPresetBar();
       setPreviewTab('components');
-      renderFilterTabs();
-      renderTokenList();
+      applyI18n();
       tryImportFromHash();
     })();
   </script>
